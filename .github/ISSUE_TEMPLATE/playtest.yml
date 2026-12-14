@@ -1,0 +1,46 @@
+name: Playtest notes
+description: Notes from one playtest session
+title: 'Playtest: '
+labels: [playtest]
+body:
+  - type: input
+    id: build-version
+    attributes:
+      label: Build version
+      description: Milestone tag (for example v0.1) or the date you played
+    validations:
+      required: true
+  - type: input
+    id: players
+    attributes:
+      label: Players
+    validations:
+      required: true
+  - type: input
+    id: party
+    attributes:
+      label: Party used
+      description: Which cats (White, Red, Green)
+    validations:
+      required: true
+  - type: textarea
+    id: felt-good
+    attributes:
+      label: What felt good
+  - type: textarea
+    id: confusing
+    attributes:
+      label: What was confusing
+  - type: textarea
+    id: bugs
+    attributes:
+      label: Bugs
+      description: What you did, what you expected, what happened
+  - type: dropdown
+    id: difficulty
+    attributes:
+      label: Difficulty feel
+      description: 1 is very easy, 5 is very hard
+      options: ['1', '2', '3', '4', '5']
+    validations:
+      required: true
