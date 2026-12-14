@@ -1,4 +1,9 @@
+import { createT, detectLanguage } from '../i18n/t';
+
+const lang = detectLanguage(navigator.language);
+const t = createT(lang);
+document.documentElement.lang = lang;
+
 export function App() {
-  // shortcut: literal title until i18n (removed by the translations ticket)
-  return <h1>Cats with Cards</h1>;
+  return <h1>{t('ui.title')}</h1>;
 }
