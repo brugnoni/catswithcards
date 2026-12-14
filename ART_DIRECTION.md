@@ -1,0 +1,98 @@
+# Art direction
+
+Style rules and one prompt per image asset. The user generates the final images; until an image exists, the game draws a placeholder. A ticket that adds a cat, enemy, card, relic or event also adds its prompt here.
+
+## Style rules
+
+- **Pixel art, cosy and round.** Soft shapes, friendly faces, no gore. Threats look mischievous, not scary.
+- **Native resolution, shown at ×3** with nearest-neighbor scaling. No anti-aliasing, no blur, no gradients. Dithering only as a 2-color checker on large backgrounds.
+- **Outline:** 1 px in ink `#1a1423` around characters and objects; backgrounds have no outline.
+- **Light** comes from the top left. Each material uses at most 3 shades.
+- **Cats** are chibi: the head is about 45 % of the height. They face right. Each cat wears one item that shows its color.
+- **Enemies** face left, toward the cats.
+- **Transparent background** for characters, icons and card art windows' foreground layers; card art itself is a full rectangle.
+
+## Palette (32 colors)
+
+Only these colors. Mapping an image to the palette is the last step before saving.
+
+| Group | Colors |
+|---|---|
+| Neutrals | `#1a1423` `#2e2338` `#4a3b52` `#6e5d73` `#9a8a95` `#c7b9b9` `#ede3d6` `#fff8ee` |
+| White (cream, gold) | `#f4e9c8` `#e2c27a` `#b88a3e` |
+| Blue (moon) | `#1f2f5c` `#35589a` `#6f9ad6` `#b8d3f2` |
+| Black (violet) | `#2a1b33` `#5a3466` `#8c5aa0` |
+| Red (fire) | `#7a1e24` `#c2412f` `#f0793a` `#ffc15e` |
+| Green (herb) | `#1f4030` `#3e7a45` `#7fb85a` `#c9e59a` |
+| Browns | `#4b2f25` `#7d5038` `#b07f5a` |
+| Accents | `#e89aa8` (noses, cheeks) `#4fb3a9` (teal) `#c9a6e0` (lavender) |
+
+## Sizes and files
+
+| Asset | Size (px) | Path |
+|---|---|---|
+| Cat | 48×48 | `public/art/cats/<color>.png` |
+| Common enemy | 48×48 | `public/art/enemies/<id>.png` |
+| Elite enemy | 64×64 | `public/art/enemies/<id>.png` |
+| Boss | 96×96 | `public/art/enemies/<id>.png` |
+| Card art | 48×32 | `public/art/cards/<id>.png` |
+| Card frame | 64×88 | `public/art/ui/frame-<color>.png` |
+| Icon (intent, status, relic) | 16×16 | `public/art/icons/<id>.png` |
+| Act background | 320×180 | `public/art/backgrounds/act<N>.png` |
+
+`<id>` is the content id: the Red card `red.emberSwipe` is `public/art/cards/red.emberSwipe.png`.
+
+## How to generate
+
+1. Paste the shared prefix, then the asset's prompt, into the image generator.
+2. Generate large (about 8× the target, for example 384×384 for a cat).
+3. In a pixel editor (Aseprite, LibreSprite or Pixelorama), scale down to the target size with nearest neighbor.
+4. Map the image to the palette above and clean stray pixels by hand.
+5. Save as PNG at the path in the table. Placeholders are replaced automatically when the file exists.
+
+**Shared prefix:** `Pixel art sprite, cozy fantasy, limited 32-color palette, 1-pixel dark purple outline, soft top-left lighting, no anti-aliasing, no gradients, flat background,`
+
+## Prompts
+
+### Cats
+
+| Asset | Prompt |
+|---|---|
+| `cats/white` | `a cream-furred chibi cat knight facing right, small gold-trimmed helmet and round shield, proud gentle pose, full body` |
+| `cats/blue` | `a grey-blue chibi cat mystic facing right, deep blue hooded cape with a crescent moon clasp, holding a tiny glowing orb, full body` |
+| `cats/black` | `a black chibi cat rogue facing right, violet scarf over the mouth, small dagger, sly half-closed eyes, full body` |
+| `cats/red` | `an orange tabby chibi cat facing right, red bandana, small flames dancing around its paws, eager pose, full body` |
+| `cats/green` | `a calico chibi cat herbalist facing right, leaf-green apron, small satchel of herbs, sprout on its head, full body` |
+| `cats/sphynx` | `a hairless pink-grey sphynx chibi cat facing right, brass goggles and a tool belt with small gadgets, curious pose, full body` |
+
+### Act 1 enemies (v0.1)
+
+| Asset | Prompt |
+|---|---|
+| `enemies/beetle` | `a round shiny garden beetle facing left, teal shell, grumpy face, small enemy` |
+| `enemies/crow` | `a scruffy crow facing left, puffed feathers, mischievous grin, small enemy` |
+| `enemies/rat` | `a plump grey rat facing left, patched ear, holding a bottle cap as a shield, small enemy` |
+
+### Interface
+
+| Asset | Prompt |
+|---|---|
+| `ui/frame-<color>` (×6: white, blue, black, red, green, colorless) | `an empty playing card frame, rounded corners, ornate border in <color family> tones, a rectangular window in the upper half for art, a banner below for the title, blank text area` |
+| `icons/energy` | `a small glowing yarn ball icon, warm gold` |
+| `icons/intent-attack` | `a small paw with claws out icon, red` |
+| `icons/intent-attack-all` | `three small claw slashes icon, red` |
+| `icons/intent-block` | `a small round shield icon, blue-grey` |
+| `icons/intent-buff` | `a small upward arrow with sparkles icon, gold` |
+| `icons/intent-debuff` | `a small swirling purple cloud icon` |
+| `icons/intent-curse` | `a small hairball icon, brown-grey` |
+| `icons/block` | `a small shield icon, cream and gold` |
+
+### Backgrounds
+
+| Asset | Prompt |
+|---|---|
+| `backgrounds/act1` | `a wide backyard garden at golden hour, flower beds, a wooden fence, a garden gnome in the distance, calm` |
+| `backgrounds/act2` | `wide moonlit rooftops of a small town, chimneys, a laundry line, soft stars, calm` |
+| `backgrounds/act3` | `the inside of a dusty old house, tall bookshelves, a grandfather clock, warm lamp light, slightly mysterious` |
+
+Card art prompts are added by the content tickets that create each card.
