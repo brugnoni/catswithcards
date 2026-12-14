@@ -120,6 +120,11 @@ describe('validate', () => {
       withCard({ type: 'curse', colors: [] }, 'colorless.hairball'),
       'card colorless.hairball: id must be curse.<camelName>',
     ],
+    [
+      'colored curse',
+      withCard({ type: 'curse' }, 'curse.other'),
+      'card curse.other: a curse has no color',
+    ],
     ['cost', withCard({ cost: 6 }), 'card red.other: cost is 6, expected 0 to 5'],
     [
       'upgrade cost',

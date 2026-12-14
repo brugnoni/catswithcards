@@ -60,6 +60,8 @@ export function validate(content: ContentSet, catalog: Readonly<Record<string, s
     checkId(card, errors);
     if (card.colors.length > 2 || new Set(card.colors).size !== card.colors.length)
       errors.push(`${where}: colors must be at most 2 distinct colors`);
+    if (card.type === 'curse' && card.colors.length > 0)
+      errors.push(`${where}: a curse has no color`);
     range(where, 'cost', card.cost, 0, 5);
     effects(where, card.effects);
     if (card.upgrade?.cost !== undefined) range(`${where}+`, 'cost', card.upgrade.cost, 0, 5);
