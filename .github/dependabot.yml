@@ -1,7 +1,10 @@
 version: 2
 updates:
-  # Add the stack's ecosystem here when it is chosen. See docs/CI_CD.md.
   - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: weekly
+  - package-ecosystem: npm
     directory: /
     schedule:
       interval: weekly
