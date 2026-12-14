@@ -28,7 +28,10 @@ This order replaces the one in `/implement`.
 3. Commit and push the branch.
 4. Review the commits since the starting commit (`mattpocock-skills:code-review`, the starting commit as its fixed point).
 5. Fix the findings and commit the fixes separately. List any finding left unfixed, and why, in the PR body.
-6. Run `pnpm check` once, mark the PR ready and enable auto-merge: `gh pr merge --squash --auto`. The PR title becomes the squash commit subject and the changelog line, so it says what changed for the player or the developer, deletions included.
+6. Merge the latest `main` into the branch, then run `pnpm check` once.
+7. Write the PR body: what changed, why, how it was tested, and any change to dependencies, CI, data formats or saves. The PR title becomes the squash commit subject and the changelog line, so it says what changed for the player or the developer, deletions included.
+8. Mark the PR ready and enable auto-merge: `gh pr merge --squash --auto`. CI is the gate.
+9. If CI fails or the PR conflicts, fix it on the same branch and push again. Never skip, disable or weaken a test or check to get green.
 
 ## Git
 

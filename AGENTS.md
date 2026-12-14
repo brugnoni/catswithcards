@@ -6,7 +6,7 @@ Cats with Cards: a single-player deckbuilder roguelike for desktop browsers, whe
 
 - **The user steers the plan.** Design changes, new milestones and anything not in a ticket go to the user first. Inside a `ready-for-agent` ticket, agents work autonomously.
 - **Agents merge their own PRs** through auto-merge once CI `check` is green (see `docs/WORKFLOW.md`).
-- **Ask the user, each time, before** deleting documentation, and before anything outside this repository: repository settings, installing tools, downloading files, adding a paid or remote service.
+- **Ask the user, each time, before** deleting anything that would lose documentation; anything outside this repository or on the user's computer (repository settings, installing tools, downloading files, adding a paid or remote service); and work that would exceed the Claude Pro plan's usage limits. Nothing else in an ordinary ticket needs approval.
 - **`check` is the gate.** `pnpm check` (it runs `sh scripts/check`) passes once before every merge. While working, run the targeted tests; the pre-commit hook runs the fast mode. Fix the cause of a failure; hooks and tests stay on.
 - **Never merge a PR whose CI `check` is not green.**
 - **Agents** run on Sonnet 5.5 at medium effort, at most 2 in parallel, one ticket each, started with `/next-ticket`.
