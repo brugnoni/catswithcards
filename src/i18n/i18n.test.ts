@@ -49,7 +49,7 @@ describe('catalogs', () => {
     eager: true,
   });
   const used = Object.values(sources).flatMap((source) =>
-    [...source.matchAll(/\bt\(\s*['"`](ui\.[\w.]+)['"`]/g)].map((match) => match[1]),
+    [...source.matchAll(/\bt\(\s*['"`](ui\.[^'"`]+)['"`]/g)].map((match) => match[1]),
   );
   const uiKeys = (catalog: object) =>
     Object.keys(catalog)
