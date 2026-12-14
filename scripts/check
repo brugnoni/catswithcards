@@ -21,9 +21,11 @@ for doc in $(git ls-files '*.md'); do
 done
 [ "$broken" = 0 ]
 
-# Stack checks: replace this block with the project's commands, fastest first
-# (format, lint, types, unit tests, build). Until then, any code file fails the gate.
-if git ls-files | grep -qvE '^(\.[^/]+|\.git[a-z]*/.*|[A-Z_]+(\.md|\.txt)?|docs/.*\.md|\.claude/.*\.md|scripts/check)$'; then
-  echo "check: stack commands are not configured: edit scripts/check" >&2
-  exit 1
-fi
+# Stack checks, fastest first. `fast` (the pre-commit hook) stops before the build.
+pnpm format:check
+pnpm lint
+pnpm typecheck
+pnpm test
+[ "${1:-}" = fast ] && exit 0
+pnpm build
+pnpm test:e2e

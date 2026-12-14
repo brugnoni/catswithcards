@@ -1,2 +1,2 @@
 #!/bin/sh
-exec sh scripts/check
+exec sh scripts/check fast
