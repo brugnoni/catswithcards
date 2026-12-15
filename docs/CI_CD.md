@@ -35,3 +35,4 @@ When a full run takes more than about 30 seconds, give it a `fast` mode (secrets
 - **Required check:** the repository is public, so `check` is required on `main` and auto-merge waits for it.
 - **Rollback:** revert the PR's squash commit on `main`; the revert redeploys.
 - **Releases:** one tag `v0.N` per milestone. Exception to "Releases" above: the `CHANGELOG.md` section is one line per merged PR, taken from the squash commit subjects since the last tag, deletions included, written at tag time so parallel PRs never conflict on it.
+- **Balance report:** `pnpm balance` runs `src/sim/balance.report.test.ts` (200 casual and 50 tryhard Runs per composition, fixed seeds) and rewrites `docs/BALANCE_REPORT.md`; commit the result. It sets Vitest's mode to `balance` (the test also runs with `BALANCE=full`), so it works in any shell and `pnpm check` skips it.
