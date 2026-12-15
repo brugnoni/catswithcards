@@ -44,6 +44,7 @@ const content: ContentSet = {
     card('white.think', { target: 'none', effects: [amount('draw', 4)] }),
     card('white.purr', { target: 'none', cost: 1, effects: [amount('gainEnergy', 3)] }),
     attack('white.shame', [{ op: 'applyStatus', status: 'exposed', amount: 2 }]),
+    attack('red.blood', [amount('damage', 10), { op: 'sacrifice', amount: 3 }]),
     card('white.once', { keywords: ['exhaust'] }),
     card('white.dear', { cost: 2 }),
   ],
@@ -103,6 +104,17 @@ describe('effect ops', () => {
   it('block: goes to the owner by default, to another cat when chosen', () => {
     expect(cats(play(start(['white.guard']))).map((c) => c.block)).toEqual([5, 0]);
     expect(cats(play(start(['white.guard']), 1)).map((c) => c.block)).toEqual([0, 5]);
+  });
+
+  it('sacrifice: pays HP through block, and a card is unplayable at that many HP or fewer', () => {
+    const state = start(['red.blood']);
+    const blocked = start(['red.blood'], { cats: patch(cats(state), 1, { block: 9 }) });
+    expect(cats(play(blocked))[1]).toMatchObject({ hp: 42, block: 9 });
+    const four = start(['red.blood'], { cats: patch(cats(state), 1, { hp: 4 }) });
+    expect(cats(play(four))[1]?.hp).toBe(1);
+    const three = start(['red.blood'], { cats: patch(cats(state), 1, { hp: 3 }) });
+    expect(play(three)).toBe(three);
+    expect(enemies(play(three))[0]?.hp).toBe(40);
   });
 
   it('allAllies: hits every standing cat', () => {

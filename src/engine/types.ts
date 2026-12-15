@@ -10,9 +10,17 @@ export type Status =
   'weak' | 'exposed' | 'taunt' | 'poison' | 'regen' | 'enraged' | 'strength' | 'grow' | 'scorch';
 
 export type Effect =
-  /** `selfDamage` and `discard` are what the owner pays for Overheat. */
+  /** `selfDamage` and `discard` are what the owner pays for Overheat, `sacrifice` for Sacrifice. */
   | {
-      op: 'damage' | 'block' | 'heal' | 'draw' | 'gainEnergy' | 'selfDamage' | 'discard';
+      op:
+        | 'damage'
+        | 'block'
+        | 'heal'
+        | 'draw'
+        | 'gainEnergy'
+        | 'selfDamage'
+        | 'discard'
+        | 'sacrifice';
       amount: number;
     }
   | { op: 'applyStatus'; status: Status; amount: number };

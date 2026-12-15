@@ -125,6 +125,9 @@ Content tickets add a prompt for each card they create.
 | `cards/red.thornCoat` | `an orange tabby with bristling fur shaped like thorns` |
 | `cards/red.restless` | `a tabby chasing its own tail in a whirl` |
 | `cards/red.cauterize` | `a tiny warm flame sealing a bandage on a paw` |
+| `cards/black.stab` | `a black cat's paw thrusting a thin dagger out of the shadows` |
+| `cards/black.cloak` | `a black cat wrapped in a dark flowing cloak` |
+| `cards/black.venomFang` | `a black cat's fang dripping green venom` |
 | `cards/green.claw` | `a calico paw with claws out among leaves` |
 | `cards/green.bark` | `a small shield made of tree bark and moss` |
 | `cards/green.sprout` | `a tiny sprout unfurling from dark soil` |
