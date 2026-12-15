@@ -67,3 +67,16 @@ test('export, clear the storage, import: the progress is back', async ({ page })
   await page.getByRole('button', { name: 'Replace and import' }).click();
   await expect(page.getByRole('button', { name: 'Continue Run' })).toBeVisible();
 });
+
+test('an invalid file shows an error and changes nothing', async ({ page }) => {
+  await intoFight(page);
+  await page.getByRole('button', { name: 'Settings' }).click();
+  await page.locator('input[type=file]').setInputFiles({
+    name: 'bad.json',
+    mimeType: 'application/json',
+    buffer: Buffer.from('{"version":999}'),
+  });
+  await expect(page.getByRole('alert')).toContainText('not a valid save');
+  await page.reload();
+  await expect(page.getByRole('button', { name: 'Continue Run' })).toBeVisible();
+});

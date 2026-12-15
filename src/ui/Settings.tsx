@@ -53,7 +53,14 @@ export function Settings({ lang, t, fish, hasRun, onChange, onExport, onImport, 
         <div role="alert">
           <p>{hasRun ? t('ui.importLosesRun', { fish }) : t('ui.importLoses', { fish })}</p>
           <button onClick={() => onImport(pending)}>{t('ui.importYes')}</button>
-          <button onClick={() => setPending(null)}>{t('ui.cancel')}</button>
+          <button
+            onClick={() => {
+              setPending(null);
+              setFailed(false);
+            }}
+          >
+            {t('ui.cancel')}
+          </button>
         </div>
       )}
       <button onClick={onClose}>{t('ui.close')}</button>
