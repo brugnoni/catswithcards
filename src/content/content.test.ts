@@ -39,7 +39,7 @@ describe('content', () => {
   });
 
   it('gives each color 14 cards with a heal and a draw card', () => {
-    // Black has only its 3 basic cards until its pool arrives.
+    // shortcut: Black has only its 3 basic cards, until its pool ticket lands.
     for (const color of ['white', 'red', 'green']) {
       const cards = content.cards.filter((card) => card.colors[0] === color);
       expect(cards).toHaveLength(14);
