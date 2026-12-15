@@ -3,7 +3,7 @@
 import { playCard } from './combat/effects';
 import { startFight } from './combat/setup';
 import { endTurn } from './combat/turn';
-import { chooseNode, finishNode, settleRun, startRun } from './run/run';
+import { chooseNode, finishNode, settleRun, startRun, takeReward } from './run/run';
 import type { GameState } from './state';
 import type { Color, ContentSet } from './types';
 
@@ -13,7 +13,8 @@ export type Action =
   | { type: 'endTurn' }
   | { type: 'startRun'; party: readonly Color[]; seed: string }
   | { type: 'chooseNode'; column: number }
-  | { type: 'finishNode' };
+  | { type: 'finishNode' }
+  | { type: 'takeReward'; index: number };
 
 export function apply(state: GameState, action: Action, content: ContentSet): GameState {
   const { fight } = state;
@@ -26,15 +27,17 @@ export function apply(state: GameState, action: Action, content: ContentSet): Ga
         : startFight(state, action.party, action.encounterId, content);
     case 'playCard': {
       const next = fighting && playCard(fighting, action.handIndex, action.target, content);
-      return next ? settleRun(next) : state;
+      return next ? settleRun(next, content) : state;
     }
     case 'endTurn':
-      return fighting ? settleRun(endTurn(fighting, content)) : state;
+      return fighting ? settleRun(endTurn(fighting, content), content) : state;
     case 'startRun':
       return startRun(state, action.party, action.seed, content);
     case 'chooseNode':
       return chooseNode(state, action.column, content);
     case 'finishNode':
       return finishNode(state);
+    case 'takeReward':
+      return takeReward(state, action.index);
   }
 }

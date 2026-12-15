@@ -3,6 +3,7 @@
 import { beginFight, startingParty } from '../combat/setup';
 import { generateMap, type NodeKind } from '../map/generate';
 import { createStreams, pick } from '../rng';
+import { rollReward } from './rewards';
 import type { GameState, Run } from '../state';
 import type { Color, ContentSet, EncounterDef } from '../types';
 
@@ -23,7 +24,15 @@ export function startRun(
   const start = startingParty(party, content);
   if (active(state.run) || !start) return state;
   const [map, streams] = generateMap(createStreams(seed));
-  const run: Run = { ...start, map, position: null, inNode: false, outcome: null };
+  const run: Run = {
+    ...start,
+    gold: 0,
+    reward: null,
+    map,
+    position: null,
+    inNode: false,
+    outcome: null,
+  };
   return { streams, fight: null, run };
 }
 
@@ -56,12 +65,28 @@ export function finishNode(state: GameState): GameState {
     : run.cats;
   const boss = run.map[run.position.floor - 1]?.[run.position.column]?.kind === 'boss';
   const outcome = boss ? 'won' : null;
-  return { ...state, fight: null, run: { ...run, cats, inNode: false, outcome } };
+  return { ...state, fight: null, run: { ...run, cats, reward: null, inNode: false, outcome } };
 }
 
-/** A lost fight loses the Run. */
-export function settleRun(state: GameState): GameState {
+/** Adds one of the offered cards to the deck. Leaving the node without it skips the reward. */
+export function takeReward(state: GameState, index: number): GameState {
   const run = active(state.run);
-  if (!run || state.fight?.outcome !== 'lost') return state;
-  return { ...state, run: { ...run, outcome: 'lost' } };
+  const card = run?.reward?.[index];
+  if (!run || card === undefined) return state;
+  return { ...state, run: { ...run, deck: [...run.deck, card], reward: null } };
+}
+
+/** A lost fight loses the Run; a won one pays its reward. */
+export function settleRun(state: GameState, content: ContentSet): GameState {
+  const run = active(state.run);
+  const outcome = state.fight?.outcome;
+  if (!run?.position || !outcome) return state;
+  if (outcome === 'lost') return { ...state, run: { ...run, outcome: 'lost' } };
+
+  const node = run.map[run.position.floor - 1]?.[run.position.column];
+  const kind = node && FIGHT_NODES[node.kind];
+  if (!kind) return state;
+  const party = run.cats.map((cat) => cat.color);
+  const [{ gold, cards }, streams] = rollReward(state.streams, party, kind, content);
+  return { ...state, streams, run: { ...run, gold: run.gold + gold, reward: cards } };
 }
