@@ -62,13 +62,18 @@ export function App() {
     window.addEventListener('keydown', onKey);
     return () => window.removeEventListener('keydown', onKey);
   }, [fighting]);
+  // The party screen unmounts while Settings is open, so its choice lives here.
+  const [party, setParty] = useState<Color[]>(() => (finishedRun ? [] : ['white']));
+  const [suggesting, setSuggesting] = useState(!finishedRun);
   const [again, setAgain] = useState(false);
   /** A saved Run waits behind the party screen until the player continues or starts over. */
   const [menu, setMenu] = useState(() => !!run && !run.outcome);
 
-  const start = (party: Color[]) => {
+  const start = (chosen: Color[]) => {
     if (run && !run.outcome) dispatch({ type: 'abandon' });
-    dispatch({ type: 'startRun', party, seed: runSeed() });
+    dispatch({ type: 'startRun', party: chosen, seed: runSeed() });
+    setParty([]);
+    setSuggesting(false);
     setAgain(false);
     setMenu(false);
   };
@@ -79,7 +84,12 @@ export function App() {
         <PartySelect
           t={t}
           onStart={start}
-          suggestFirstRun={!finishedRun}
+          party={party}
+          suggesting={suggesting}
+          onChange={(next) => {
+            setParty(next);
+            setSuggesting(false);
+          }}
           onContinue={run && !run.outcome ? () => setMenu(false) : undefined}
         />
       );
