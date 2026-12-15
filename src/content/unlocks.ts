@@ -14,6 +14,18 @@ export const unlocks: readonly UnlockDef[] = [
     cards: [],
   },
   {
+    id: 'blackPack',
+    price: 60,
+    events: [],
+    cards: [
+      'black.shadowStep',
+      'black.bloodWard',
+      'black.fester',
+      'black.nightFeast',
+      'black.reapersDue',
+    ],
+  },
+  {
     id: 'whitePack',
     price: 60,
     events: [],

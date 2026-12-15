@@ -11,7 +11,9 @@ export function card(
   tags: CardDef['tags'],
   keywords: CardDef['keywords'] = [],
 ): CardDef {
-  const type = effects.some((e) => e.op === 'damage' || e.op === 'moonBurst') ? 'attack' : 'skill';
+  const type = effects.some((e) => e.op === 'damage' || e.op === 'moonBurst' || e.op === 'fester')
+    ? 'attack'
+    : 'skill';
   const color = id.slice(0, id.indexOf('.')) as Color;
   return withUpgrade({ id, colors: [color], rarity, cost, type, target, effects, tags, keywords });
 }
@@ -59,6 +61,7 @@ export const draw = (amount: number): Effect => ({ op: 'draw', amount });
 export const selfDamage = (amount: number): Effect => ({ op: 'selfDamage', amount });
 export const scry = (amount: number): Effect => ({ op: 'scry', amount });
 export const focus = (): Effect => ({ op: 'focus', amount: 1 });
+export const fester = (amount: number): Effect => ({ op: 'fester', amount });
 export const moonVeil = (amount: number): Effect => ({ op: 'moonVeil', amount });
 export const moonBurst = (amount: number): Effect => ({ op: 'moonBurst', amount });
 export const delay = (): Effect => ({ op: 'delay', amount: 1 });

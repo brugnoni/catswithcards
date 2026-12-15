@@ -176,6 +176,11 @@ Content tickets add a prompt for each card they create.
 | `cards/red.ignite` | `a tiny flame catching on a straw broom` |
 | `cards/red.meteor` | `a small flaming rock streaking over the rooftops` |
 | `cards/red.blaze` | `a wide wall of orange flames sweeping a yard` |
+| `cards/black.shadowStep` | `a black cat slipping between two shadows, one paw lifted` |
+| `cards/black.bloodWard` | `a black cat behind a dark red shimmering wall` |
+| `cards/black.fester` | `a green-purple mist creeping over a startled rat` |
+| `cards/black.nightFeast` | `a black cat feasting under a full moon, shadows crowding the table` |
+| `cards/black.reapersDue` | `a tiny hooded black cat holding a scythe and a small ledger` |
 | `cards/black.stab` | `a black cat's paw thrusting a thin dagger out of the shadows` |
 | `cards/black.cloak` | `a black cat wrapped in a dark flowing cloak` |
 | `cards/black.venomFang` | `a black cat's fang dripping green venom` |
