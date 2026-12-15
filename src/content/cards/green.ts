@@ -1,4 +1,4 @@
-import { block, card, damage, draw, status } from './card';
+import { block, card, damage, draw, heal, status } from './card';
 
 export const green = [
   card('green.claw', 'basic', 1, 'enemy', [damage(4)], ['damage']),
@@ -66,6 +66,43 @@ export const green = [
     3,
     'enemy',
     [damage(20), status('grow', 2)],
+    ['damage'],
+    ['grow'],
+  ),
+  card('green.seedling', 'common', 1, 'none', [status('grow', 1), draw(1)], ['draw'], ['grow']),
+  card(
+    'green.thornBush',
+    'common',
+    1,
+    'ally',
+    [block(6), status('regen', 1)],
+    ['block', 'heal'],
+    ['regen'],
+  ),
+  card('green.vine', 'common', 1, 'enemy', [damage(5), status('weak', 1)], ['damage', 'debuff']),
+  card('green.herbalTea', 'common', 1, 'ally', [heal(2), status('regen', 4)], ['heal'], ['regen']),
+  card('green.burrow', 'common', 1, 'ally', [block(8)], ['block']),
+  {
+    // No number withUpgrade raises, so its upgrade is explicit (docs/SPEC.md §5): 2 energy.
+    ...card(
+      'green.sunlight',
+      'common',
+      0,
+      'none',
+      [{ op: 'gainEnergy', amount: 1 }],
+      ['energy'],
+      ['exhaust'],
+    ),
+    upgrade: { effects: [{ op: 'gainEnergy' as const, amount: 2 }] },
+  },
+  card('green.rake', 'common', 1, 'allEnemies', [damage(4)], ['damage']),
+  card('green.bloom', 'uncommon', 2, 'allAllies', [status('regen', 4)], ['heal'], ['regen']),
+  card(
+    'green.wildGrowth',
+    'uncommon',
+    2,
+    'enemy',
+    [damage(10), status('grow', 1)],
     ['damage'],
     ['grow'],
   ),
