@@ -32,7 +32,7 @@ export const cats: readonly CatDef[] = [
   },
   {
     color: 'green',
-    baseHp: 30,
+    baseHp: 31,
     basicAttack: 'green.claw',
     basicBlock: 'green.bark',
     signature: 'green.sprout',

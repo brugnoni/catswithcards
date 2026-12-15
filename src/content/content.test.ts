@@ -37,7 +37,7 @@ describe('content', () => {
       blue: 26,
       black: 28,
       red: 39,
-      green: 30,
+      green: 31,
     });
     expect(content.cats.map((cat) => cat.color)).toEqual([
       'white',

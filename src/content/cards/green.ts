@@ -56,7 +56,7 @@ export const green = [
     'rare',
     2,
     'allAllies',
-    [block(6), status('regen', 2)],
+    [block(5), status('regen', 2)],
     ['block', 'heal'],
     ['regen'],
   ),
