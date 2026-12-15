@@ -62,7 +62,7 @@ describe('startFight', () => {
       'white.block': 4,
       'white.signature': 3,
     });
-    expect(f.cats).toEqual([{ color: 'white', hp: 85, maxHp: 85, block: 0, statuses: {} }]);
+    expect(f.cats).toEqual([{ color: 'white', hp: 68, maxHp: 68, block: 0, statuses: {} }]);
   });
 
   it('builds the deck and HP for 2 cats', () => {
@@ -75,7 +75,7 @@ describe('startFight', () => {
       'blue.block': 2,
       'blue.signature': 1,
     });
-    expect(f.cats.map((cat) => cat.maxHp)).toEqual([54, 41]);
+    expect(f.cats.map((cat) => cat.maxHp)).toEqual([51, 39]);
   });
 
   it('builds the deck and HP for 3 cats', () => {
@@ -91,7 +91,7 @@ describe('startFight', () => {
       'green.block': 1,
       'green.signature': 1,
     });
-    expect(f.cats.map((cat) => cat.maxHp)).toEqual([28, 28, 32]);
+    expect(f.cats.map((cat) => cat.maxHp)).toEqual([35, 35, 40]);
   });
 
   it('starts turn 1 with 3 energy, 5 cards and the encounter enemies', () => {

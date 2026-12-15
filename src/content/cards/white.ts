@@ -1,14 +1,14 @@
 import { block, card, damage, draw, heal, status } from './card';
 
 export const white = [
-  card('white.paw', 'basic', 1, 'enemy', [damage(5)], ['damage']),
-  card('white.guard', 'basic', 1, 'ally', [block(5)], ['block']),
+  card('white.paw', 'basic', 1, 'enemy', [damage(6)], ['damage']),
+  card('white.guard', 'basic', 1, 'ally', [block(6)], ['block']),
   card(
     'white.standGuard',
     'basic',
     1,
     'none',
-    [block(6), status('taunt', 1)],
+    [block(7), status('taunt', 1)],
     ['block'],
     ['taunt'],
   ),

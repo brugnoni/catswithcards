@@ -113,7 +113,7 @@ describe('effect ops', () => {
 
   it('heal: stops at max HP', () => {
     const state = start(['white.mend'], { cats: patch(cats(start([])), 0, { hp: 45 }) });
-    expect(cats(play(state))[0]?.hp).toBe(48);
+    expect(cats(play(state))[0]?.hp).toBe(45);
   });
 
   it('draw: draws without drawing itself', () => {

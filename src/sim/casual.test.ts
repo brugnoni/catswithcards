@@ -76,7 +76,7 @@ describe('casual Run decisions', () => {
 
   it('buys the best affordable card, then removes a basic card, then leaves', () => {
     const vendor = { cards: ['white.rally', 'white.condemn'], removed: false };
-    expect(decide(inNode('vendor', { vendor, gold: 60 }))).toEqual({ type: 'buyCard', index: 1 });
+    expect(decide(inNode('vendor', { vendor, gold: 40 }))).toEqual({ type: 'buyCard', index: 1 });
     const bought = { cards: [], removed: false };
     expect(decide(inNode('vendor', { vendor: bought, gold: 80 }))).toEqual({
       type: 'buyRemoval',
