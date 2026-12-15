@@ -23,7 +23,7 @@ export function PartySelect({ t, onStart, onContinue, party, onChange, suggestin
   return (
     <main className="node-screen">
       <h2>{t('ui.choose')}</h2>
-      <div className="choices">
+      <div className="choices party">
         {content.cats.map(({ color }) => (
           <button
             key={color}
@@ -32,7 +32,6 @@ export function PartySelect({ t, onStart, onContinue, party, onChange, suggestin
             onClick={() => toggle(color)}
           >
             <Sprite art={`cats/${color}`} label={t(`cat.${color}.name`)} tone={color} />
-            <br />
             {t(`cat.${color}.name`)}
             {suggesting && color === 'white' && <small> {t('ui.suggested')}</small>}
           </button>

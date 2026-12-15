@@ -35,6 +35,11 @@ describe.each(['en', 'es'] as const)('cardText in %s', (lang) => {
     );
   });
 
+  it('says a cat for every card that targets an ally', () => {
+    for (const card of content.cards.filter((c) => c.target === 'ally'))
+      expect(cardText(t, card), card.id).toMatch(lang === 'en' ? /cat/i : /gato/i);
+  });
+
   it('keeps the base text', () => {
     expect(cardText(t, cardDef(content, 'white.tailSwat'))).toBe(
       lang === 'en' ? 'Deal 3 damage.' : 'Hace 3 de daño.',

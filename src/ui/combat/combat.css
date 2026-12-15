@@ -202,7 +202,15 @@ h1 {
   align-items: center;
   width: 140px;
 }
+.scry button {
+  color: #1a1423;
+  background: #fff8ee;
+  border: 2px solid #6f9ad6;
+}
 .scry li button.marked {
-  opacity: 0.55;
+  background: #d9c7b4;
+  border-style: dashed;
+}
+.scry li button.marked strong {
   text-decoration: line-through;
 }
