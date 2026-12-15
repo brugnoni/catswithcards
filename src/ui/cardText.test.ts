@@ -24,6 +24,17 @@ describe.each(['en', 'es'] as const)('cardText in %s', (lang) => {
     );
   });
 
+  it('shows the draw an upgrade adds to Glimpse and Focus', () => {
+    expect(cardText(t, cardDef(content, 'blue.glimpse+'))).toBe(
+      lang === 'en' ? 'Scry 3. Draw 1.' : 'Escruta 3. Roba 1.',
+    );
+    expect(cardText(t, cardDef(content, 'blue.focus+'))).toBe(
+      lang === 'en'
+        ? 'Your next card this turn costs 1 less. Exhaust. Draw 1.'
+        : 'Tu próxima carta de este turno cuesta 1 menos. Agotar. Roba 1.',
+    );
+  });
+
   it('keeps the base text', () => {
     expect(cardText(t, cardDef(content, 'white.tailSwat'))).toBe(
       lang === 'en' ? 'Deal 3 damage.' : 'Hace 3 de daño.',

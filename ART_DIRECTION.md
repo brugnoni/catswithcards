@@ -132,6 +132,23 @@ Content tickets add a prompt for each card they create.
 | `cards/blue.hush` | `a blue cat raising one paw to its lips under a pale moon` |
 | `cards/blue.eclipse` | `a dark blue moon sliding over a silver sun, a small cat watching` |
 | `cards/blue.timeStop` | `a blue cat with a glowing clock face frozen mid-tick among drifting stars` |
+| `cards/blue.ripple` | `a blue paw tapping still water, rings spreading under stars` |
+| `cards/blue.moonbeam` | `a narrow moonbeam striking a startled mouse` |
+| `cards/blue.mistVeil` | `a cat wrapped in drifting blue mist` |
+| `cards/blue.tideReading` | `a blue cat reading a scroll of waves by moonlight` |
+| `cards/blue.lull` | `a sleepy cat yawning beside a drooping weasel` |
+| `cards/blue.moonlight` | `a crescent moon pouring soft light onto a hurt kitten` |
+| `cards/blue.evade` | `a blue cat sliding through a blur of afterimages` |
+| `cards/blue.undertow` | `a swirling blue current dragging at a beetle` |
+| `cards/blue.reflection` | `a cat gazing at its mirror image in a still pond` |
+| `cards/blue.tidalWave` | `a tall blue wave rising behind a small cat` |
+| `cards/blue.starChart` | `a rolled star map spread on a rooftop with a small cat on it` |
+| `cards/blue.mindBlast` | `a blue cat with glowing eyes and a ring of drifting cards` |
+| `cards/blue.mirrorVeil` | `a veil of silver glass held by a blue cat` |
+| `cards/blue.prepare` | `a blue cat laying out cards under the stars` |
+| `cards/blue.fullMoon` | `a huge full moon over a rooftop, a cat silhouette howling` |
+| `cards/blue.glimpse` | `a blue cat peeking through a gap in a cloud at the stars` |
+| `cards/blue.focus` | `a blue cat staring unblinking at one glowing point of light` |
 | `cards/red.scratch` | `three fiery claw marks across the frame` |
 | `cards/red.dodge` | `an orange tabby leaping sideways with a speed trail` |
 | `cards/red.emberSwipe` | `an orange paw swiping with a trail of embers` |
