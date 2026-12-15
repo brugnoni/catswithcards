@@ -1,6 +1,6 @@
 import { nextFloat, nextInt, type Streams } from '../rng';
 
-export type NodeKind = 'fight' | 'elite' | 'vendor' | 'campfire' | 'boss';
+export type NodeKind = 'fight' | 'elite' | 'vendor' | 'campfire' | 'treasure' | 'boss';
 
 export interface MapNode {
   kind: NodeKind;
@@ -14,14 +14,14 @@ export type ActMap = readonly (readonly MapNode[])[];
 const FLOORS = 8;
 const DIAGONAL_CHANCE = 0.35;
 
-/** Weights per floor (tune); events and treasure join when they exist. */
+/** Weights per floor (tune); events join when they exist. */
 const EARLY = { fight: 80, vendor: 20 };
 const LATE = { fight: 60, elite: 25, vendor: 15 };
 const FLOOR_KINDS: readonly Partial<Record<NodeKind, number>>[] = [
   { fight: 1 },
   EARLY,
   EARLY,
-  { fight: 1 },
+  { treasure: 1 },
   LATE,
   LATE,
   { campfire: 1 },
