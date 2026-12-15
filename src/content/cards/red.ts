@@ -34,7 +34,7 @@ export const red = [
     'rare',
     1,
     'enemy',
-    [damage(16), selfDamage(4)],
+    [damage(14), selfDamage(4)],
     ['damage'],
     ['overheat'],
   ),

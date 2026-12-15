@@ -4,7 +4,7 @@ import type { CatDef } from '../engine/types';
 export const cats: readonly CatDef[] = [
   {
     color: 'white',
-    baseHp: 36,
+    baseHp: 34,
     basicAttack: 'white.paw',
     basicBlock: 'white.guard',
     signature: 'white.standGuard',
@@ -25,14 +25,14 @@ export const cats: readonly CatDef[] = [
   },
   {
     color: 'red',
-    baseHp: 38,
+    baseHp: 39,
     basicAttack: 'red.scratch',
     basicBlock: 'red.dodge',
     signature: 'red.emberSwipe',
   },
   {
     color: 'green',
-    baseHp: 32,
+    baseHp: 31,
     basicAttack: 'green.claw',
     basicBlock: 'green.bark',
     signature: 'green.sprout',

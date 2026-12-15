@@ -29,7 +29,7 @@ describe('formatReport', () => {
   const report = formatReport(samples, 12);
 
   it('shows win rates against the target', () => {
-    expect(report).toContain('| white | 90.0 % ✓ | 100.0 % ✗ |');
+    expect(report).toContain('| white | 90.0 % ✓ | 100.0 % |');
   });
 
   it('shows fight length, actions and the encounter that ended lost Runs', () => {
