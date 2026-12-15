@@ -2,6 +2,11 @@
 
 The format follows Keep a Changelog.
 
+## [0.2.0] - 2026-12-15
+
+- End-to-end test of a full act (#54)
+- Release v0.2: playtest script and changelog
+
 ## [0.1.0] - 2026-12-15
 
 - Add game spec, roadmap, art direction and process rules
