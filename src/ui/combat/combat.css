@@ -138,19 +138,19 @@ h1 {
   border-image: linear-gradient(90deg, var(--a) 50%, var(--b) 50%) 1;
 }
 .combat .card.white {
-  border-color: #e2c27a;
+  border-color: var(--card-white);
 }
 .combat .card.blue {
-  border-color: #6f9ad6;
+  border-color: var(--card-blue);
 }
 .combat .card.black {
-  border-color: #8c5aa0;
+  border-color: var(--card-black);
 }
 .combat .card.red {
-  border-color: #f0793a;
+  border-color: var(--card-red);
 }
 .combat .card.green {
-  border-color: #7fb85a;
+  border-color: var(--card-green);
 }
 .combat .card.colorless,
 .combat .card.curse {

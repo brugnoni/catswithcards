@@ -23,10 +23,10 @@ One of White, Blue, Black, Red, Green. It names a card pool and the cat that bri
 The set of colors in a party. There are 25: 5 with one color, 10 with two, 10 with three.
 
 **Owner**:
-The cat of a card's color. It pays the card's HP costs, and its fall makes the card unplayable. A multicolor card has two possible owners.
+The cat of a card's color. It pays the card's HP costs, and its fall makes the card unplayable. The first color of a multicolor card owns it (a card with an HP cost will let the player pick).
 
 **Multicolor card**:
-A card of two colors. It appears only when both colors are in the party and is playable only while both cats stand.
+A card of two colors, with id `multi.<name>`. It appears only when both colors are in the party and is playable only while both cats stand.
 _Avoid_: gold card
 
 **Colorless card**:
