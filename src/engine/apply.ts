@@ -3,6 +3,7 @@
 import { playCard } from './combat/effects';
 import { startFight } from './combat/setup';
 import { endTurn } from './combat/turn';
+import { buyCard, buyRemoval, shop } from './run/vendor';
 import { chooseNode, finishNode, settleRun, startRun, takeReward } from './run/run';
 import type { GameState } from './state';
 import type { Color, ContentSet } from './types';
@@ -14,7 +15,9 @@ export type Action =
   | { type: 'startRun'; party: readonly Color[]; seed: string }
   | { type: 'chooseNode'; column: number }
   | { type: 'finishNode' }
-  | { type: 'takeReward'; index: number };
+  | { type: 'takeReward'; index: number }
+  | { type: 'buyCard'; index: number }
+  | { type: 'buyRemoval'; deckIndex: number };
 
 export function apply(state: GameState, action: Action, content: ContentSet): GameState {
   const { fight } = state;
@@ -39,5 +42,9 @@ export function apply(state: GameState, action: Action, content: ContentSet): Ga
       return finishNode(state);
     case 'takeReward':
       return takeReward(state, action.index);
+    case 'buyCard':
+      return shop(state, (run) => buyCard(run, action.index, content));
+    case 'buyRemoval':
+      return shop(state, (run) => buyRemoval(run, action.deckIndex));
   }
 }
