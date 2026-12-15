@@ -1,0 +1,50 @@
+// What a won fight pays: gold and a choice of cards.
+
+import { nextInt, pick, type Streams } from '../rng';
+import type { CardDef, CardId, Color, ContentSet, EncounterDef, Rarity } from '../types';
+
+const CHOICES = 3;
+/** Gold range and rarity odds in percent by node type (tune). */
+const REWARDS = {
+  fight: { gold: [15, 20], common: 60, uncommon: 33 },
+  elite: { gold: [30, 30], common: 50, uncommon: 40 },
+  boss: { gold: [75, 75], common: 0, uncommon: 0 },
+} as const;
+
+export function rollReward(
+  streams: Streams,
+  party: readonly Color[],
+  kind: EncounterDef['kind'],
+  content: ContentSet,
+): [{ gold: number; cards: CardId[] }, Streams] {
+  const { gold: range, common, uncommon } = REWARDS[kind];
+  let gold: number;
+  [gold, streams] = nextInt(streams, 'loot', range[0], range[1]);
+
+  const cards: CardId[] = [];
+  const offerable = (color: Color) =>
+    content.cards.filter(
+      (card) =>
+        card.colors.length === 1 &&
+        card.colors[0] === color &&
+        card.rarity !== 'basic' &&
+        !cards.includes(card.id),
+    );
+  for (let i = 0; i < CHOICES; i++) {
+    const colors = party.filter((color) => offerable(color).length > 0);
+    if (colors.length === 0) break;
+    let color: Color;
+    [color, streams] = pick(streams, 'loot', colors);
+    let roll: number;
+    [roll, streams] = nextInt(streams, 'loot', 1, 100);
+    const rarity: Rarity =
+      roll <= common ? 'common' : roll <= common + uncommon ? 'uncommon' : 'rare';
+    // An unfinished pool may lack the rolled rarity.
+    const pool = offerable(color);
+    const matching = pool.filter((card) => card.rarity === rarity);
+    let card: CardDef;
+    [card, streams] = pick(streams, 'loot', matching.length > 0 ? matching : pool);
+    cards.push(card.id);
+  }
+  return [{ gold, cards }, streams];
+}
