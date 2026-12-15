@@ -82,8 +82,8 @@ export function resolveEnemyTurn(state: FightingState): FightingState {
 }
 
 /**
- * Ends Taunt and Thorns and takes one turn off the Weak and Exposed that units had before the enemy turn,
- * so a debuff applied during it still lasts through the player's next turn.
+ * Ends Taunt and Thorns and takes one turn off the Weak and Exposed that units had before the
+ * enemy turn, so a debuff applied during it still lasts through the player's next turn.
  */
 function countDown<T extends { statuses: Statuses }>(
   before: readonly T[],
