@@ -145,9 +145,12 @@ function resolve(state: FightingState, effect: Effect, reach: Reach): FightingSt
   if (effect.op === 'draw') {
     const count = Math.min(effect.amount, EXTRA_DRAW_CAP - fight.extraDraws);
     const drawn = drawCards(state, count);
-    // A draw after a Scry shrinks the pile the choice looks at.
-    const scry = Math.min(fight.scry ?? 0, drawn.fight.drawPile.length) || null;
-    return { ...drawn, fight: { ...drawn.fight, scry, extraDraws: fight.extraDraws + count } };
+    // The cards a draw takes were the top of the scried ones, so the choice keeps the rest.
+    const scry = Math.min((fight.scry ?? 0) - count, drawn.fight.drawPile.length);
+    return {
+      ...drawn,
+      fight: { ...drawn.fight, scry: scry > 0 ? scry : null, extraDraws: fight.extraDraws + count },
+    };
   }
   if (effect.op === 'scry') {
     // Like a draw, looking at an empty pile first shuffles the discard pile into it.

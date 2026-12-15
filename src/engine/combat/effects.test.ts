@@ -56,6 +56,10 @@ const content: ContentSet = {
     }),
     card('white.one', { cost: 1 }),
     card('white.zero', { cost: 0 }),
+    card('white.prepare', {
+      target: 'none',
+      effects: [{ op: 'scry', amount: 4 }, amount('draw', 1)],
+    }),
     card('white.peek', { target: 'none', effects: [{ op: 'scry', amount: 2 }] }),
     card('white.curious', {
       target: 'none',
@@ -232,6 +236,16 @@ describe('Scry', () => {
     expect([...after.drawPile].sort()).toEqual(['red.block', 'white.guard']);
   });
 
+  it('keeps the rest of the window when a draw follows the Scry', () => {
+    const pile = ['red.attack', 'white.hairball', 'red.block', 'white.guard', 'white.once'];
+    const after = fight(play(start(['white.prepare'], { drawPile: pile })));
+    expect(after.hand).toEqual(['red.attack']);
+    expect(after.scry).toBe(3);
+    const short = fight(play(start(['white.prepare'], { drawPile: ['red.attack', 'red.block'] })));
+    expect(short.scry).toBe(1);
+    expect(fight(play(start(['white.prepare'], { drawPile: ['red.attack'] }))).scry).toBeNull();
+  });
+
   it('opens nothing when there are no cards to look at', () => {
     expect(fight(play(piled({ drawPile: [], discardPile: [] }))).scry).toBeNull();
   });
@@ -267,6 +281,10 @@ describe('Moon burst', () => {
     const state = start(['red.burst', 'white.one', 'white.one', 'white.zero']);
     expect(enemies(play(state))[0]?.hp).toBe(40 - 3 * 2);
     expect(enemies(play(start(['red.burst'])))[0]?.hp).toBe(40);
+    const grown = start(['red.burst', 'white.one'], {
+      cats: patch(cats(start([])), 1, { statuses: { grow: 3 } }),
+    });
+    expect(enemies(play(grown))[0]?.hp).toBe(40 - 2 - 3);
   });
 });
 
