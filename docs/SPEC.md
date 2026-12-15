@@ -34,7 +34,7 @@ A keyword appears only on cards of its color and on multicolor cards that includ
 | Red | **Overheat**: a stronger effect, after which the owner takes the listed damage or discards the listed cards. |
 | Green | **Grow N**: the owner's damage and block cards gain N for the rest of the fight. **Regen N**: at the end of the turn the target heals N, then Regen drops by 1. |
 
-Shared statuses, any color: **Weak** (deals 25 % less damage), **Exposed** (takes 50 % more damage), each lasting N turns. Card keywords, any color: **Exhaust** (removed until the fight ends), **Retain** (stays in hand at end of turn).
+Shared statuses, any color: **Weak** (deals 25 % less damage), **Exposed** (takes 50 % more damage), each lasting N turns. A turn is counted off at the end of the enemy turn, and only for turns the unit already had when that enemy turn began, so a debuff from an enemy lasts through the next player turn. Card keywords, any color: **Exhaust** (removed until the fight ends), **Retain** (stays in hand at end of turn).
 
 ### Pool quotas
 

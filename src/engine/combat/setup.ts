@@ -1,6 +1,7 @@
 import { nextInt, shuffle } from '../rng';
 import type { EnemyState, GameState } from '../state';
 import type { CardId, Color, ContentSet } from '../types';
+import { announceIntents } from './enemy';
 import { startTurn } from './turn';
 
 /** By party size: HP multiplier and copies per cat of the basic attack, basic block and signature. */
@@ -34,14 +35,14 @@ export function startFight(
     if (!def) throw new Error(`encounter ${encounterId}: unknown enemy "${id}"`);
     let hp: number;
     [hp, streams] = nextInt(streams, 'ai', def.hp.min, def.hp.max);
-    return { id, hp, maxHp: hp, block: 0, statuses: {} };
+    return { id, hp, maxHp: hp, block: 0, statuses: {}, intent: null, phase: '', step: 0 };
   });
   const cats = defs.map(({ color, baseHp }) => {
     const maxHp = Math.floor(baseHp * size.hp);
     return { color, hp: maxHp, maxHp, block: 0, statuses: {} };
   });
 
-  return startTurn({
+  const started = startTurn({
     streams,
     fight: {
       cats,
@@ -57,4 +58,5 @@ export function startFight(
       outcome: null,
     },
   });
+  return announceIntents(started, content);
 }
