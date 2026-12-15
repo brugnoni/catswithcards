@@ -1,0 +1,52 @@
+.node-screen {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+}
+.cards {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 8px;
+  padding: 0;
+  list-style: none;
+}
+.cards li {
+  display: flex;
+  width: 150px;
+}
+.cards li,
+.cards button {
+  flex-direction: column;
+  text-align: center;
+}
+.cards button {
+  display: flex;
+  gap: 4px;
+  width: 100%;
+  padding: 8px;
+  cursor: pointer;
+}
+.cards button:disabled {
+  cursor: default;
+}
+.choices {
+  display: flex;
+  gap: 8px;
+}
+.deck {
+  position: fixed;
+  top: 8px;
+  right: 8px;
+  text-align: right;
+}
+.deck [role='dialog'] {
+  max-width: 660px;
+  max-height: 80vh;
+  overflow: auto;
+  padding: 8px;
+  color: #1a1423;
+  background: #fff8ee;
+  border: 2px solid #6e5d73;
+}

@@ -115,4 +115,12 @@ export const es: Record<string, string> = {
   'node.vendor': 'Vendedor',
   'node.campfire': 'Fogata',
   'node.boss': 'Jefe',
+  'ui.deck': 'Mazo ({count}) [V]',
+  'ui.reward': 'Recompensa',
+  'ui.continue': 'Seguir',
+  'ui.back': 'Volver',
+  'ui.rest': 'Descansar: cura 30%',
+  'ui.upgrade': 'Mejorar una carta',
+  'ui.remove': 'Quitar una carta',
+  'ui.buyRemoval': 'Quitar una carta ({amount} de oro)',
 };
