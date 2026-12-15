@@ -9,15 +9,15 @@ import { formatReport, type Sample } from './report';
 import { runOnce } from './runner';
 import { tryhard } from './tryhard';
 
-const PARTIES: Color[][] = [
-  ['white'],
-  ['red'],
-  ['green'],
-  ['white', 'red'],
-  ['white', 'green'],
-  ['red', 'green'],
-  ['white', 'red', 'green'],
-];
+// All 25 compositions: every set of 1 to 3 of the 5 colors.
+const COLORS: Color[] = ['white', 'blue', 'black', 'red', 'green'];
+const PARTIES: Color[][] = COLORS.flatMap((a, i) => [
+  [a],
+  ...COLORS.slice(i + 1).flatMap((b, j) => [
+    [a, b],
+    ...COLORS.slice(i + 2 + j).map((c) => [a, b, c]),
+  ]),
+]);
 const BOTS = [
   { name: 'casual', bot: casual, runs: 200 },
   { name: 'tryhard', bot: tryhard, runs: 50 },

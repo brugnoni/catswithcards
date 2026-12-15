@@ -11,14 +11,14 @@ export const cats: readonly CatDef[] = [
   },
   {
     color: 'blue',
-    baseHp: 26,
+    baseHp: 34,
     basicAttack: 'blue.swat',
     basicBlock: 'blue.veil',
     signature: 'blue.stargaze',
   },
   {
     color: 'black',
-    baseHp: 28,
+    baseHp: 34,
     basicAttack: 'black.stab',
     basicBlock: 'black.cloak',
     signature: 'black.venomFang',
@@ -32,7 +32,7 @@ export const cats: readonly CatDef[] = [
   },
   {
     color: 'green',
-    baseHp: 31,
+    baseHp: 32,
     basicAttack: 'green.claw',
     basicBlock: 'green.bark',
     signature: 'green.sprout',
