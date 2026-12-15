@@ -69,23 +69,32 @@ const colorsWonWith = (profile: Profile, before: GameState, after: GameState) =>
   return merged.length === profile.wonWith.length ? profile.wonWith : merged;
 };
 
+/** The events met so far: the profile's, plus the ones of the Run in `after`. */
+const eventsSeen = (profile: Profile, after: GameState) => {
+  const merged = [...new Set([...profile.seenEvents, ...(after.run?.seenEvents ?? [])])];
+  return merged.length === profile.seenEvents.length ? profile.seenEvents : merged;
+};
+
 /** The achievements the step from `before` to `after` earns for the first time. */
 export function newAchievements(profile: Profile, before: GameState, after: GameState): string[] {
   const wonWith = colorsWonWith(profile, before, after);
+  const seenEvents = eventsSeen(profile, after);
   return ACHIEVEMENTS.filter(
-    (a) => !profile.achievements.includes(a.id) && a.check({ before, after, wonWith }),
+    (a) => !profile.achievements.includes(a.id) && a.check({ before, after, wonWith, seenEvents }),
   ).map((a) => a.id);
 }
 
-/** Records the colors of a won Run and pays each new achievement once. The same profile when nothing is new. */
+/** Records the colors of a won Run and the events met, and pays each new achievement once. The same profile when nothing is new. */
 export function earn(profile: Profile, before: GameState, after: GameState): Profile {
   const ids = newAchievements(profile, before, after);
   const wonWith = colorsWonWith(profile, before, after);
-  return ids.length === 0 && wonWith === profile.wonWith
+  const seenEvents = eventsSeen(profile, after);
+  return ids.length === 0 && wonWith === profile.wonWith && seenEvents === profile.seenEvents
     ? profile
     : {
         ...profile,
         wonWith,
+        seenEvents,
         achievements: [...profile.achievements, ...ids],
         fish: profile.fish + ids.length * ACHIEVEMENT_FISH,
       };

@@ -8,15 +8,17 @@ export const damageBonus = (statuses: Statuses) =>
 export const attackAmount = (amount: number, statuses: Statuses, extraPercent: number) =>
   Math.ceil(((amount + damageBonus(statuses)) * (100 + extraPercent)) / 100);
 
-/** Weak on the attacker and Exposed on the unit scale the damage; block absorbs it first. */
+/** What a hit of `amount` deals once Weak on the attacker and Exposed on the unit scale it. */
+export const dealt = (unit: CatState | EnemyState, amount: number, attacker: Statuses) =>
+  Math.floor(amount * (attacker.weak ? 0.75 : 1) * (unit.statuses.exposed ? 1.5 : 1));
+
+/** Block absorbs the damage first. */
 export function hit<T extends CatState | EnemyState>(
   unit: T,
   amount: number,
   attacker: Statuses,
 ): T {
-  const damage = Math.floor(
-    amount * (attacker.weak ? 0.75 : 1) * (unit.statuses.exposed ? 1.5 : 1),
-  );
+  const damage = dealt(unit, amount, attacker);
   const absorbed = Math.min(unit.block, damage);
   return { ...unit, block: unit.block - absorbed, hp: Math.max(0, unit.hp - damage + absorbed) };
 }

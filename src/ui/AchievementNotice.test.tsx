@@ -32,6 +32,7 @@ describe('CollectionScreen', () => {
       lastLevel: 0,
       achievements: [],
       wonWith: [],
+      seenEvents: [],
     };
     const html = renderToStaticMarkup(
       <CollectionScreen profile={profile} t={t} onBuy={() => {}} onClose={() => {}} />,

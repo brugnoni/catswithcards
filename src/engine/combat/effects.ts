@@ -3,7 +3,7 @@
 import type { CatState, EnemyState, Fight, FightingState, Statuses } from '../state';
 import { shuffle } from '../rng';
 import type { CardDef, ContentSet, Effect } from '../types';
-import { hit } from './damage';
+import { dealt, hit } from './damage';
 import { canPlay, settle } from './fall';
 import { cardDef } from '../run/upgrade';
 import { canDelay } from './enemy';
@@ -96,6 +96,7 @@ export function playCard(
     fight: {
       ...fight,
       actions: fight.actions + 1,
+      cardDamage: 0,
       energy: fight.energy - costOf(fight, card),
       // Focus lasts for one card.
       cats: fight.cats.map((cat) => ({ ...cat, statuses: withoutFocus(cat.statuses) })),
@@ -103,6 +104,10 @@ export function playCard(
     },
   };
   for (const effect of card.effects) next = resolve(next, effect, reach);
+  next = {
+    ...next,
+    fight: { ...next.fight, bestHit: Math.max(next.fight.bestHit, next.fight.cardDamage) },
+  };
 
   // The card joins the discard pile after its effects, so it cannot draw itself.
   const done = settle(
@@ -229,6 +234,21 @@ function resolve(state: FightingState, effect: Effect, reach: Reach): FightingSt
     ...state,
     fight: { ...fight, enemies: on(fight.enemies, reach.enemies, change) },
   });
+  /** A hit adds what it deals, block or not, to the card's total (Overkill). */
+  const strike = (amountFor: (enemy: EnemyState) => number) => {
+    let total = 0;
+    const struck = onEnemies((enemy) => {
+      const amount = amountFor(enemy);
+      total += dealt(enemy, amount, attacker);
+      return hit(enemy, amount, attacker);
+    });
+    return { ...struck, fight: { ...struck.fight, cardDamage: fight.cardDamage + total } };
+  };
+  /** The fight remembers that the owner paid HP (Untouchable). */
+  const lostHp = <S extends FightingState>(next: S): S =>
+    next.fight.cats[reach.owner]!.hp < fight.cats[reach.owner]!.hp
+      ? { ...next, fight: { ...next.fight, lostHp: true } }
+      : next;
   const { amount } = effect;
   const attacker = fight.cats[reach.owner]?.statuses ?? {};
   const grown = amount + (attacker.grow ?? 0);
@@ -239,27 +259,25 @@ function resolve(state: FightingState, effect: Effect, reach: Reach): FightingSt
 
   switch (effect.op) {
     case 'damage':
-      return onEnemies((enemy) => hit(enemy, grown, attacker));
+      return strike(() => grown);
     case 'moonBurst': {
       // The played card has left the hand already, so every card in it is an "other" card.
       const burst = amount * fight.hand.length + (attacker.grow ?? 0);
-      return onEnemies((enemy) => hit(enemy, burst, attacker));
+      return strike(() => burst);
     }
     case 'fester':
       // Damage per Poison, which stays; Grow adds once, as with Moon burst.
-      return onEnemies((enemy) =>
-        hit(enemy, amount * (enemy.statuses.poison ?? 0) + (attacker.grow ?? 0), attacker),
-      );
+      return strike((enemy) => amount * (enemy.statuses.poison ?? 0) + (attacker.grow ?? 0));
     case 'moonVeil': {
       // Like Moon burst: the played card has left the hand, and Grow adds once.
       const veil = amount * fight.hand.length + (attacker.grow ?? 0);
       return onCats(reach.cats, (cat) => ({ ...cat, block: cat.block + veil }));
     }
     case 'selfDamage':
-      return onCats([reach.owner], (cat) => hit(cat, amount, {}));
+      return lostHp(onCats([reach.owner], (cat) => hit(cat, amount, {})));
     case 'sacrifice':
       // Block does not absorb it, and `canPlay` keeps it from killing the owner.
-      return onCats([reach.owner], (cat) => ({ ...cat, hp: cat.hp - amount }));
+      return lostHp(onCats([reach.owner], (cat) => ({ ...cat, hp: cat.hp - amount })));
     case 'block':
       return onCats(reach.cats, (cat) => ({ ...cat, block: cat.block + grown }));
     case 'heal':

@@ -206,7 +206,7 @@ Local only, stored in the profile. They count from v0.6 on: earlier Runs were no
 | 21 | Zoomies | Win a Run in under 25 minutes of play; time counts only while the page is visible |
 | 22 | Explorer | See every event, unlockable ones included, over any number of Runs |
 | 23 | Relic Hunter | Hold 10 relics in one Run |
-| 24 | Troublemaker | Win on Mischief 5 *(c: card back)* |
+| 24 | Troublemaker | Win on Mischief 5 or higher *(c: card back)* |
 | 25 | Agent of Chaos | Win on Mischief 10 *(c: golden collar)* |
 
 ## 9. Saves

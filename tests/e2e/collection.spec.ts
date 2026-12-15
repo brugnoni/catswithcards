@@ -17,6 +17,7 @@ test('buying an unlock takes its Fish and it is still owned after a reload', asy
             lastLevel: 0,
             achievements: [],
             wonWith: [],
+            seenEvents: [],
           },
         }),
       );
@@ -54,6 +55,7 @@ test('an unlock that costs too much is disabled and shows its price', async ({ p
           lastLevel: 0,
           achievements: [],
           wonWith: [],
+          seenEvents: [],
         },
       }),
     );
@@ -85,6 +87,7 @@ test('the Achievements tab lists all of them with their condition, earned or not
           lastLevel: 0,
           achievements: ['firstPounce'],
           wonWith: [],
+          seenEvents: [],
         },
       }),
     );
@@ -92,7 +95,7 @@ test('the Achievements tab lists all of them with their condition, earned or not
   await page.goto('./');
   await page.getByRole('button', { name: 'Collection' }).click();
   await page.getByRole('button', { name: 'Achievements' }).click();
-  await expect(page.getByRole('heading', { level: 3 })).toHaveCount(12);
+  await expect(page.getByRole('heading', { level: 3 })).toHaveCount(25);
   const first = page.getByRole('listitem').filter({ hasText: 'First Pounce' });
   await expect(first).toContainText('Win a fight');
   await expect(first).toContainText('Earned');

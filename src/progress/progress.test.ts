@@ -13,6 +13,7 @@ const profile: Profile = {
   lastLevel: 0,
   achievements: [],
   wonWith: [],
+  seenEvents: [],
 };
 const base = apply(createGame('p'), { type: 'startRun', party: ['white'], seed: 'p' }, content);
 const game = (run: Partial<Run>): GameState => ({ ...base, run: { ...base.run!, ...run } });
@@ -36,6 +37,7 @@ describe('payRun', () => {
       lastLevel: 0,
       achievements: [],
       wonWith: [],
+      seenEvents: [],
     });
   });
 

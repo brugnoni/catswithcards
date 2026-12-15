@@ -4,10 +4,34 @@ import { apply, type Action } from '../engine/apply';
 import { createGame, type GameState } from '../engine/state';
 import { loadRun, saveRun, type SaveStorage } from '../save/save';
 
-/** `abandon` drops the Run in progress; the engine itself never lets a Run be replaced. */
-type GameAction = Action | { type: 'abandon' };
-const reducer = (state: GameState, action: GameAction) =>
-  action.type === 'abandon' ? createGame('app') : apply(state, action, content);
+/**
+ * `abandon` drops the Run in progress; the engine itself never lets a Run be replaced. `tick` adds
+ * play time and `earned` records achievements with the Run: the engine has no clock and no profile.
+ */
+type GameAction =
+  | Action
+  | { type: 'abandon' }
+  | { type: 'tick'; ms: number }
+  | { type: 'earned'; ids: readonly string[] };
+export const reducer = (state: GameState, action: GameAction): GameState => {
+  const { run } = state;
+  switch (action.type) {
+    case 'abandon':
+      return createGame('app');
+    case 'tick':
+      return run && !run.outcome
+        ? { ...state, run: { ...run, playMs: run.playMs + action.ms } }
+        : state;
+    case 'earned':
+      return run ? { ...state, run: { ...run, earned: [...run.earned, ...action.ids] } } : state;
+    default:
+      return apply(state, action, content);
+  }
+};
+
+/** How often play time is counted, and the most one count may add (a sleeping computer is not play). */
+const TICK_MS = 5_000;
+const MAX_TICK_MS = 10_000;
 
 /** The saved game when there is one; else a fresh state, which `startRun` reseeds. */
 export const initialGame = (storage: SaveStorage | null): GameState =>
@@ -29,6 +53,24 @@ export function useGame(storage: SaveStorage | null = browserStorage()) {
   useEffect(() => {
     if (storage) saveRun(storage, state);
   }, [storage, state]);
+  const [, dispatch] = game;
+  // Play time counts only while the page is visible.
+  useEffect(() => {
+    let last = performance.now();
+    const count = () => {
+      const now = performance.now();
+      dispatch({ type: 'tick', ms: Math.min(now - last, MAX_TICK_MS) });
+      last = now;
+    };
+    const timer = setInterval(() => document.visibilityState === 'visible' && count(), TICK_MS);
+    const onVisibility = () =>
+      document.visibilityState === 'hidden' ? count() : (last = performance.now());
+    document.addEventListener('visibilitychange', onVisibility);
+    return () => {
+      clearInterval(timer);
+      document.removeEventListener('visibilitychange', onVisibility);
+    };
+  }, [dispatch]);
   return game;
 }
 

@@ -88,6 +88,7 @@ export function resolveEnemyTurn(state: FightingState): FightingState {
     ...next,
     fight: {
       ...fight,
+      lostHp: fight.lostHp || fight.cats.some((cat, i) => cat.hp < state.fight.cats[i]!.hp),
       cats: countDown(state.fight.cats, fight.cats),
       enemies: countDown(state.fight.enemies, fight.enemies),
     },

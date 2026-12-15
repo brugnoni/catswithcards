@@ -53,6 +53,11 @@ export interface Fight {
   extraDamage: number;
   /** Whether a won fight stands the fallen cats up (Normal and Mischief 1 to 2). */
   revive: boolean;
+  /** Whether any cat lost HP in this fight (block does not count), for Untouchable. */
+  lostHp: boolean;
+  /** Damage the card being played has dealt so far; the most any one card dealt is `bestHit`. */
+  cardDamage: number;
+  bestHit: number;
   outcome: 'won' | 'lost' | null;
 }
 
@@ -91,6 +96,12 @@ export interface Run {
   unlocks: readonly string[];
   /** The Mischief level chosen at the start; 0 is Normal. */
   mischief: number;
+  /** Cats that fell and stood again after a won fight, over the Run. */
+  falls: number;
+  /** Milliseconds of play with the page visible; measured outside the engine. */
+  playMs: number;
+  /** Ids of the achievements earned in this Run, for its end screen. */
+  earned: readonly string[];
   inNode: boolean;
   /** The column entered on each floor so far, for the map. */
   visited: readonly number[];
