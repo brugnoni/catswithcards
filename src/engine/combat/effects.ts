@@ -5,7 +5,8 @@ import { shuffle } from '../rng';
 import type { ContentSet, Effect } from '../types';
 import { hit } from './damage';
 import { canPlay, settle } from './fall';
-import { cardDef, drawCards } from './turn';
+import { cardDef } from '../run/upgrade';
+import { drawCards } from './turn';
 
 const ACTION_CAP = 60;
 const EXTRA_ENERGY_CAP = 2;
