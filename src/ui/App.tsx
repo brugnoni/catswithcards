@@ -28,6 +28,7 @@ export function App() {
   const [menu, setMenu] = useState(() => !!run && !run.outcome);
 
   const start = (party: Color[]) => {
+    if (run && !run.outcome) dispatch({ type: 'abandon' });
     dispatch({ type: 'startRun', party, seed: runSeed() });
     setAgain(false);
     setMenu(false);

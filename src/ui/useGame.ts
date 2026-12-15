@@ -4,7 +4,10 @@ import { apply, type Action } from '../engine/apply';
 import { createGame, type GameState } from '../engine/state';
 import { loadRun, saveRun, type SaveStorage } from '../save/save';
 
-const reducer = (state: GameState, action: Action) => apply(state, action, content);
+/** `abandon` drops the Run in progress; the engine itself never lets a Run be replaced. */
+type GameAction = Action | { type: 'abandon' };
+const reducer = (state: GameState, action: GameAction) =>
+  action.type === 'abandon' ? createGame('app') : apply(state, action, content);
 
 /** The saved game when there is one; else a fresh state, which `startRun` reseeds. */
 export const initialGame = (storage: SaveStorage | null): GameState =>
