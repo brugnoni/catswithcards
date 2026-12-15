@@ -2,6 +2,22 @@
 
 The format follows Keep a Changelog.
 
+## [0.4.0] - 2026-12-15
+
+- Three acts in a Run and the treasure node (#92)
+- Act 2 content: the Rooftops (#94)
+- Act 3 content: the Old House (#95)
+- Relics engine; treasure gives a relic (#96)
+- Events engine and the event node (#97)
+- About 8 events (#98)
+- Saves: versioned save and load with migrations (#99)
+- Save after every action and resume on load (#100)
+- Settings screen with language, saved in the profile (#101)
+- Event screen (#102)
+- About 12 relics and their sources: elite, boss, vendor (#104)
+- Bots, CI sample and balance report over three-act Runs (#105)
+- Relic bar and relic rewards on screen (#106)
+
 ## [0.3.0] - 2026-12-15
 
 - Plan v0.3 as bots and balance, v0.4 as three acts (#81)
