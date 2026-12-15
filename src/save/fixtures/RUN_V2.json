@@ -1,0 +1,258 @@
+{
+  "version": 2,
+  "state": {
+    "streams": {
+      "shuffle": [506769617, 4250830107, 1083946658, 3107055189],
+      "ai": [2443714741, 1738202214, 2532130878, 3837991849],
+      "loot": [2356111725, 1547150009, 3860328084, 4235930658],
+      "map": [3501829122, 2604348952, 3215219189, 3832947118]
+    },
+    "fight": {
+      "cats": [
+        {
+          "color": "white",
+          "hp": 54,
+          "maxHp": 54,
+          "block": 0,
+          "statuses": {}
+        },
+        {
+          "color": "red",
+          "hp": 44,
+          "maxHp": 44,
+          "block": 0,
+          "statuses": {}
+        }
+      ],
+      "enemies": [
+        {
+          "id": "crow",
+          "hp": 18,
+          "maxHp": 18,
+          "block": 0,
+          "statuses": {},
+          "intent": {
+            "def": {
+              "type": "addCurse",
+              "cardId": "curse.hairball"
+            },
+            "target": null
+          },
+          "phase": "",
+          "step": 1
+        },
+        {
+          "id": "rat",
+          "hp": 13,
+          "maxHp": 13,
+          "block": 0,
+          "statuses": {},
+          "intent": {
+            "def": {
+              "type": "attack",
+              "amount": 4
+            },
+            "target": 1
+          },
+          "phase": "",
+          "step": 1
+        }
+      ],
+      "drawPile": [
+        "red.dodge",
+        "white.paw",
+        "red.scratch",
+        "white.standGuard",
+        "white.guard",
+        "red.scratch",
+        "red.scratch"
+      ],
+      "hand": ["red.emberSwipe", "white.paw", "white.paw", "white.guard", "red.dodge"],
+      "discardPile": [],
+      "energy": 3,
+      "turn": 1,
+      "actions": 0,
+      "extraEnergy": 0,
+      "extraDraws": 0,
+      "outcome": null
+    },
+    "run": {
+      "cats": [
+        {
+          "color": "white",
+          "hp": 54,
+          "maxHp": 54
+        },
+        {
+          "color": "red",
+          "hp": 44,
+          "maxHp": 44
+        }
+      ],
+      "deck": [
+        "white.paw",
+        "white.paw",
+        "white.paw",
+        "white.guard",
+        "white.guard",
+        "white.standGuard",
+        "red.scratch",
+        "red.scratch",
+        "red.scratch",
+        "red.dodge",
+        "red.dodge",
+        "red.emberSwipe"
+      ],
+      "act": 1,
+      "relics": [],
+      "event": null,
+      "eventResult": null,
+      "seenEvents": [],
+      "gold": 0,
+      "reward": null,
+      "map": [
+        [
+          {
+            "kind": "fight",
+            "next": [0]
+          },
+          {
+            "kind": "fight",
+            "next": [1, 0]
+          },
+          {
+            "kind": "fight",
+            "next": [2]
+          },
+          {
+            "kind": "fight",
+            "next": [3]
+          }
+        ],
+        [
+          {
+            "kind": "fight",
+            "next": [0]
+          },
+          {
+            "kind": "fight",
+            "next": [1, 2]
+          },
+          {
+            "kind": "fight",
+            "next": [2]
+          },
+          {
+            "kind": "vendor",
+            "next": [3, 2]
+          }
+        ],
+        [
+          {
+            "kind": "vendor",
+            "next": [0, 1]
+          },
+          {
+            "kind": "fight",
+            "next": [1]
+          },
+          {
+            "kind": "vendor",
+            "next": [2, 1]
+          },
+          {
+            "kind": "fight",
+            "next": [3]
+          }
+        ],
+        [
+          {
+            "kind": "treasure",
+            "next": [0, 1]
+          },
+          {
+            "kind": "treasure",
+            "next": [1]
+          },
+          {
+            "kind": "treasure",
+            "next": [2]
+          },
+          {
+            "kind": "treasure",
+            "next": [3]
+          }
+        ],
+        [
+          {
+            "kind": "event",
+            "next": [0]
+          },
+          {
+            "kind": "elite",
+            "next": [1, 0]
+          },
+          {
+            "kind": "fight",
+            "next": [2, 1]
+          },
+          {
+            "kind": "event",
+            "next": [3]
+          }
+        ],
+        [
+          {
+            "kind": "elite",
+            "next": [0]
+          },
+          {
+            "kind": "event",
+            "next": [1]
+          },
+          {
+            "kind": "event",
+            "next": [2]
+          },
+          {
+            "kind": "event",
+            "next": [3]
+          }
+        ],
+        [
+          {
+            "kind": "campfire",
+            "next": [0]
+          },
+          {
+            "kind": "campfire",
+            "next": [0]
+          },
+          {
+            "kind": "campfire",
+            "next": [0]
+          },
+          {
+            "kind": "campfire",
+            "next": [0]
+          }
+        ],
+        [
+          {
+            "kind": "boss",
+            "next": []
+          }
+        ]
+      ],
+      "vendor": null,
+      "removals": 0,
+      "position": {
+        "floor": 1,
+        "column": 0
+      },
+      "visited": [0],
+      "inNode": true,
+      "outcome": null
+    }
+  }
+}

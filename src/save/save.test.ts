@@ -82,6 +82,15 @@ describe('run save', () => {
     expect(loadProfile(broken)).toBeNull();
   });
 
+  it('upgrades a version-1 Run with the field it lacked', () => {
+    const v1 = {
+      version: 1,
+      state: { ...inFight(), run: { ...inFight().run!, eventResult: undefined } },
+    };
+    const loaded = loadRun(memory({ [RUN_KEY]: JSON.stringify(v1) }));
+    expect(loaded!.run!.eventResult).toBeNull();
+  });
+
   const fixtures = import.meta.glob<unknown>('./fixtures/*.json', {
     eager: true,
     import: 'default',

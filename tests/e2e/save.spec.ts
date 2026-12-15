@@ -13,12 +13,15 @@ test('reloading mid-fight keeps hand, HP and intents', async ({ page }) => {
   await intoFight(page);
   await page.keyboard.press('e');
   await expect(page.locator('.hand')).toBeVisible();
-  const before = await page.locator('main.combat').innerText();
+  // The buttons' accessible names hold the cards, HP, block and intents (art placeholders load late).
+  const state = () =>
+    page.locator('main.combat [aria-label]').evaluateAll((els) => els.map((el) => el.ariaLabel));
+  const before = await state();
 
   await page.reload();
   await page.getByRole('button', { name: 'Continue Run' }).click();
   await expect(page.locator('main.combat')).toBeVisible();
-  expect(await page.locator('main.combat').innerText()).toBe(before);
+  expect(await state()).toEqual(before);
 });
 
 test('starting a new Run asks before abandoning the saved one', async ({ page }) => {

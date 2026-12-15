@@ -9,6 +9,7 @@ import { PartySelect } from './PartySelect';
 import { Settings } from './Settings';
 import { Result } from './Result';
 import { CampfireScreen } from './run/CampfireScreen';
+import { EventScreen } from './run/EventScreen';
 import { DeckView } from './run/DeckView';
 import { RewardScreen } from './run/RewardScreen';
 import { VendorScreen } from './run/VendorScreen';
@@ -69,6 +70,7 @@ export function App() {
     if (fight?.outcome === 'won') return <RewardScreen run={run} dispatch={dispatch} t={t} />;
     const node = run.map[run.position!.floor - 1]![run.position!.column]!.kind;
     if (node === 'campfire') return <CampfireScreen run={run} dispatch={dispatch} t={t} />;
+    if (node === 'event' && !fight) return <EventScreen run={run} dispatch={dispatch} t={t} />;
     if (node === 'vendor') return <VendorScreen run={run} dispatch={dispatch} t={t} />;
     return fight && <CombatScreen fight={fight} dispatch={dispatch} t={t} />;
   };

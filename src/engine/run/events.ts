@@ -3,7 +3,7 @@
 import { nextInt, pick } from '../rng';
 import type { GameState, Run } from '../state';
 import type { ContentSet, EventOp } from '../types';
-import { enterFight, finishNode } from './run';
+import { enterFight } from './run';
 import { upgradeCard } from './upgrade';
 
 /** Enters an event node: picks an event not yet seen in this Run, or nothing happens. */
@@ -15,11 +15,11 @@ export function enterEvent(state: GameState, content: ContentSet): GameState {
   return {
     ...state,
     streams,
-    run: { ...run, event: event.id, seenEvents: [...run.seenEvents, event.id] },
+    run: { ...run, event: event.id, eventResult: null, seenEvents: [...run.seenEvents, event.id] },
   };
 }
 
-/** Rolls the outcome of a choice by its shown chances, applies its ops and leaves the node. */
+/** Rolls the outcome of a choice by its shown chances and applies its ops; `finishNode` then leaves. */
 export function chooseEventOption(
   state: GameState,
   choice: number,
@@ -27,14 +27,16 @@ export function chooseEventOption(
 ): GameState {
   const { run } = state;
   const option = content.events.find((event) => event.id === run?.event)?.choices[choice];
-  if (!run || run.outcome || state.fight || !option) return state;
+  if (!run || run.outcome || state.fight || run.eventResult || !option) return state;
 
   const [rolled, streams] = nextInt(state.streams, 'loot', 1, 100);
   let roll = rolled;
-  const outcome = option.outcomes.find(({ chance }) => (roll -= chance) <= 0);
-  let next: GameState = { ...state, streams, run: { ...run, event: null } };
-  for (const op of outcome?.ops ?? []) next = applyOp(next, op, content);
-  return next.fight ? next : finishNode(next);
+  const index = option.outcomes.findIndex(({ chance }) => (roll -= chance) <= 0);
+  const eventResult = { choice, outcome: index };
+  let next: GameState = { ...state, streams, run: { ...run, eventResult } };
+  for (const op of option.outcomes[index]?.ops ?? []) next = applyOp(next, op, content);
+  // A fight leaves the event behind; otherwise the result stays up until the player leaves.
+  return next.fight ? { ...next, run: { ...next.run!, event: null, eventResult: null } } : next;
 }
 
 function applyOp(state: GameState, op: EventOp, content: ContentSet): GameState {
