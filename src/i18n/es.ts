@@ -306,7 +306,7 @@ export const es: Record<string, string> = {
   'card.multi.penance.desc': 'Aplica Expuesto por {0} turnos. Aplica Veneno {1}.',
   'card.multi.nightmare.name': 'Pesadilla',
   'card.multi.nightmare.desc': 'Retrasa. Aplica Veneno {1}. Agotar.',
-  'card.multi.stormSurge.name': 'Marea de tormenta',
+  'card.multi.stormSurge.name': 'Oleada de tormenta',
   'card.multi.stormSurge.desc':
     'Hace {0} de daño por cada otra carta en tu mano a todos los enemigos.',
   'card.multi.tidepool.name': 'Charca de marea',
