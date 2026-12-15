@@ -163,6 +163,11 @@ Content tickets add a prompt for each card they create.
 | `cards/red.restless` | `a tabby chasing its own tail in a whirl` |
 | `cards/red.cauterize` | `a tiny warm flame sealing a bandage on a paw` |
 | `cards/red.flare` | `an orange paw flicking a bright spark` |
+| `cards/red.bristle` | `a small red cat with every hair standing on end like thorns` |
+| `cards/red.warmEmbers` | `a circle of cats resting around a glowing pile of embers` |
+| `cards/red.hotStreak` | `a red cat sprinting with a trail of sparks, eyes wide` |
+| `cards/red.burningFur` | `a red cat whose fur is edged with flame, spikes of fire outward` |
+| `cards/red.supernova` | `a red cat at the center of a huge golden-orange starburst` |
 | `cards/red.cinders` | `glowing embers drifting over a dark floor` |
 | `cards/red.hotPaws` | `two glowing orange paws striking together` |
 | `cards/red.spark` | `a single bright spark jumping from a tabby's whisker` |

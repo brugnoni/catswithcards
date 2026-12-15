@@ -213,6 +213,45 @@ describe('enemy turn', () => {
   });
 });
 
+describe('Thorns', () => {
+  const thorns = (n: number) => ({ statuses: { thorns: n } });
+  const damaged = (before: GameState, after: GameState) => enemy(before).hp - enemy(after).hp;
+
+  it('hurts the attacker even when block absorbed the hit, and ends with the enemy turn', () => {
+    const { state, end } = setup(sequence(attack(5)));
+    const target = enemy(state).intent?.target as number;
+    const armed = setCat(state, target, { block: 20, ...thorns(3) });
+    const after = end(armed);
+    expect(damaged(state, after)).toBe(3);
+    expect(cat(after, target).statuses).toEqual({});
+  });
+
+  it('triggers the Thorns of every cat an attack on all of them hits', () => {
+    const { state, end } = setup(sequence({ type: 'attackAll', amount: 6 }));
+    const armed = setCat(setCat(state, 0, thorns(2)), 1, thorns(3));
+    expect(damaged(state, end(armed))).toBe(5);
+  });
+
+  it('is not triggered by a debuff, or by an attack that makes the cat fall', () => {
+    const { state: debuff, end: endDebuff } = setup(
+      sequence({ type: 'debuff', status: 'weak', amount: 1 }),
+    );
+    const t = enemy(debuff).intent?.target as number;
+    expect(damaged(debuff, endDebuff(setCat(debuff, t, thorns(3))))).toBe(0);
+
+    const { state, end } = setup(sequence(attack(50)));
+    const target = enemy(state).intent?.target as number;
+    expect(damaged(state, end(setCat(state, target, { hp: 10, ...thorns(3) })))).toBe(0);
+  });
+
+  it('is increased by Exposed on the attacker', () => {
+    const { state, end } = setup(sequence(attack(5)));
+    const target = enemy(state).intent?.target as number;
+    const armed = setCat(state, target, thorns(4));
+    expect(damaged(state, end(setEnemy(armed, { statuses: { exposed: 2 } })))).toBe(6);
+  });
+});
+
 describe('long fights', () => {
   it('enrages every enemy by 2 more per turn from turn 12 and loses at turn 30', () => {
     const { state: first, end } = setup(sequence({ type: 'block', amount: 1 }), { enemies: 2 });

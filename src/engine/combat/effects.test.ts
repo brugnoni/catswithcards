@@ -48,6 +48,9 @@ const content: ContentSet = {
     attack('red.blood', [amount('damage', 10), { op: 'sacrifice', amount: 3 }]),
     card('white.once', { keywords: ['exhaust'] }),
     card('white.dear', { cost: 2 }),
+    card('white.thorny', {
+      effects: [amount('block', 5), { op: 'applyStatus', status: 'thorns', amount: 3 }],
+    }),
     card('white.veil', { effects: [{ op: 'moonVeil', amount: 2 }] }),
     card('white.veilAll', { target: 'allAllies', effects: [{ op: 'moonVeil', amount: 2 }] }),
     attack('red.burst', [{ op: 'moonBurst', amount: 2 }]),
@@ -182,6 +185,14 @@ describe('effect ops', () => {
     const after = fight(play(state));
     expect(after.hand).toEqual(['red.block']);
     expect(after.extraDraws).toBe(10);
+  });
+
+  it('applyStatus: Thorns lands on the cat the card is aimed at, with its block', () => {
+    const after = cats(play(start(['white.thorny']), 1));
+    expect(after.map((cat) => [cat.block, cat.statuses.thorns])).toEqual([
+      [0, undefined],
+      [5, 3],
+    ]);
   });
 
   it('applyStatus: adds turns to the target', () => {

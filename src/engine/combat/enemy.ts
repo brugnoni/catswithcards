@@ -95,8 +95,8 @@ export function resolveEnemyTurn(state: FightingState): FightingState {
 }
 
 /**
- * Ends Taunt and takes one turn off the Weak and Exposed that units had before the enemy turn,
- * so a debuff applied during it still lasts through the player's next turn.
+ * Ends Taunt and Thorns and takes one turn off the Weak and Exposed that units had before the
+ * enemy turn, so a debuff applied during it still lasts through the player's next turn.
  */
 function countDown<T extends { statuses: Statuses }>(
   before: readonly T[],
@@ -105,6 +105,7 @@ function countDown<T extends { statuses: Statuses }>(
   return after.map((unit, i) => {
     const statuses = { ...unit.statuses };
     delete statuses.taunt;
+    delete statuses.thorns;
     for (const status of ['weak', 'exposed'] as const) {
       if (!before[i]?.statuses[status]) continue;
       const left = (statuses[status] ?? 0) - 1;
@@ -113,6 +114,17 @@ function countDown<T extends { statuses: Statuses }>(
     }
     return { ...unit, statuses };
   });
+}
+
+/** An attacker takes the Thorns of each cat it attacked, unless that cat fell from the attack. */
+function thornsHit(enemy: EnemyState, cats: readonly CatState[], attacked: readonly boolean[]) {
+  return cats.reduce(
+    (current, cat, i) =>
+      attacked[i] && cat.hp > 0 && cat.statuses.thorns
+        ? hit(current, cat.statuses.thorns, {})
+        : current,
+    enemy,
+  );
 }
 
 function act(state: FightingState, index: number): FightingState {
@@ -152,17 +164,21 @@ function act(state: FightingState, index: number): FightingState {
             statuses: { ...enemy.statuses, strength: (enemy.statuses.strength ?? 0) + def.amount },
           };
           break;
-        case 'attackAll':
+        case 'attackAll': {
+          const attacked = cats.map((cat) => cat.hp > 0);
           cats = cats.map((cat) =>
             cat.hp > 0 ? hit(cat, strike(def.amount), enemy.statuses) : cat,
           );
+          enemy = thornsHit(enemy, cats, attacked);
           break;
+        }
         case 'attack':
         case 'debuff': {
           let target = intentTarget(cats, intent);
           const standing = cats.flatMap((cat, i) => (cat.hp > 0 ? [i] : []));
           if (target === undefined && standing.length > 0)
             [target, streams] = pick(streams, 'ai', standing);
+          const attacked = cats.map((cat, i) => i === target && cat.hp > 0);
           cats = cats.map((cat, i) => {
             if (i !== target) return cat;
             if (def.type !== 'debuff') return hit(cat, strike(def.amount), enemy.statuses);
@@ -170,6 +186,7 @@ function act(state: FightingState, index: number): FightingState {
             const turns = (cat.statuses[status] ?? 0) + amount;
             return { ...cat, statuses: { ...cat.statuses, [status]: turns } };
           });
+          if (def.type === 'attack') enemy = thornsHit(enemy, cats, attacked);
           break;
         }
         case 'addCurse': {

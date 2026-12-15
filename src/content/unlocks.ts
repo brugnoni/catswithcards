@@ -31,4 +31,10 @@ export const unlocks: readonly UnlockDef[] = [
       'blue.lucidDream',
     ],
   },
+  {
+    id: 'redPack',
+    price: 60,
+    events: [],
+    cards: ['red.bristle', 'red.warmEmbers', 'red.hotStreak', 'red.burningFur', 'red.supernova'],
+  },
 ];
