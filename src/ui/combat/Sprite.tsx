@@ -5,7 +5,7 @@ interface Props {
   art: string;
   label: string;
   tone?: string;
-  size?: 'card';
+  size?: 'art';
 }
 
 export function Sprite({ art, label, tone = 'enemy', size }: Props) {

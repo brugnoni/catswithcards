@@ -70,7 +70,7 @@ h1 {
   height: 144px;
   image-rendering: pixelated;
 }
-.sprite.card {
+.sprite.art {
   width: 100%;
   max-width: 144px;
   height: 96px;
@@ -82,7 +82,7 @@ h1 {
   font-size: 48px;
   color: #1a1423;
 }
-.placeholder.card {
+.placeholder.art {
   border-radius: 8px;
 }
 .placeholder.white {

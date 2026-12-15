@@ -22,7 +22,7 @@ export function Hand({ cards, playable, selected, t, onClick }: Props) {
           onClick={() => onClick(i)}
         >
           <span className="cost">{card.cost}</span>
-          <Sprite art={`cards/${card.id}`} label={t(`card.${card.id}.name`)} size="card" />
+          <Sprite art={`cards/${card.id}`} label={t(`card.${card.id}.name`)} size="art" />
           <strong>{t(`card.${card.id}.name`)}</strong>
           <small>{t(`card.${card.id}.desc`)}</small>
         </button>
