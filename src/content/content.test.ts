@@ -57,7 +57,7 @@ describe('content', () => {
     }
   });
 
-  describe.each([1, 2])('act %i', (act) => {
+  describe.each([1, 2, 3])('act %i', (act) => {
     const encounters = content.encounters.filter((e) => e.act === act);
     const enemiesOf = (kind: string) =>
       new Set(encounters.filter((e) => e.kind === kind).flatMap((e) => e.enemies));
