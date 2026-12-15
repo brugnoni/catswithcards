@@ -31,6 +31,16 @@ describe('content', () => {
     expect(cardDef(content, 'white.paw+').effects).toEqual([{ op: 'damage', amount: 10 }]);
   });
 
+  it('upgrades Fester by Poison only: Fester stays and a card with only Fester costs 1 less', () => {
+    expect(cardDef(content, 'black.fester+').effects).toEqual([
+      { op: 'applyStatus', status: 'poison', amount: 3 },
+      { op: 'fester', amount: 1 },
+    ]);
+    const due = cardDef(content, 'black.reapersDue+');
+    expect(due.effects).toEqual([{ op: 'fester', amount: 2 }]);
+    expect(due.cost).toBe(1);
+  });
+
   it('never raises Bark, which is always 1, but raises the block next to it', () => {
     expect(cardDef(content, 'green.ironbark+').effects).toEqual([
       { op: 'block', amount: 14 },

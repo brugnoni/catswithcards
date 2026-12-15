@@ -22,7 +22,7 @@ export type Status =
   | 'bark';
 
 export type Effect =
-  /** `selfDamage` and `discard` are what the owner pays for Overheat, `sacrifice` for Sacrifice, `scry` is how many top cards to look at, `delay` is always 1, `moonBurst` is damage and `moonVeil` block per other card in hand, `focus` and the Bark status are always 1, `recall` is how many cards to take back from the discard pile. */
+  /** `selfDamage` and `discard` are what the owner pays for Overheat, `sacrifice` for Sacrifice, `scry` is how many top cards to look at, `delay` is always 1, `moonBurst` is damage and `moonVeil` block per other card in hand, `focus` and the Bark status are always 1, `recall` is how many cards to take back from the discard pile, `fester` is damage per point of the enemy's Poison. */
   | {
       op:
         | 'damage'
@@ -38,7 +38,8 @@ export type Effect =
         | 'moonBurst'
         | 'moonVeil'
         | 'focus'
-        | 'recall';
+        | 'recall'
+        | 'fester';
       amount: number;
     }
   | { op: 'applyStatus'; status: Status; amount: number };

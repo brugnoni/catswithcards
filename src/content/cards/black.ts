@@ -1,4 +1,4 @@
-import { block, card, damage, draw, heal, sacrifice, status } from './card';
+import { block, card, damage, draw, fester, heal, sacrifice, status } from './card';
 
 export const black = [
   card('black.stab', 'basic', 1, 'enemy', [damage(7)], ['damage']),
@@ -128,4 +128,34 @@ export const black = [
     ['damage'],
     ['sacrifice'],
   ),
+  // The Black pack (an unlock).
+  card(
+    'black.shadowStep',
+    'uncommon',
+    1,
+    'ally',
+    [block(6), draw(1), sacrifice(2)],
+    ['block', 'draw'],
+    ['sacrifice'],
+  ),
+  card(
+    'black.bloodWard',
+    'uncommon',
+    2,
+    'ally',
+    [block(14), sacrifice(3)],
+    ['block'],
+    ['sacrifice'],
+  ),
+  card(
+    'black.fester',
+    'uncommon',
+    1,
+    'enemy',
+    [status('poison', 2), fester(1)],
+    ['damage', 'debuff'],
+    ['poison'],
+  ),
+  card('black.nightFeast', 'rare', 2, 'allEnemies', [damage(8), heal(4)], ['damage', 'heal']),
+  card('black.reapersDue', 'rare', 2, 'enemy', [fester(2)], ['damage'], ['exhaust']),
 ];

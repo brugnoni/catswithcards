@@ -126,7 +126,7 @@ Mouse: click a card, then its target if it needs one. Keyboard: `1`–`0` select
 - A card slot that is not multicolor or colorless comes from one of the party's colors, all colors weighted equally. The vendor rolls its 5 colored slots the same way and adds its 2 colorless cards apart.
 - With 2–3 colors: ~8 % chance per slot of a multicolor card and ~8 % of a colorless card *(tune)*. With 1 color: ~15 % colorless.
 - Rarity odds per slot *(tune)*: fight 60 / 33 / 7 % (common / uncommon / rare), elite 50 / 40 / 10 %, boss rare only.
-- Each card has one upgrade (+), defined in its data. Rule of thumb *(tune)*: +40 % on damage, block, heal and status numbers (at least +1) and +1 draw; a card with none of those costs 1 less, or at cost 0 pays 1 less HP, or with no HP to pay also draws 1 (Sunlight+: Gain 1 energy. Exhaust. Draw 1). Curses have none.
+- Each card has one upgrade (+), defined in its data. Rule of thumb *(tune)*: +40 % on damage, block, heal and status numbers (at least +1) and +1 draw; a card with none of those costs 1 less, or at cost 0 pays 1 less HP, or with no HP to pay also draws 1 (Sunlight+: Gain 1 energy. Exhaust. Draw 1). Bark is always 1 and the Fester number is not a damage number: neither is raised, so a card with only Fester costs 1 less (Reaper's Due+ costs 1 and keeps Fester 2; Fester+ is Poison 3, Fester 1). Curses have none.
 
 ### Content at v1.0
 

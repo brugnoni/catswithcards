@@ -51,6 +51,11 @@ const content: ContentSet = {
     card('white.thorny', {
       effects: [amount('block', 5), { op: 'applyStatus', status: 'thorns', amount: 3 }],
     }),
+    attack('red.festerOnly', [{ op: 'fester', amount: 2 }]),
+    attack('red.poisonThenFester', [
+      { op: 'applyStatus', status: 'poison', amount: 3 },
+      { op: 'fester', amount: 2 },
+    ]),
     card('white.veil', { effects: [{ op: 'moonVeil', amount: 2 }] }),
     card('white.veilAll', { target: 'allAllies', effects: [{ op: 'moonVeil', amount: 2 }] }),
     attack('red.burst', [{ op: 'moonBurst', amount: 2 }]),
@@ -321,6 +326,50 @@ describe('Moon burst', () => {
       cats: patch(cats(start([])), 1, { statuses: { grow: 3 } }),
     });
     expect(enemies(play(grown))[0]?.hp).toBe(40 - 2 - 3);
+  });
+});
+
+describe('Fester', () => {
+  const poisoned = (hand: string[], over: Partial<Fight> = {}) => {
+    const state = start(hand, over);
+    return {
+      ...state,
+      fight: {
+        ...fight(state),
+        enemies: fight(state).enemies.map((e) => ({ ...e, statuses: { poison: 4 } })),
+        ...over,
+      },
+    };
+  };
+
+  it('deals its number times the enemy Poison, and the Poison stays', () => {
+    const after = enemies(play(poisoned(['red.festerOnly'])))[0]!;
+    expect(after.hp).toBe(40 - 2 * 4);
+    expect(after.statuses.poison).toBe(4);
+    expect(enemies(play(start(['red.festerOnly'])))[0]?.hp).toBe(40);
+  });
+
+  it('counts Poison applied earlier by the same card, and Exposed raises it', () => {
+    expect(enemies(play(poisoned(['red.poisonThenFester'])))[0]?.hp).toBe(40 - 2 * 7);
+    const exposed = poisoned(['red.festerOnly']);
+    const hurt = {
+      ...exposed,
+      fight: {
+        ...fight(exposed),
+        enemies: fight(exposed).enemies.map((e) => ({
+          ...e,
+          statuses: { poison: 4, exposed: 1 },
+        })),
+      },
+    };
+    expect(enemies(play(hurt))[0]?.hp).toBe(40 - 12);
+  });
+
+  it('adds Grow once', () => {
+    const state = poisoned(['red.festerOnly'], {
+      cats: patch(cats(start([])), 1, { statuses: { grow: 3 } }),
+    });
+    expect(enemies(play(state))[0]?.hp).toBe(40 - 8 - 3);
   });
 });
 

@@ -245,6 +245,11 @@ function resolve(state: FightingState, effect: Effect, reach: Reach): FightingSt
       const burst = amount * fight.hand.length + (attacker.grow ?? 0);
       return onEnemies((enemy) => hit(enemy, burst, attacker));
     }
+    case 'fester':
+      // Damage per Poison, which stays; Grow adds once, as with Moon burst.
+      return onEnemies((enemy) =>
+        hit(enemy, amount * (enemy.statuses.poison ?? 0) + (attacker.grow ?? 0), attacker),
+      );
     case 'moonVeil': {
       // Like Moon burst: the played card has left the hand, and Grow adds once.
       const veil = amount * fight.hand.length + (attacker.grow ?? 0);
