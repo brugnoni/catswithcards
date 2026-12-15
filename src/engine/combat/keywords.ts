@@ -12,7 +12,10 @@ function setStatus<T extends CatState | EnemyState>(unit: T, status: Status, tur
 }
 
 /** Regen N: at the end of the turn the cat heals N, then Regen drops by 1. */
-export function endCatTurn(cat: CatState): CatState {
+export function endCatTurn(start: CatState): CatState {
+  // Focus ends with the turn.
+  const { focus, ...kept } = start.statuses;
+  const cat = focus === undefined ? start : { ...start, statuses: kept };
   const regen = cat.statuses.regen;
   if (!regen || cat.hp === 0) return cat;
   return setStatus({ ...cat, hp: Math.min(cat.maxHp, cat.hp + regen) }, 'regen', regen - 1);

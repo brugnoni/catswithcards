@@ -16,10 +16,11 @@ export type Status =
   | 'strength'
   | 'grow'
   | 'scorch'
-  | 'delay';
+  | 'delay'
+  | 'focus';
 
 export type Effect =
-  /** `selfDamage` and `discard` are what the owner pays for Overheat, `sacrifice` for Sacrifice, `scry` is how many top cards to look at, `delay` is always 1. */
+  /** `selfDamage` and `discard` are what the owner pays for Overheat, `sacrifice` for Sacrifice, `scry` is how many top cards to look at, `delay` is always 1, `moonBurst` is damage per other card in hand, `focus` is always 1. */
   | {
       op:
         | 'damage'
@@ -31,7 +32,9 @@ export type Effect =
         | 'discard'
         | 'sacrifice'
         | 'scry'
-        | 'delay';
+        | 'delay'
+        | 'moonBurst'
+        | 'focus';
       amount: number;
     }
   | { op: 'applyStatus'; status: Status; amount: number };

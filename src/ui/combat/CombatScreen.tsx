@@ -2,6 +2,7 @@ import { useEffect, useState, type Dispatch } from 'react';
 import { content } from '../../content';
 import type { Action } from '../../engine/apply';
 import { canDelay, intentTarget } from '../../engine/combat/enemy';
+import { costOf } from '../../engine/combat/effects';
 import { canPlay } from '../../engine/combat/fall';
 import { baseId, cardDef } from '../../engine/run/upgrade';
 import type { Fight } from '../../engine/state';
@@ -44,7 +45,7 @@ export function CombatScreen({
     !fight.outcome &&
     !scrying &&
     card.type !== 'curse' &&
-    card.cost <= fight.energy &&
+    costOf(fight, card) <= fight.energy &&
     canPlay(fight.cats, card) &&
     // A Delay card needs an enemy that can take it.
     (!card.effects.some((effect) => effect.op === 'delay') || fight.enemies.some(canDelay));
@@ -202,6 +203,7 @@ export function CombatScreen({
       <Hand
         cards={hand}
         playable={playable}
+        costOf={(card) => costOf(fight, card)}
         selected={selection?.card ?? null}
         t={t}
         onClick={clickCard}
