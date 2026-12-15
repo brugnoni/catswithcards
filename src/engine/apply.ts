@@ -3,6 +3,7 @@
 import { playCard } from './combat/effects';
 import { startFight } from './combat/setup';
 import { endTurn } from './combat/turn';
+import { campfire, type CampfireChoice } from './run/campfire';
 import { chooseNode, finishNode, settleRun, startRun, takeReward } from './run/run';
 import type { GameState } from './state';
 import type { Color, ContentSet } from './types';
@@ -14,7 +15,8 @@ export type Action =
   | { type: 'startRun'; party: readonly Color[]; seed: string }
   | { type: 'chooseNode'; column: number }
   | { type: 'finishNode' }
-  | { type: 'takeReward'; index: number };
+  | { type: 'takeReward'; index: number }
+  | ({ type: 'campfire' } & CampfireChoice);
 
 export function apply(state: GameState, action: Action, content: ContentSet): GameState {
   const { fight } = state;
@@ -39,5 +41,7 @@ export function apply(state: GameState, action: Action, content: ContentSet): Ga
       return finishNode(state);
     case 'takeReward':
       return takeReward(state, action.index);
+    case 'campfire':
+      return campfire(state, action, content);
   }
 }
