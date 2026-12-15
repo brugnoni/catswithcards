@@ -12,17 +12,22 @@ const fight = apply(
   content,
 ).fight!;
 const render = (over: Partial<Fight> = {}) =>
-  renderToStaticMarkup(<CombatScreen fight={{ ...fight, ...over }} t={createT('en')} />);
+  renderToStaticMarkup(
+    <CombatScreen fight={{ ...fight, ...over }} dispatch={() => {}} t={createT('en')} />,
+  );
 
 describe('CombatScreen', () => {
   it('shows cats, enemies with their intent, energy and the piles', () => {
     const html = render();
     for (const text of ['White cat', 'Red cat', 'Crow', 'Rat', 'class="intent"', 'Energy 3'])
       expect(html).toContain(text);
+    expect(html.match(/<button class="card /g)).toHaveLength(fight.hand.length);
     expect(html).toContain('threatened');
   });
 
-  it('shows fallen cats asleep', () => {
+  it('dims unplayable cards and shows fallen cats asleep', () => {
+    expect(render()).not.toContain('aria-disabled="true"');
+    expect(render({ energy: 0 })).toContain('aria-disabled="true"');
     const cats = fight.cats.map((cat, i) => (i === 0 ? { ...cat, hp: 0 } : cat));
     expect(render({ cats })).toContain('asleep');
   });

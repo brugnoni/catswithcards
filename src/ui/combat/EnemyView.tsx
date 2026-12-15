@@ -24,16 +24,18 @@ interface Props {
   enemy: EnemyState;
   cats: readonly CatState[];
   t: T;
+  chosen: boolean;
+  onClick: () => void;
 }
 
-export function EnemyView({ enemy, cats, t }: Props) {
+export function EnemyView({ enemy, cats, t, chosen, onClick }: Props) {
   const name = t(`enemy.${enemy.id}.name`);
   return (
-    <div className="unit">
+    <button className={`unit ${chosen ? 'chosen' : ''}`} onClick={onClick} disabled={enemy.hp <= 0}>
       <span className="intent">{enemy.intent && enemy.hp > 0 && intentText(enemy, cats, t)}</span>
       <Sprite art={`enemies/${enemy.id}`} label={name} />
       <strong>{name}</strong>
       <Vitals unit={enemy} t={t} />
-    </div>
+    </button>
   );
 }

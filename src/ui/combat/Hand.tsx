@@ -1,0 +1,37 @@
+import type { CardDef } from '../../engine/types';
+import { baseId } from '../../engine/run/upgrade';
+import type { T } from './CatView';
+import { Sprite } from './Sprite';
+
+interface Props {
+  cards: readonly CardDef[];
+  playable: (card: CardDef) => boolean;
+  selected: number | null;
+  onClick: (index: number) => void;
+  t: T;
+}
+
+export function Hand({ cards, playable, selected, t, onClick }: Props) {
+  return (
+    <div className="hand">
+      {cards.map((card, i) => {
+        const base = baseId(card.id);
+        const name = t(`card.${base}.name`) + (base === card.id ? '' : '+');
+        return (
+          <button
+            key={i}
+            className={`card ${card.colors[0] ?? 'colorless'} ${i === selected ? 'chosen' : ''}`}
+            aria-disabled={!playable(card)}
+            aria-pressed={i === selected}
+            onClick={() => onClick(i)}
+          >
+            <span className="cost">{card.cost}</span>
+            <Sprite art={`cards/${base}`} label={name} size="art" />
+            <strong>{name}</strong>
+            <small>{t(`card.${base}.desc`)}</small>
+          </button>
+        );
+      })}
+    </div>
+  );
+}
