@@ -1,6 +1,7 @@
 import { shuffle } from '../rng';
 import type { FightingState } from '../state';
-import type { CardDef, CardId, ContentSet } from '../types';
+import { cardDef } from '../run/upgrade';
+import type { CardId, ContentSet } from '../types';
 import { announceIntents, resolveEnemyTurn } from './enemy';
 import { settle } from './fall';
 import { endCatTurn } from './keywords';
@@ -11,12 +12,6 @@ const HAND_LIMIT = 10;
 const ENRAGE_TURN = 12;
 const ENRAGE_STEP = 2;
 const TURN_CAP = 30;
-
-export function cardDef(content: ContentSet, id: CardId): CardDef {
-  const card = content.cards.find((c) => c.id === id);
-  if (!card) throw new Error(`unknown card "${id}"`);
-  return card;
-}
 
 /** Cards past the hand limit go to the discard pile. */
 export function drawCards(state: FightingState, count: number): FightingState {
