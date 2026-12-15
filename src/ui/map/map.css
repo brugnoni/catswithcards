@@ -35,7 +35,7 @@
   background: #fff8ee;
 }
 .node:disabled {
-  opacity: 0.6;
+  filter: brightness(0.85);
 }
 .node.open {
   border-color: #2f7d4f;
@@ -45,6 +45,5 @@
   box-shadow: 0 0 0 4px #e2a63c;
 }
 .node.visited {
-  opacity: 1;
   background: #e2a63c;
 }
