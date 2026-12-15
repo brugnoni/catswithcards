@@ -18,6 +18,12 @@ describe.each(['en', 'es'] as const)('cardText in %s', (lang) => {
     }
   });
 
+  it('shows the draw an upgrade adds to Sunlight', () => {
+    expect(cardText(t, cardDef(content, 'green.sunlight+'))).toBe(
+      lang === 'en' ? 'Gain 1 energy. Exhaust. Draw 1.' : 'Gana 1 de energía. Agotar. Roba 1.',
+    );
+  });
+
   it('keeps the base text', () => {
     expect(cardText(t, cardDef(content, 'white.tailSwat'))).toBe(
       lang === 'en' ? 'Deal 3 damage.' : 'Hace 3 de daño.',

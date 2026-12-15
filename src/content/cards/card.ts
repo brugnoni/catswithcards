@@ -19,7 +19,7 @@ export function card(
 /**
  * Gives a card its upgrade (*(tune)*, docs/SPEC.md §5): +40 % on damage, block, heal and status
  * numbers (at least +1) and +1 draw; a card with none of those costs 1 less, or at cost 0 pays
- * 1 less HP.
+ * 1 less HP, or with no HP cost also draws 1.
  */
 export function withUpgrade(def: CardDef): CardDef {
   const raise = (amount: number) => Math.max(amount + 1, Math.ceil(amount * 1.4));
@@ -39,6 +39,8 @@ export function withUpgrade(def: CardDef): CardDef {
   if (effects.some((effect, i) => effect !== def.effects[i]))
     return { ...def, upgrade: { effects } };
   if (def.cost > 0) return { ...def, upgrade: { cost: def.cost - 1 } };
+  if (!def.effects.some((effect) => effect.op === 'selfDamage'))
+    return { ...def, upgrade: { effects: [...def.effects, { op: 'draw', amount: 1 }] } };
   const cheaper = def.effects.map((effect) =>
     effect.op === 'selfDamage' ? { ...effect, amount: Math.max(effect.amount - 1, 0) } : effect,
   );

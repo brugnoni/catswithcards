@@ -117,6 +117,15 @@ Content tickets add a prompt for each card they create.
 | `cards/white.keepWatch` | `a cream cat watching from a windowsill at dusk` |
 | `cards/white.rally` | `three small cats gathered under a gold banner` |
 | `cards/white.groom` | `two cats grooming each other in warm light` |
+| `cards/white.sentry` | `a cream cat sitting upright on a fence post, watching` |
+| `cards/white.patrol` | `a cream cat pacing along a wall with raised paw` |
+| `cards/white.shelter` | `a cream cat curled under a small wooden roof` |
+| `cards/white.lickWounds` | `a cream cat licking a front paw` |
+| `cards/white.formation` | `three cream cats standing in a tight row` |
+| `cards/white.markPrey` | `a golden paw print glowing on a fleeing mouse` |
+| `cards/white.steadfast` | `a cream cat standing firm against a gust of wind` |
+| `cards/white.guardian` | `a large cream cat in golden armor blocking a doorway` |
+| `cards/white.sanctuary` | `a warm golden glow over a basket of sleeping cats` |
 | `cards/blue.swat` | `a pale blue paw batting forward, small silver spark` |
 | `cards/blue.veil` | `a sheer blue veil of moonlight held up by a small cat` |
 | `cards/blue.stargaze` | `a blue cat on a rooftop looking up at a sky full of stars` |
@@ -131,6 +140,15 @@ Content tickets add a prompt for each card they create.
 | `cards/red.thornCoat` | `an orange tabby with bristling fur shaped like thorns` |
 | `cards/red.restless` | `a tabby chasing its own tail in a whirl` |
 | `cards/red.cauterize` | `a tiny warm flame sealing a bandage on a paw` |
+| `cards/red.flare` | `an orange paw flicking a bright spark` |
+| `cards/red.cinders` | `glowing embers drifting over a dark floor` |
+| `cards/red.hotPaws` | `two glowing orange paws striking together` |
+| `cards/red.spark` | `a single bright spark jumping from a tabby's whisker` |
+| `cards/red.rummage` | `an orange tabby digging through a pile of boxes` |
+| `cards/red.ashCloud` | `a swirl of grey ash hiding a small tabby` |
+| `cards/red.ignite` | `a tiny flame catching on a straw broom` |
+| `cards/red.meteor` | `a small flaming rock streaking over the rooftops` |
+| `cards/red.blaze` | `a wide wall of orange flames sweeping a yard` |
 | `cards/black.stab` | `a black cat's paw thrusting a thin dagger out of the shadows` |
 | `cards/black.cloak` | `a black cat wrapped in a dark flowing cloak` |
 | `cards/black.venomFang` | `a black cat's fang dripping green venom` |
@@ -161,5 +179,14 @@ Content tickets add a prompt for each card they create.
 | `cards/green.deepRoots` | `thick roots reaching down through layered soil` |
 | `cards/green.ancientOak` | `a wide old oak with three cats resting under it` |
 | `cards/green.apexHunter` | `a calico cat eyes glowing in tall grass` |
+| `cards/green.seedling` | `a green seedling pushing through a cracked pot` |
+| `cards/green.thornBush` | `a thorny bush with a calico cat sleeping inside` |
+| `cards/green.vine` | `a green vine lashing out from a wall` |
+| `cards/green.herbalTea` | `a small steaming cup of tea with mint leaves` |
+| `cards/green.burrow` | `a calico cat disappearing into a hole under roots` |
+| `cards/green.sunlight` | `a warm beam of sunlight falling on a calico cat` |
+| `cards/green.rake` | `a garden rake dragged across the grass` |
+| `cards/green.bloom` | `a field of flowers opening at once` |
+| `cards/green.wildGrowth` | `a calico cat bursting through tangled vines` |
 | `cards/colorless.yarnBall` | `a bright red yarn ball flying with a trailing thread` |
 | `cards/colorless.cardboardBox` | `a cardboard box with two cat ears peeking out` |

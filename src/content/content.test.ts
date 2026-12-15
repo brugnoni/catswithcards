@@ -44,12 +44,14 @@ describe('content', () => {
     ]);
   });
 
-  it('gives each color 14 cards with a heal and a draw card', () => {
+  it('gives each color 12 common, 6 uncommon and 2 rare offered cards, with a heal and a draw card', () => {
     // shortcut: Blue and Black have only their 3 basic cards, until their pool tickets land.
     for (const color of ['white', 'red', 'green']) {
       const cards = content.cards.filter((card) => card.colors[0] === color);
-      expect(cards).toHaveLength(14);
-      expect(cards.filter((card) => card.rarity === 'rare')).toHaveLength(2);
+      const count = (rarity: string) => cards.filter((card) => card.rarity === rarity).length;
+      expect([count('basic'), count('common'), count('uncommon'), count('rare')], color).toEqual([
+        3, 12, 6, 2,
+      ]);
       expect(cards.flatMap((card) => card.tags)).toEqual(expect.arrayContaining(['heal', 'draw']));
     }
   });
