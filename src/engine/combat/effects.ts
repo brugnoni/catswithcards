@@ -2,24 +2,12 @@
 
 import type { CatState, EnemyState, FightingState, Statuses } from '../state';
 import type { CardDef, ContentSet, Effect } from '../types';
+import { hit } from './damage';
 import { cardDef, drawCards } from './turn';
 
 const ACTION_CAP = 60;
 const EXTRA_ENERGY_CAP = 2;
 const EXTRA_DRAW_CAP = 10;
-
-/** Weak on the attacker and Exposed on the unit scale the damage; block absorbs it first. */
-export function hit<T extends CatState | EnemyState>(
-  unit: T,
-  amount: number,
-  attacker: Statuses,
-): T {
-  const damage = Math.floor(
-    amount * (attacker.weak ? 0.75 : 1) * (unit.statuses.exposed ? 1.5 : 1),
-  );
-  const absorbed = Math.min(unit.block, damage);
-  return { ...unit, block: unit.block - absorbed, hp: Math.max(0, unit.hp - damage + absorbed) };
-}
 
 /** Indexes of the standing units a card reaches, or null when the chosen target is not one. */
 function pick(

@@ -1,7 +1,7 @@
 // The whole game state as plain immutable data. Only apply() produces a new one.
 
 import { createStreams, type Streams } from './rng';
-import type { CardId, Color, EnemyId, Status } from './types';
+import type { CardId, Color, EnemyId, IntentDef, Status } from './types';
 
 export type Statuses = Partial<Record<Status, number>>;
 
@@ -13,12 +13,22 @@ export interface CatState {
   statuses: Statuses;
 }
 
+/** What an enemy announced for its turn; `target` is a cat index, only for single-target intents. */
+export interface Intent {
+  def: IntentDef;
+  target: number | null;
+}
+
 export interface EnemyState {
   id: EnemyId;
   hp: number;
   maxHp: number;
   block: number;
   statuses: Statuses;
+  intent: Intent | null;
+  /** The pattern branch in use and how many intents it has announced. */
+  phase: string;
+  step: number;
 }
 
 export interface Fight {
