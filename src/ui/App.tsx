@@ -42,7 +42,10 @@ export function App() {
   const [{ run, fight }, dispatch] = useGame(storage);
   const ended = !!run?.outcome;
   // shortcut: without storage the flag lasts only while the finished Run is on screen.
-  const finishedRun = ended || (!!storage && !!loadProfile(storage)?.finishedRun);
+  const finishedRun = useMemo(
+    () => ended || (!!storage && !!loadProfile(storage)?.finishedRun),
+    [ended, storage],
+  );
   useEffect(() => {
     if (!ended) return;
     if (storage) {
