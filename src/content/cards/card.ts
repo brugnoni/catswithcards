@@ -51,6 +51,7 @@ export const heal = (amount: number): Effect => ({ op: 'heal', amount });
 export const draw = (amount: number): Effect => ({ op: 'draw', amount });
 export const selfDamage = (amount: number): Effect => ({ op: 'selfDamage', amount });
 export const scry = (amount: number): Effect => ({ op: 'scry', amount });
+export const delay = (): Effect => ({ op: 'delay', amount: 1 });
 export const discard = (amount: number): Effect => ({ op: 'discard', amount });
 export const status = (
   name: Extract<Effect, { op: 'applyStatus' }>['status'],

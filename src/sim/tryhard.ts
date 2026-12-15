@@ -26,7 +26,8 @@ function evaluate(state: GameState): number {
   if (fight.outcome) return (fight.outcome === 'won' ? 1e6 : -1e6) + sumHp(fight.cats);
   let cats: readonly CatState[] = fight.cats;
   for (const enemy of fight.enemies) {
-    const def = enemy.hp > 0 ? enemy.intent?.def : undefined;
+    // A Delayed enemy skips its intent this turn.
+    const def = enemy.hp > 0 && enemy.statuses.delay !== 1 ? enemy.intent?.def : undefined;
     if (def?.type === 'attackAll')
       cats = cats.map((cat) =>
         cat.hp > 0 ? hit(cat, def.amount + damageBonus(enemy.statuses), enemy.statuses) : cat,

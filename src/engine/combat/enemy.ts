@@ -13,6 +13,10 @@ export function intentTarget(cats: readonly CatState[], intent: Intent): number 
   return intent.target !== null && (cats[intent.target]?.hp ?? 0) > 0 ? intent.target : undefined;
 }
 
+/** An enemy can be Delayed when it has an intent to move and is not already Delayed or recovering. */
+export const canDelay = (enemy: EnemyState): boolean =>
+  enemy.hp > 0 && enemy.intent !== null && !enemy.statuses.delay;
+
 export function announceIntents(state: FightingState, content: ContentSet): FightingState {
   let { streams } = state;
   const { cats } = state.fight;
@@ -22,6 +26,8 @@ export function announceIntents(state: FightingState, content: ContentSet): Figh
     const def = content.enemies.find((e) => e.id === enemy.id);
     if (!def) throw new Error(`unknown enemy "${enemy.id}"`);
     if (enemy.hp <= 0) return { ...enemy, intent: null };
+    // An enemy that skipped its turn keeps its intent for the next one.
+    if (enemy.statuses.delay === 2) return enemy;
 
     let pattern: Pattern = def.pattern;
     let phase = '';
@@ -105,9 +111,16 @@ function act(state: FightingState, index: number): FightingState {
     hp: Math.max(0, current.hp - poison),
     statuses: poison ? { ...current.statuses, poison: poison - 1 } : current.statuses,
   };
+  // Delay 1 skips this turn and turns into 2 (recovering); Delay 2 ends as the enemy acts.
+  const skipped = enemy.hp > 0 && enemy.statuses.delay === 1;
+  if (enemy.statuses.delay) {
+    const statuses = { ...enemy.statuses };
+    delete statuses.delay;
+    enemy = { ...enemy, statuses: skipped ? { ...statuses, delay: 2 } : statuses };
+  }
   let { cats, drawPile } = fight;
-  const intent = enemy.hp > 0 ? enemy.intent : null;
-  if (!intent) enemy = { ...enemy, intent: null };
+  const intent = enemy.hp > 0 && !skipped ? enemy.intent : null;
+  if (!intent) enemy = skipped ? enemy : { ...enemy, intent: null };
   else {
     const { def } = intent;
     const bonus = damageBonus(enemy.statuses);

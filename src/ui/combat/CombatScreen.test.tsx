@@ -70,4 +70,12 @@ describe('CombatScreen', () => {
     expect(html).toMatch(/<button disabled="">End turn/);
     expect(html).toContain('aria-disabled="true"');
   });
+
+  it('marks the intent of a Delayed enemy', () => {
+    const delayed = fight.enemies.map((enemy, i) =>
+      i === 0 ? { ...enemy, statuses: { delay: 1 } } : enemy,
+    );
+    expect(render({ enemies: delayed })).toContain('Delayed: ');
+    expect(render()).not.toContain('Delayed: ');
+  });
 });
