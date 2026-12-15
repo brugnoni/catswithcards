@@ -1,5 +1,6 @@
 // Meta progression: pure functions from a profile and a game state to a new profile.
 
+import { ACHIEVEMENTS } from '../content/achievements';
 import { MAX_MISCHIEF } from '../engine/mischief';
 import type { GameState } from '../engine/state';
 import type { UnlockDef } from '../engine/types';
@@ -7,6 +8,8 @@ import type { Profile } from '../save/save';
 
 /** Fish per source, `docs/SPEC.md` §6. */
 const FISH = { floors: 1, elites: 5, bosses: 10 } as const;
+/** Fish per new achievement, paid when it is earned. */
+export const ACHIEVEMENT_FISH = 20;
 
 export interface Payout {
   lines: PayoutLine[];
@@ -58,3 +61,32 @@ export const buyUnlock = (profile: Profile, unlock: UnlockDef): Profile =>
   profile.unlocks.includes(unlock.id) || profile.fish < unlock.price
     ? profile
     : { ...profile, fish: profile.fish - unlock.price, unlocks: [...profile.unlocks, unlock.id] };
+
+/** The colors won with so far: the profile's, plus the party if `after` is the moment its Run was won. */
+const colorsWonWith = (profile: Profile, before: GameState, after: GameState) => {
+  if (after.run?.outcome !== 'won' || before.run?.outcome === 'won') return profile.wonWith;
+  const merged = [...new Set([...profile.wonWith, ...after.run.cats.map((cat) => cat.color)])];
+  return merged.length === profile.wonWith.length ? profile.wonWith : merged;
+};
+
+/** The achievements the step from `before` to `after` earns for the first time. */
+export function newAchievements(profile: Profile, before: GameState, after: GameState): string[] {
+  const wonWith = colorsWonWith(profile, before, after);
+  return ACHIEVEMENTS.filter(
+    (a) => !profile.achievements.includes(a.id) && a.check({ before, after, wonWith }),
+  ).map((a) => a.id);
+}
+
+/** Records the colors of a won Run and pays each new achievement once. The same profile when nothing is new. */
+export function earn(profile: Profile, before: GameState, after: GameState): Profile {
+  const ids = newAchievements(profile, before, after);
+  const wonWith = colorsWonWith(profile, before, after);
+  return ids.length === 0 && wonWith === profile.wonWith
+    ? profile
+    : {
+        ...profile,
+        wonWith,
+        achievements: [...profile.achievements, ...ids],
+        fish: profile.fish + ids.length * ACHIEVEMENT_FISH,
+      };
+}

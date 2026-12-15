@@ -15,6 +15,8 @@ test('buying an unlock takes its Fish and it is still owned after a reload', asy
             unlocks: [],
             openLevel: 0,
             lastLevel: 0,
+            achievements: [],
+            wonWith: [],
           },
         }),
       );
@@ -50,6 +52,8 @@ test('an unlock that costs too much is disabled and shows its price', async ({ p
           unlocks: [],
           openLevel: 0,
           lastLevel: 0,
+          achievements: [],
+          wonWith: [],
         },
       }),
     );
@@ -62,4 +66,37 @@ test('an unlock that costs too much is disabled and shows its price', async ({ p
       .filter({ hasText: 'Friendly Neighbors' })
       .getByRole('button', { name: 'Buy for 50 Fish' }),
   ).toBeDisabled();
+});
+
+test('the Achievements tab lists all of them with their condition, earned or not', async ({
+  page,
+}) => {
+  await page.addInitScript((version) => {
+    localStorage.setItem(
+      'cwc:profile',
+      JSON.stringify({
+        version,
+        profile: {
+          settings: {},
+          finishedRun: true,
+          fish: 20,
+          unlocks: [],
+          openLevel: 0,
+          lastLevel: 0,
+          achievements: ['firstPounce'],
+          wonWith: [],
+        },
+      }),
+    );
+  }, SAVE_VERSION);
+  await page.goto('./');
+  await page.getByRole('button', { name: 'Collection' }).click();
+  await page.getByRole('button', { name: 'Achievements' }).click();
+  await expect(page.getByRole('heading', { level: 3 })).toHaveCount(12);
+  const first = page.getByRole('listitem').filter({ hasText: 'First Pounce' });
+  await expect(first).toContainText('Win a fight');
+  await expect(first).toContainText('Earned');
+  const rainbow = page.getByRole('listitem').filter({ hasText: 'Rainbow' });
+  await expect(rainbow).toContainText('Win with every color at least once');
+  await expect(rainbow).toContainText('Not earned yet');
 });

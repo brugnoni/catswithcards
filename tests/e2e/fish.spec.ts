@@ -32,6 +32,8 @@ test('a lost Run pays Fish once, and reloading does not pay again', async ({ pag
               unlocks: [],
               openLevel: 0,
               lastLevel: 0,
+              achievements: [],
+              wonWith: [],
             },
           }),
         );
@@ -44,7 +46,7 @@ test('a lost Run pays Fish once, and reloading does not pay again', async ({ pag
   );
   await page.goto('./');
   await page.getByRole('button', { name: 'Continue Run' }).click();
-  for (let i = 0; i < 5 && !(await page.getByRole('status').isVisible()); i++)
+  for (let i = 0; i < 5 && !(await page.getByText('You lost.').isVisible()); i++)
     await page.keyboard.press('e');
   await expect(page.getByText('Floors reached: 1 → 1 Fish')).toBeVisible();
   await expect(page.getByText('Fish earned: 1')).toBeVisible();
@@ -72,6 +74,8 @@ test('abandoning a Run pays like a loss, once', async ({ page }) => {
             unlocks: [],
             openLevel: 0,
             lastLevel: 0,
+            achievements: [],
+            wonWith: [],
           },
         }),
       );

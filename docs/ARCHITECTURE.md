@@ -25,10 +25,10 @@ Write an ADR (`docs/adr/`) only when a decision is hard to reverse, surprising w
 | Folder | Owns | May import |
 |---|---|---|
 | `src/engine/` | All game rules: run, map, combat, effects, rewards, meta. Pure TypeScript, no React, no browser APIs. | `src/content/` types only |
-| `src/content/` | Cards, cats, enemies, encounters, relics, events, unlocks, achievements: typed data objects, one folder per kind. | `src/engine/` types only |
+| `src/content/` | Cards, cats, enemies, encounters, relics, events, unlocks, achievements: typed data objects, one folder per kind. | `src/engine/` types, and `COLORS` |
 | `src/i18n/` | `t()`, the `en` and `es` catalogs. | nothing |
-| `src/save/` | `localStorage` reads and writes, save versions, migrations, export and import. | `src/engine/` types and `mischief.ts` (the top level) |
-| `src/progress/` | Meta progression: pure functions from a profile and a game state to a new profile (Fish today; purchases, levels and achievements later). | `src/engine/` and `src/save/` types, and `mischief.ts` (the top level) |
+| `src/save/` | `localStorage` reads and writes, save versions, migrations, export and import. | `src/engine/` types, `COLORS` and `mischief.ts` (the top level) |
+| `src/progress/` | Meta progression: pure functions from a profile and a game state to a new profile (Fish, purchases, levels and achievements). | `src/engine/` and `src/save/` types, `mischief.ts` (the top level) and the achievements of `src/content/` |
 | `src/audio/` | Synthesized sound effects, music playback, volume. | nothing |
 | `src/ui/` | React screens and components. | everything above |
 | `src/sim/` | Casual and tryhard bots, balance runner, report writer (Node only). | `src/engine/`, `src/content/` |
