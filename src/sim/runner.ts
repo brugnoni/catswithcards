@@ -29,15 +29,17 @@ export interface RunResult {
 const ACTION_LIMIT = 20_000;
 
 export function runOnce(
-  options: { seed: string; party: readonly Color[]; bot: Bot },
+  /** `lastAct` ends the Run as won when its boss is beaten, to measure one act at a time. */
+  options: { seed: string; party: readonly Color[]; bot: Bot; lastAct?: number },
   content: ContentSet,
 ): RunResult {
-  const { seed, party, bot } = options;
+  const { seed, party, bot, lastAct = 3 } = options;
+  const over = (s: GameState) => !!s.run?.outcome || s.run!.act > lastAct;
   let state = apply(createGame(seed), { type: 'startRun', party, seed }, content);
   const fights: FightRecord[] = [];
   let current: FightRecord | null = null;
 
-  for (let count = 0; !state.run?.outcome; count++) {
+  for (let count = 0; !over(state); count++) {
     if (count >= ACTION_LIMIT) throw new Error(`Run "${seed}" passed ${ACTION_LIMIT} actions`);
     const { fight } = state;
     const action =
@@ -64,9 +66,9 @@ export function runOnce(
   }
   if (current) fights.push(current);
 
-  const run = state.run;
+  const run = state.run!;
   return {
-    won: run.outcome === 'won',
+    won: run.outcome === 'won' || run.act > lastAct,
     floorReached: run.position?.floor ?? 0,
     deck: run.deck,
     hpLeft: run.cats.reduce((sum, cat) => sum + cat.hp, 0),

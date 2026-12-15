@@ -34,7 +34,11 @@ describe.skipIf(import.meta.env.MODE !== 'balance' && process.env.BALANCE !== 'f
         for (const party of PARTIES) {
           for (let i = 0; i < runs; i++) {
             const seed = `balance-${name}-${party.join('-')}-${i}`;
-            samples.push({ bot: name, party, result: runOnce({ seed, party, bot }, content) });
+            samples.push({
+              bot: name,
+              party,
+              result: runOnce({ seed, party, bot, lastAct: 1 }, content),
+            });
           }
         }
       }

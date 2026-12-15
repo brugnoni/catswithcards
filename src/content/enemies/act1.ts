@@ -68,7 +68,7 @@ export const act1Enemies: readonly EnemyDef[] = [
       choices: [
         { weight: 2, intent: { type: 'attack', amount: 7 } },
         { weight: 1, intent: { type: 'block', amount: 5 } },
-        { weight: 1, intent: { type: 'attackAll', amount: 3 } },
+        { weight: 1, intent: { type: 'attackAll', amount: 2 } },
       ],
     },
   },
@@ -80,7 +80,7 @@ export const act1Enemies: readonly EnemyDef[] = [
       intents: [
         { type: 'attack', amount: 10 },
         { type: 'addCurse', cardId: 'curse.hairball' },
-        { type: 'attackAll', amount: 6 },
+        { type: 'attackAll', amount: 4 },
         { type: 'block', amount: 10 },
       ],
     },
@@ -104,7 +104,7 @@ export const act1Enemies: readonly EnemyDef[] = [
     pattern: {
       kind: 'weighted',
       choices: [
-        { weight: 2, intent: { type: 'attackAll', amount: 7 } },
+        { weight: 2, intent: { type: 'attackAll', amount: 5 } },
         { weight: 1, intent: { type: 'debuff', status: 'weak', amount: 2 } },
         { weight: 1, intent: { type: 'attack', amount: 13 } },
       ],
@@ -112,38 +112,38 @@ export const act1Enemies: readonly EnemyDef[] = [
   },
   {
     id: 'lawnmower',
-    hp: { min: 110, max: 120 },
+    hp: { min: 100, max: 110 },
     pattern: {
       kind: 'threshold',
       belowHpPercent: 50,
       above: {
         kind: 'sequence',
         intents: [
-          { type: 'buffSelf', amount: 2 },
-          { type: 'attack', amount: 12 },
-          { type: 'attackAll', amount: 7 },
+          { type: 'buffSelf', amount: 1 },
+          { type: 'attack', amount: 18 },
+          { type: 'attackAll', amount: 4 },
           { type: 'block', amount: 10 },
         ],
       },
       below: {
         kind: 'sequence',
         intents: [
-          { type: 'attackAll', amount: 10 },
-          { type: 'attack', amount: 16 },
-          { type: 'buffSelf', amount: 3 },
+          { type: 'attackAll', amount: 5 },
+          { type: 'attack', amount: 20 },
+          { type: 'buffSelf', amount: 2 },
         ],
       },
     },
   },
   {
     id: 'strayDog',
-    hp: { min: 100, max: 110 },
+    hp: { min: 95, max: 105 },
     pattern: {
       kind: 'sequence',
       intents: [
-        { type: 'attack', amount: 14 },
+        { type: 'attack', amount: 19 },
         { type: 'debuff', status: 'exposed', amount: 2 },
-        { type: 'attackAll', amount: 8 },
+        { type: 'attackAll', amount: 4 },
         { type: 'block', amount: 12 },
         { type: 'buffSelf', amount: 3 },
       ],

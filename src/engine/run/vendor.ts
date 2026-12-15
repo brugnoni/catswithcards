@@ -9,7 +9,7 @@ import { rollCards } from './rewards';
 const COLOR_CARDS = 5;
 const COLORLESS_CARDS = 2;
 /** Gold (tune). A basic card is never sold. */
-const PRICES = { basic: 0, common: 50, uncommon: 75, rare: 150 };
+const PRICES = { basic: 0, common: 30, uncommon: 50, rare: 100 };
 const REMOVAL = { base: 75, step: 25 };
 
 export const price = (card: CardDef) => PRICES[card.rarity];
