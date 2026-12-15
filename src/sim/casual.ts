@@ -3,7 +3,8 @@
 import { apply, type Action } from '../engine/apply';
 import { cardDef } from '../engine/run/upgrade';
 import type { Fight, GameState } from '../engine/state';
-import type { CardDef, ContentSet } from '../engine/types';
+import { price, removalPrice } from '../engine/run/vendor';
+import type { CardDef, Color, ContentSet } from '../engine/types';
 import type { Bot } from './runner';
 
 const END_TURN: Action = { type: 'endTurn' };
@@ -64,17 +65,77 @@ function fightAction(state: GameState, content: ContentSet): Action {
   return END_TURN;
 }
 
-/** The simplest legal choice: first reachable node, first reward card, rest, leave vendors. */
-function runAction(state: GameState): Action {
+const RARITY_SCORE = { basic: 0, common: 1, uncommon: 2, rare: 3 };
+/** Offered cards scoring below this are skipped or not bought. */
+const MIN_SCORE = 2;
+const REST_BELOW = 0.5;
+const NODE_SCORE = { campfire: 3, fight: 2, elite: 1.5, vendor: 1, boss: 0 };
+
+/** Rarity, plus one for a card that belongs to the party's colors. */
+function score(id: string, party: readonly Color[], content: ContentSet): number {
+  const card = cardDef(content, id);
+  const fits = card.colors.length > 0 && card.colors.every((c) => party.includes(c));
+  return RARITY_SCORE[card.rarity] + (fits ? 1 : 0);
+}
+
+const indexes = (items: readonly unknown[]) => items.map((_, i) => i);
+const best = <T>(items: readonly T[], value: (item: T) => number): T | undefined =>
+  items.reduce<T | undefined>(
+    (top, item) => (top === undefined || value(item) > value(top) ? item : top),
+    undefined,
+  );
+
+/** Fights and campfires first; elites only while the party is healthy. */
+function runAction(state: GameState, content: ContentSet): Action {
   const run = state.run!;
   const { position, map } = run;
+  const party = run.cats.map((cat) => cat.color);
+  const health =
+    run.cats.reduce((sum, cat) => sum + cat.hp, 0) /
+    run.cats.reduce((sum, cat) => sum + cat.maxHp, 0);
+
   if (!run.inNode) {
-    const column = position ? map[position.floor - 1]![position.column]!.next[0]! : 0;
-    return { type: 'chooseNode', column };
+    const floor = position ? map[position.floor]! : map[0]!;
+    const columns = position
+      ? map[position.floor - 1]![position.column]!.next
+      : floor.map((_, i) => i);
+    const column = best(columns, (c) => {
+      const { kind } = floor[c]!;
+      return kind === 'elite' && health < REST_BELOW ? -1 : NODE_SCORE[kind];
+    });
+    return { type: 'chooseNode', column: column! };
   }
-  if (run.reward) return { type: 'takeReward', index: 0 };
+
+  if (run.reward) {
+    const index = best(indexes(run.reward), (i) => score(run.reward![i]!, party, content));
+    return index !== undefined && score(run.reward[index]!, party, content) >= MIN_SCORE
+      ? { type: 'takeReward', index }
+      : { type: 'finishNode' };
+  }
+
   const kind = map[position!.floor - 1]![position!.column]!.kind;
-  return kind === 'campfire' ? { type: 'campfire', choice: 'rest' } : { type: 'finishNode' };
+  if (kind === 'campfire') {
+    const upgradable = indexes(run.deck).filter(
+      (i) => cardDef(content, run.deck[i]!).upgrade && !run.deck[i]!.endsWith('+'),
+    );
+    const deckIndex = best(upgradable, (i) => score(run.deck[i]!, party, content));
+    return health >= REST_BELOW && deckIndex !== undefined
+      ? { type: 'campfire', choice: 'upgrade', deckIndex }
+      : { type: 'campfire', choice: 'rest' };
+  }
+
+  if (kind === 'vendor' && run.vendor) {
+    const affordable = indexes(run.vendor.cards).filter(
+      (i) => price(cardDef(content, run.vendor!.cards[i]!)) <= run.gold,
+    );
+    const buy = best(affordable, (i) => score(run.vendor!.cards[i]!, party, content));
+    if (buy !== undefined && score(run.vendor.cards[buy]!, party, content) >= MIN_SCORE)
+      return { type: 'buyCard', index: buy };
+    const basic = run.deck.findIndex((id) => cardDef(content, id).rarity === 'basic');
+    if (!run.vendor.removed && basic >= 0 && removalPrice(run) <= run.gold)
+      return { type: 'buyRemoval', deckIndex: basic };
+  }
+  return { type: 'finishNode' };
 }
 
 export const casual: Bot = { fightAction, runAction };
