@@ -2,15 +2,15 @@
 
 Each milestone ends in a deployed, playable build tagged `v0.N`, with a playtest script in `docs/playtests/` (see `WORKFLOW.md`, "Milestones"). Detailed tickets exist only for the current and next milestone; later ones are outlines that become tickets when their milestone starts.
 
-| Milestone | Playable result |
-|---|---|
-| v0.1 | One fight with a party of 1–3 cats from White, Red and Green |
-| v0.2 | One full act: map, fights, elites, boss, rewards, campfire, vendor |
-| v0.3 | Both bots, exploit tests, CI balance sample, first balance report and tuning on act 1; playtest fixes and card upgrades |
-| v0.4 | Three acts, events, treasure, relics, saving and resuming, settings |
-| v0.5 | All 5 colors, multicolor and colorless cards, content quotas |
-| v0.6 | Fish, unlocks, Mischief levels, achievements, cosmetics, export and import |
-| v0.7 | Sound, music, final art, names and polish: release candidate for v1.0 |
+| Milestone | Playable result                                                                                                         |
+| --------- | ----------------------------------------------------------------------------------------------------------------------- |
+| v0.1      | One fight with a party of 1–3 cats from White, Red and Green                                                            |
+| v0.2      | One full act: map, fights, elites, boss, rewards, campfire, vendor                                                      |
+| v0.3      | Both bots, exploit tests, CI balance sample, first balance report and tuning on act 1; playtest fixes and card upgrades |
+| v0.4      | Three acts, events, treasure, relics, saving and resuming, settings                                                     |
+| v0.5      | All 5 colors, multicolor and colorless cards, content quotas                                                            |
+| v0.6      | Fish, unlocks, Mischief levels, achievements, cosmetics, export and import                                              |
+| v0.7      | Sound, music, final art, names and polish: release candidate for v1.0                                                   |
 
 ## v0.1 to v0.5: tickets
 

@@ -4,14 +4,14 @@
 
 Move to the next phase when the user says so. A small, clear fix may go straight to Build. Inside a `ready-for-agent` ticket, Build, Review and Ship run without stopping.
 
-| Phase | Done when |
-|---|---|
-| Align | Every open decision is answered by the user |
-| Spec | Behavior, scope and out-of-scope are written down |
-| Slice | Each ticket is a thin end-to-end change that can ship alone |
-| Build | The ticket's behavior is tested and `check` passes |
-| Review | Findings are fixed or explicitly declined by the user |
-| Ship | CI `check` is green, auto-merge merged it, and `main` is still green |
+| Phase  | Done when                                                            |
+| ------ | -------------------------------------------------------------------- |
+| Align  | Every open decision is answered by the user                          |
+| Spec   | Behavior, scope and out-of-scope are written down                    |
+| Slice  | Each ticket is a thin end-to-end change that can ship alone          |
+| Build  | The ticket's behavior is tested and `check` passes                   |
+| Review | Findings are fixed or explicitly declined by the user                |
+| Ship   | CI `check` is green, auto-merge merged it, and `main` is still green |
 
 ## Claiming a ticket
 

@@ -10,6 +10,7 @@ const PARTIES: Color[][] = [
   ['white'],
   ['red'],
   ['green'],
+  ['black'],
   ['white', 'red'],
   ['white', 'green'],
   ['red', 'green'],

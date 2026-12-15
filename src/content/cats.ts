@@ -20,8 +20,8 @@ export const cats: readonly CatDef[] = [
     color: 'black',
     baseHp: 28,
     basicAttack: 'black.stab',
-    basicBlock: 'black.shadow',
-    signature: 'black.venom',
+    basicBlock: 'black.cloak',
+    signature: 'black.venomFang',
   },
   {
     color: 'red',
