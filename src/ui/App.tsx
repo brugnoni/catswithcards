@@ -29,7 +29,10 @@ export function App() {
   const changeLanguage = (language: Lang) => {
     setLang(language);
     if (storage)
-      saveProfile(storage, { settings: { ...loadProfile(storage)?.settings, language } });
+      saveProfile(storage, {
+        ...loadProfile(storage),
+        settings: { ...loadProfile(storage)?.settings, language },
+      });
   };
   const [settings, setSettings] = useState(false);
   const t = useMemo(() => createT(lang), [lang]);
@@ -37,6 +40,16 @@ export function App() {
     document.documentElement.lang = lang;
   }, [lang]);
   const [{ run, fight }, dispatch] = useGame(storage);
+  const ended = !!run?.outcome;
+  // shortcut: without storage the flag lasts only while the finished Run is on screen.
+  const finishedRun = ended || (!!storage && !!loadProfile(storage)?.finishedRun);
+  useEffect(() => {
+    if (!ended) return;
+    if (storage) {
+      const profile = loadProfile(storage);
+      saveProfile(storage, { settings: {}, ...profile, finishedRun: true });
+    }
+  }, [ended, storage]);
   const fighting = !!fight && !fight.outcome;
   // In a fight Esc cancels the selected card instead.
   useEffect(() => {
@@ -63,6 +76,7 @@ export function App() {
         <PartySelect
           t={t}
           onStart={start}
+          suggestFirstRun={!finishedRun}
           onContinue={run && !run.outcome ? () => setMenu(false) : undefined}
         />
       );

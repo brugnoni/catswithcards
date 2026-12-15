@@ -11,6 +11,8 @@ export type SaveStorage = Pick<Storage, 'getItem' | 'setItem' | 'removeItem'>;
 
 export interface Profile {
   settings: { language?: 'en' | 'es' };
+  /** Set once any Run has ended, won or lost; old profiles lack it, which means not yet. */
+  finishedRun?: boolean;
 }
 
 const isObject = (value: unknown): value is Record<string, unknown> =>
@@ -65,6 +67,7 @@ const isGameState = (value: unknown): value is GameState =>
 const isProfile = (value: unknown): value is Profile =>
   isObject(value) &&
   isObject(value.settings) &&
+  [undefined, true, false].includes(value.finishedRun as boolean | undefined) &&
   [undefined, 'en', 'es'].includes(value.settings.language as string | undefined);
 
 /** Reads a save, migrates it to the current version and checks its shape. */

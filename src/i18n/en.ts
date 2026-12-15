@@ -439,6 +439,7 @@ export const en: Record<string, string> = {
   'ui.foundRelic': 'You found {relic}.',
   'ui.foundGold': 'The chest held {amount} gold.',
   'ui.start': 'Start',
+  'ui.suggested': '(Suggested for your first Run)',
   'ui.playAgain': 'Play again',
   'ui.runWon': 'Your cats rule the backyard!',
   'ui.runLost': 'Your cats need a nap. You lost.',
