@@ -58,8 +58,23 @@ Blue's damage per other card in the player's hand when the card is played.
 **Focus**:
 Blue's card effect: the next card played this turn costs 1 less. It is kept as the status Focus on the cat that played it.
 
+**Recall**:
+White's keyword: the last cards of the discard pile return to the hand.
+
+**Moon veil**:
+Blue's block per other card in the player's hand when the card is played.
+
+**Fester**:
+Black's damage equal to a multiple of the enemy's Poison, which stays.
+
+**Thorns**:
+Red's keyword: until the cat's next turn, each enemy attack on it deals damage back.
+
+**Bark**:
+Green's keyword: the cat's block survives the start of its next turn once.
+
 **Status**:
-A counter on a cat or enemy that changes rules for a while (Weak, Exposed, Poison, Regen, Strength, Enraged, Taunt, Grow, Scorch).
+A counter on a cat or enemy that changes rules for a while (Weak, Exposed, Poison, Regen, Strength, Enraged, Taunt, Grow, Scorch, Thorns, Bark).
 
 **Act**:
 One map of 8 floors ending in a boss. A Run has 3.
@@ -79,6 +94,12 @@ _Avoid_: coins, gems
 
 **Unlock**:
 A permanent option bought with Fish: card packs, relic groups, event groups, the Sphynx as party member. Never raw power.
+
+**Collection**:
+The screen with the unlocks, the achievements and the cosmetics.
+
+**Cosmetic**:
+A hat, card back or collar earned through an achievement. It changes only looks.
 
 **Mischief level**:
 A difficulty level above Normal. Level N adds one modifier and stacks all lower ones.

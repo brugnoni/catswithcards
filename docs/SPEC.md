@@ -28,11 +28,11 @@ A keyword appears only on cards of its color and on multicolor cards that includ
 
 | Color | Keywords |
 |---|---|
-| White | **Taunt**: single-target intents hit this cat until its next turn. **Rally**: the effect applies to every cat. |
-| Blue | **Scry N**: look at the top N cards of the draw pile (shuffling the discard pile in first if the pile is empty), discard any; the rest keep their order. Until the player answers, the fight accepts nothing else, and a save mid-Scry resumes the choice. **Moon burst N**: deal N damage per other card in hand (Grow adds once). **Focus**: the next card played this turn costs 1 less, to a minimum of 0; it ends when a card is played or the turn ends, and the hand shows the lowered cost. **Delay**: the target enemy skips its next intent, which moves one turn later (the intent stays announced, marked as delayed). An enemy that is Delayed, or skipped a turn and has not acted since, cannot be Delayed: the card is not playable on it, and an all-enemies Delay skips such enemies and is not playable if none can take it. No enemy is ever skipped two turns in a row. |
-| Black | **Poison N**: at the start of its turn the enemy loses N HP, then Poison drops by 1. **Sacrifice N**: the owner pays N HP; the card cannot be played if the owner has N HP or less. Block does not absorb the HP paid. |
-| Red | **Overheat**: a stronger effect, after which the owner takes the listed damage (block absorbs it) or discards the listed number of cards, picked at random. |
-| Green | **Grow N**: the owner's damage and block cards gain N for the rest of the fight. **Regen N**: at the end of the turn the target heals N, then Regen drops by 1. |
+| White | **Taunt**: single-target intents hit this cat until its next turn. **Rally**: the effect applies to every cat. **Recall N**: return the last N cards of the discard pile to the hand; they count against the extra-draw cap. |
+| Blue | **Scry N**: look at the top N cards of the draw pile (shuffling the discard pile in first if the pile is empty), discard any; the rest keep their order. Until the player answers, the fight accepts nothing else, and a save mid-Scry resumes the choice. **Moon burst N**: deal N damage per other card in hand (Grow adds once). **Focus**: the next card played this turn costs 1 less, to a minimum of 0; it ends when a card is played or the turn ends, and the hand shows the lowered cost. **Moon veil N**: gain N block per other card in hand (Grow adds once). **Delay**: the target enemy skips its next intent, which moves one turn later (the intent stays announced, marked as delayed). An enemy that is Delayed, or skipped a turn and has not acted since, cannot be Delayed: the card is not playable on it, and an all-enemies Delay skips such enemies and is not playable if none can take it. No enemy is ever skipped two turns in a row. |
+| Black | **Poison N**: at the start of its turn the enemy loses N HP, then Poison drops by 1. **Sacrifice N**: the owner pays N HP; the card cannot be played if the owner has N HP or less. Block does not absorb the HP paid. **Fester N**: deal damage equal to N times the enemy's Poison (Grow adds once); the Poison stays. |
+| Red | **Overheat**: a stronger effect, after which the owner takes the listed damage (block absorbs it) or discards the listed number of cards, picked at random. **Thorns N**: until this cat's next turn starts, every enemy that attacks it takes N damage per attack. |
+| Green | **Grow N**: the owner's damage and block cards gain N for the rest of the fight. **Regen N**: at the end of the turn the target heals N, then Regen drops by 1. **Bark**: this cat's block does not reset at the start of its next turn. |
 
 **Scorch N** (Red): the enemy takes N damage once, at the end of its next turn; block absorbs it.
 
@@ -56,7 +56,7 @@ Each color's pool has 25 cards at v1.0 (20 at start, 5 unlockable): 12 common, 9
 | 3 | 2 attack, 1 block, 1 signature |
 
 - **Card owner.** A card belongs to the cat of its color. Support cards (block, heal, buffs) may target any cat and default to the owner: one click plays it on the owner; `Tab` or a click on another cat changes the target.
-- **Multicolor cards**: 1 per color pair in v0.5, 2 per pair (20) at v1.0. Ids are `multi.<name>`. Offered only when both colors are in the party, in the pool of the first listed color, playable only while both cats stand. The first color owns the card. The player will pick which owner pays HP costs once a card has one; none does yet.
+- **Multicolor cards**: 1 per color pair in v0.5, 2 per pair (20) at v1.0. Ids are `multi.<name>`. Offered only when both colors are in the party, at the odds in §5, playable only while both cats stand. The first color owns the card and pays its HP costs.
 - **Colorless cards** (~20 by v1.0, 12 in v0.5): offered to every party. Never unplayable because of a fall. An HP cost is paid by a cat the player picks.
 - **Sphynx:** the colorless pool's mascot. As a party member it is an unlock after v1.0 and out of scope here.
 
@@ -64,7 +64,7 @@ Each color's pool has 25 cards at v1.0 (20 at start, 5 unlockable): 12 common, 9
 
 ### Turn
 
-1. **Player turn starts:** each cat's block resets to 0, energy becomes 3, draw 5 cards (hand limit 10; cards past the limit are discarded).
+1. **Player turn starts:** each cat's block resets to 0 (Bark keeps it once), energy becomes 3, draw 5 cards (hand limit 10; cards past the limit are discarded).
 2. **Player plays cards** in any order, each costing energy.
 3. **End turn:** the hand is discarded except Retain cards.
 4. **Enemy turn:** for each enemy in order, its block resets, Poison ticks, then it performs its intent.
@@ -116,7 +116,7 @@ Mouse: click a card, then its target if it needs one. Keyboard: `1`–`0` select
 | Fight | 1–3 common enemies. Reward: gold 15–20 *(tune)*, pick 1 of 3 cards or skip. |
 | Elite | A tougher enemy. Reward: gold ~30, a card choice, a relic. |
 | Boss | Reward: gold ~75, a card choice with boosted rarity, pick 1 of 3 relics. |
-| Event | A short scene with 2–3 choices. Risky choices show their real chance (for example "60 %: gain a relic; 40 %: the White cat loses 8 HP"). Rolls use the `loot` stream. Each event comes at most once per Run; when none is left the node is empty. A fight an event starts pays like a normal fight. |
+| Event | A short scene with 2–3 choices. Risky choices show their real chance (for example "60 %: gain a relic; 40 %: the White cat loses 8 HP"). A choice that costs gold is disabled when the player has less. Rolls use the `loot` stream. Each event comes at most once per Run; when none is left the node is empty. A fight an event starts pays like a normal fight. |
 | Vendor | 5 cards of the party's colors, 2 colorless cards, 3 relics. Removes one card for 75 gold, +25 each time *(tune)*. |
 | Campfire | Choose one: Rest (each cat heals 30 % of max HP; fallen cats revive), Upgrade a card, or Remove a card. |
 | Treasure | A relic, or gold if the relic pool is empty. Until relics exist: 50 gold *(tune)*, taken on entering. |
@@ -141,10 +141,10 @@ Mouse: click a card, then its target if it needs one. Keyboard: `1`–`0` select
 
 ## 6. Meta progression
 
-- **Fish** *(tune)*: 1 per floor reached, +5 per elite, +10 per boss, +20 per new achievement. Earned on wins and losses.
+- **Fish** *(tune)*: 1 per floor reached, +5 per elite, +10 per boss, +20 per new achievement. Earned on wins and losses; abandoning a Run pays like a loss. An achievement pays when it is earned. Fish left over once everything is bought have no other use, and a Mischief level pays nothing extra.
 - **All 5 colors are open from the first Run.** The first Run suggests "White alone" as a learning party without locking anything.
 
-**Unlock tree** *(costs tune)*:
+**Unlock tree** *(costs tune; about 10 Runs to buy it all)*: the player buys in any order and sees what each unlock contains before paying. An unlock joins the pools from the next Run on, never the active one, and cannot be turned off.
 
 | Unlock | Cost | Adds |
 |---|---|---|
@@ -154,12 +154,19 @@ Mouse: click a card, then its target if it needs one. Keyboard: `1`–`0` select
 | Event groups (2) | 50 Fish each | ~4 events each |
 | Sphynx party member | after v1.0 | out of scope |
 
-- **Mischief levels** unlock by winning: a win on level N opens N+1. Normal is level 0.
-- **Cosmetics** (hats, card backs, a collar) unlock only through achievements.
+- **Mischief levels** unlock by winning: a win on level N with any composition opens N+1 for all of them. Normal is level 0.
+- **Cosmetics** (hats, card backs, a collar) unlock only through achievements. A hat fits only the cat of its color, the golden collar goes on every cat, and one card back is in use at a time, shown on the draw pile. The player turns each on or off.
+
+### Screens
+
+- **Collection**, opened from party select, has three tabs: Unlocks, Achievements (all 25 listed with their condition from the start) and Cosmetics.
+- **Mischief selector** on party select: lists the active modifiers and remembers the last level used. Hidden until the first win.
+- **End of Run:** Fish earned line by line, new achievements and the newly opened level.
+- **During a Run** an earned achievement shows a short notice.
 
 ## 7. Mischief levels
 
-Each level adds its modifier and keeps all lower ones *(tune)*.
+Each level adds its modifier and keeps all lower ones *(tune)*. The balance pass may change the numbers to meet §11; changing what a modifier does goes to the user.
 
 | Level | Modifier |
 |---|---|
@@ -176,7 +183,7 @@ Each level adds its modifier and keeps all lower ones *(tune)*.
 
 ## 8. Achievements
 
-Local only, stored in the profile. 25 at v1.0; *(c)* marks one that unlocks a cosmetic.
+Local only, stored in the profile. They count from v0.6 on: earlier Runs were not recorded. 25 at v1.0; *(c)* marks one that unlocks a cosmetic.
 
 | # | Name | Condition |
 |---|---|---|
@@ -196,8 +203,8 @@ Local only, stored in the profile. 25 at v1.0; *(c)* marks one that unlocks a co
 | 18 | Overkill | Deal 60 damage with one card |
 | 19 | Toxic | Have 50 Poison on one enemy |
 | 20 | Fortress | Have 60 block on one cat |
-| 21 | Zoomies | Win a Run in under 25 minutes of play |
-| 22 | Explorer | See every event |
+| 21 | Zoomies | Win a Run in under 25 minutes of play; time counts only while the page is visible |
+| 22 | Explorer | See every event, unlockable ones included, over any number of Runs |
 | 23 | Relic Hunter | Hold 10 relics in one Run |
 | 24 | Troublemaker | Win on Mischief 5 *(c: card back)* |
 | 25 | Agent of Chaos | Win on Mischief 10 *(c: golden collar)* |
@@ -207,7 +214,7 @@ Local only, stored in the profile. 25 at v1.0; *(c)* marks one that unlocks a co
 - `localStorage` keys under the prefix `cwc:`: `cwc:profile` (Fish, unlocks, settings, achievements, stats) and `cwc:run` (the active Run, RNG streams included).
 - Saved after every action; reloading resumes exactly, so reloading cannot change an outcome. One profile, one active Run.
 - Every save carries a version number. Migrations upgrade old saves step by step; a test loads a fixture of every past version.
-- **Export** downloads one JSON file with both keys. **Import** validates version and shape; an invalid file changes nothing and shows an error.
+- **Export** downloads one JSON file with both keys. **Import** validates version and shape; an invalid file changes nothing and shows an error. A valid one replaces everything in that browser after a confirmation that shows what will be lost; two profiles are never merged. Both are in Settings.
 
 ## 10. Language, audio and art
 
@@ -228,9 +235,9 @@ Local only, stored in the profile. 25 at v1.0; *(c)* marks one that unlocks a co
 
 | Measure | Target |
 |---|---|
-| Casual bot, Normal, every composition | ~85 % wins |
+| Casual bot, Normal, every composition, with the start pools and with everything unlocked | ~85 % wins |
 | Casual bot, fight length | median 3–6 turns |
-| Tryhard bot, Mischief 10 | under 50 % wins |
+| Tryhard bot, Mischief 10, everything unlocked | under 50 % wins |
 | Any composition, tryhard | within 10 points of the average |
 | Any color | in at most 3 of the tryhard bot's 5 best compositions |
 | Any single card or relic | runs that hold it win at most 15 points more than runs that do not (full report only) |
