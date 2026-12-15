@@ -261,6 +261,9 @@ function resolve(state: FightingState, effect: Effect, reach: Reach): FightingSt
       return onCats(reach.cats, (cat) => ({ ...cat, hp: Math.min(cat.maxHp, cat.hp + amount) }));
     case 'applyStatus': {
       const { status } = effect;
+      // Bark does not stack: a second one in the same turn changes nothing.
+      if (status === 'bark')
+        return onCats(reach.cats, (cat) => ({ ...cat, statuses: { ...cat.statuses, bark: 1 } }));
       if (status === 'grow' || status === 'taunt')
         return onCats(reach.self, (cat) => addStatus(cat, status));
       // A card aimed at enemies puts every other status on them, except Regen.

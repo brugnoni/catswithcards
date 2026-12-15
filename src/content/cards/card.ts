@@ -30,8 +30,10 @@ export function withUpgrade(def: CardDef): CardDef {
       case 'moonVeil':
       case 'block':
       case 'heal':
-      case 'applyStatus':
         return { ...effect, amount: raise(effect.amount) };
+      case 'applyStatus':
+        // Bark is always 1: an upgrade raises the card's other numbers.
+        return effect.status === 'bark' ? effect : { ...effect, amount: raise(effect.amount) };
       case 'draw':
         return { ...effect, amount: effect.amount + 1 };
       default:

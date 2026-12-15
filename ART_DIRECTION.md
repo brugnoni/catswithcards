@@ -201,6 +201,11 @@ Content tickets add a prompt for each card they create.
 | `cards/black.soulHarvest` | `a black cat holding a scythe-shaped claw over drifting lights` |
 | `cards/green.claw` | `a calico paw with claws out among leaves` |
 | `cards/green.bark` | `a small shield made of tree bark and moss` |
+| `cards/green.followTheTrail` | `a green cat nose-down on a trail of paw prints through tall grass` |
+| `cards/green.ironbark` | `a green cat sheltered by a thick gnarled tree trunk` |
+| `cards/green.overgrowth` | `vines and leaves bursting up through a stone path around a cat` |
+| `cards/green.elderBark` | `an ancient tree whose bark wraps around three small cats like a shield` |
+| `cards/green.springRain` | `soft green rain falling on a meadow of napping cats` |
 | `cards/green.sprout` | `a tiny sprout unfurling from dark soil` |
 | `cards/green.nap` | `a calico cat asleep in a sunny patch of grass` |
 | `cards/green.entangle` | `curling vines wrapping around a small shadow` |

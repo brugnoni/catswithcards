@@ -40,5 +40,5 @@ export const content: ContentSet = {
   relics,
   events,
   unlocks,
-  completePools: ['white', 'blue', 'red'],
+  completePools: ['white', 'blue', 'red', 'green'],
 };

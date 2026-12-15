@@ -31,6 +31,13 @@ describe('content', () => {
     expect(cardDef(content, 'white.paw+').effects).toEqual([{ op: 'damage', amount: 10 }]);
   });
 
+  it('never raises Bark, which is always 1, but raises the block next to it', () => {
+    expect(cardDef(content, 'green.ironbark+').effects).toEqual([
+      { op: 'block', amount: 14 },
+      { op: 'applyStatus', status: 'bark', amount: 1 },
+    ]);
+  });
+
   it('defines 5 cats with the spec HP and offers White, Blue, Black, Red and Green', () => {
     expect(Object.fromEntries(cats.map((cat) => [cat.color, cat.baseHp]))).toEqual({
       white: 34,
