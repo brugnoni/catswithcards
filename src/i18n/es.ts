@@ -125,8 +125,8 @@ export const es: Record<string, string> = {
   'ui.block': 'Bloqueo {amount}',
   'ui.asleep': 'Zzz… caído',
   'ui.energy': 'Energía {amount}',
-  'ui.drawPile': 'Mazo de robo ({count})',
-  'ui.discardPile': 'Descarte ({count})',
+  'ui.drawPile': 'Mazo de robo ({count}) [D]',
+  'ui.discardPile': 'Descarte ({count}) [S]',
   'ui.won': '¡Ganaste!',
   'ui.lost': 'Tus gatos necesitan una siesta. Perdiste.',
   'status.weak': 'Débil',
@@ -143,4 +143,5 @@ export const es: Record<string, string> = {
   'intent.buffSelf': 'Se potencia +{amount}',
   'intent.debuff': '{status} {amount}',
   'intent.addCurse': 'Lanza una maldición',
+  'ui.endTurn': 'Terminar turno [E]',
 };

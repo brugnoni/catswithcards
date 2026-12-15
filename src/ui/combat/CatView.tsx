@@ -32,16 +32,23 @@ interface Props {
   t: T;
   /** An enemy intends to hit it. */
   threatened: boolean;
+  /** Targeted by the selected card, or marked for the next support card. */
+  chosen: boolean;
+  onClick: () => void;
 }
 
-export function CatView({ cat, t, threatened }: Props) {
+export function CatView({ cat, t, threatened, chosen, onClick }: Props) {
   const name = t(`cat.${cat.color}.name`);
   const fallen = cat.hp <= 0;
   return (
-    <div className={`unit ${threatened ? 'threatened' : ''} ${fallen ? 'asleep' : ''}`}>
+    <button
+      className={`unit ${chosen ? 'chosen' : ''} ${threatened ? 'threatened' : ''} ${fallen ? 'asleep' : ''}`}
+      onClick={onClick}
+      disabled={fallen}
+    >
       <Sprite art={`cats/${cat.color}`} label={name} tone={cat.color} />
       <strong>{name}</strong>
       {fallen ? <span>{t('ui.asleep')}</span> : <Vitals unit={cat} t={t} />}
-    </div>
+    </button>
   );
 }

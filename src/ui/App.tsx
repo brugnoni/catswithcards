@@ -27,7 +27,7 @@ export function App() {
     const node = run.map[run.position!.floor - 1]![run.position!.column]!.kind;
     if (node === 'campfire') return <CampfireScreen run={run} dispatch={dispatch} t={t} />;
     if (node === 'vendor') return <VendorScreen run={run} dispatch={dispatch} t={t} />;
-    return fight && <CombatScreen fight={fight} t={t} />;
+    return fight && <CombatScreen fight={fight} dispatch={dispatch} t={t} />;
   };
 
   return (
