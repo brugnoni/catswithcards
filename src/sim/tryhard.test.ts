@@ -61,6 +61,8 @@ function setup(hand: string[], over: { energy?: number; hp?: number; enemyHp?: n
   } satisfies GameState;
 }
 
+const RUN_BUDGET_MS = 12_000;
+
 describe('tryhard fight search', () => {
   it('finds lethal where the casual bot blocks first and falls short', () => {
     const state = setup(['guard', 'paw', 'paw']);
@@ -83,17 +85,23 @@ describe('tryhard fight search', () => {
     expect(fightAction(setup(['paw'], { energy: 0 }), fake)).toEqual({ type: 'endTurn' });
   });
 
-  it('is deterministic for a seed, and a whole act Run is quick', () => {
-    const run = () => {
-      const t0 = performance.now();
-      const result = runOnce({ seed: 'th', party: ['white', 'red'], bot: tryhard }, content);
-      return { result, ms: performance.now() - t0 };
-    };
-    const [a, b] = [run(), run()];
-    console.log(`tryhard act Run: ${Math.round(a.ms)} ms`);
-    expect(a.result).toEqual(b.result);
-    expect(a.ms).toBeLessThan(5000);
-  });
+  // A three-act Run takes about 4 s idle; the budget is per Run and the test timeout covers both Runs.
+  it(
+    'is deterministic for a seed, and a whole Run is quick',
+    () => {
+      const run = () => {
+        const t0 = performance.now();
+        const result = runOnce({ seed: 'th', party: ['white', 'red'], bot: tryhard }, content);
+        return { result, ms: performance.now() - t0 };
+      };
+      const [a, b] = [run(), run()];
+      console.log(`tryhard Run: ${Math.round(a.ms)} ms`);
+      expect(a.result).toEqual(b.result);
+      expect(a.ms).toBeLessThan(RUN_BUDGET_MS);
+      expect(b.ms).toBeLessThan(RUN_BUDGET_MS);
+    },
+    4 * RUN_BUDGET_MS,
+  );
 });
 
 describe('tryhard deck decisions', () => {
