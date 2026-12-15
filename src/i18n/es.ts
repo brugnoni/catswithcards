@@ -106,4 +106,13 @@ export const es: Record<string, string> = {
   'card.green.pounce.desc': 'Hace 10 de daño. Crecer 1.',
   'card.curse.hairball.name': 'Bola de pelo',
   'card.curse.hairball.desc': 'No se puede jugar.',
+  'ui.hp': 'Vida {hp}/{max}',
+  'ui.gold': 'Oro {amount}',
+  'ui.floor': 'Piso {floor}',
+  'ui.nodePending': 'Esta pantalla todavía no está hecha.',
+  'node.fight': 'Pelea',
+  'node.elite': 'Pelea de élite',
+  'node.vendor': 'Vendedor',
+  'node.campfire': 'Fogata',
+  'node.boss': 'Jefe',
 };

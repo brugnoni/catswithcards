@@ -1,0 +1,49 @@
+.map {
+  max-width: 640px;
+  margin: 0 auto;
+}
+.party {
+  display: flex;
+  justify-content: center;
+  gap: 16px;
+}
+.floors {
+  position: relative;
+  height: 600px;
+}
+.floors svg {
+  width: 100%;
+  height: 100%;
+}
+.floors line {
+  stroke: #8a7a90;
+  stroke-width: 2px;
+  vector-effect: non-scaling-stroke;
+}
+.floors line.walked {
+  stroke: #e2a63c;
+  stroke-width: 4px;
+}
+.node {
+  position: absolute;
+  transform: translate(-50%, -50%);
+  width: 48px;
+  height: 48px;
+  font-size: 22px;
+  border: 3px solid #8a7a90;
+  border-radius: 50%;
+  background: #fff8ee;
+}
+.node:disabled {
+  filter: brightness(0.85);
+}
+.node.open {
+  border-color: #2f7d4f;
+  cursor: pointer;
+}
+.node.selected {
+  box-shadow: 0 0 0 4px #e2a63c;
+}
+.node.visited {
+  background: #e2a63c;
+}
