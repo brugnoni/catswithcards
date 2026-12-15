@@ -21,7 +21,7 @@ const PARTIES: Color[][] = [
   ['blue', 'black', 'red'],
 ];
 const SAMPLES = [
-  { name: 'casual', bot: casual, runs: 20 },
+  { name: 'casual', bot: casual, runs: 60 },
   { name: 'tryhard', bot: tryhard, runs: 3 },
 ] as const;
 /** Wide, to absorb the small sample (docs/SPEC.md §11). */

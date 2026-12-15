@@ -1,4 +1,4 @@
-import { block, card, damage, draw, heal, status } from './card';
+import { block, card, damage, draw, heal, recall, status } from './card';
 
 export const white = [
   card('white.paw', 'basic', 1, 'enemy', [damage(7)], ['damage']),
@@ -61,5 +61,27 @@ export const white = [
     [heal(3), block(3)],
     ['heal', 'block'],
     ['rally'],
+  ),
+  // The White pack (an unlock).
+  card(
+    'white.rollCall',
+    'uncommon',
+    1,
+    'allAllies',
+    [block(3), draw(1)],
+    ['block', 'draw'],
+    ['rally'],
+  ),
+  card('white.regroup', 'uncommon', 1, 'ally', [block(4), recall(1)], ['block', 'draw']),
+  card('white.valiantCharge', 'uncommon', 2, 'enemy', [damage(10), block(5)], ['damage', 'block']),
+  card('white.callToArms', 'rare', 1, 'none', [recall(2)], ['draw'], ['exhaust']),
+  card(
+    'white.blessing',
+    'rare',
+    2,
+    'allAllies',
+    [heal(6), block(5)],
+    ['heal', 'block'],
+    ['exhaust'],
   ),
 ];

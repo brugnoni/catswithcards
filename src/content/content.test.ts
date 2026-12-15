@@ -48,14 +48,14 @@ describe('content', () => {
     ]);
   });
 
-  it('gives each color 12 common, 6 uncommon and 2 rare offered cards, with a heal and a draw card', () => {
+  it('gives each color its offered cards (White has 3 uncommon and 2 rare more in its pack), with a heal and a draw card', () => {
     for (const color of ['white', 'blue', 'black', 'red', 'green']) {
       const cards = content.cards.filter(
         (card) => card.colors.length === 1 && card.colors[0] === color,
       );
       const count = (rarity: string) => cards.filter((card) => card.rarity === rarity).length;
       expect([count('basic'), count('common'), count('uncommon'), count('rare')], color).toEqual([
-        3, 12, 6, 2,
+        ...(color === 'white' ? [3, 12, 9, 4] : [3, 12, 6, 2]),
       ]);
       expect(cards.flatMap((card) => card.tags)).toEqual(expect.arrayContaining(['heal', 'draw']));
     }

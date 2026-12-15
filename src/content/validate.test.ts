@@ -204,7 +204,12 @@ describe('validate', () => {
       ...e,
       choices: [...e.choices, ...e.choices],
     }));
-    const unlock = (id: string, events: string[], price = 10) => ({ id, price, events });
+    const unlock = (id: string, events: string[], price = 10, cards: string[] = []) => ({
+      id,
+      price,
+      events,
+      cards,
+    });
     const check = (unlocks: ContentSet['unlocks']) => {
       const set = content({ events: two, unlocks });
       return validate(set, {
@@ -220,6 +225,15 @@ describe('validate', () => {
         'event a is in two unlocks: u, v',
       ]);
       expect(check([unlock('u', ['a'], 0)])).toEqual(['unlock u: price is 0, expected 1 to 999']);
+    });
+
+    it('rejects an unknown card and a card in two unlocks', () => {
+      expect(check([unlock('u', ['a'], 10, ['red.zzz'])])).toEqual([
+        'unlock u: unknown card "red.zzz"',
+      ]);
+      expect(
+        check([unlock('u', [], 10, ['red.scratch']), unlock('v', [], 10, ['red.scratch'])]),
+      ).toEqual(['card red.scratch is in two unlocks: u, v']);
     });
 
     it('rejects an event whose every choice costs gold', () => {

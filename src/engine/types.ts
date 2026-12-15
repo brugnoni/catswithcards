@@ -20,7 +20,7 @@ export type Status =
   | 'focus';
 
 export type Effect =
-  /** `selfDamage` and `discard` are what the owner pays for Overheat, `sacrifice` for Sacrifice, `scry` is how many top cards to look at, `delay` is always 1, `moonBurst` is damage per other card in hand, `focus` is always 1. */
+  /** `selfDamage` and `discard` are what the owner pays for Overheat, `sacrifice` for Sacrifice, `scry` is how many top cards to look at, `delay` is always 1, `moonBurst` is damage per other card in hand, `focus` is always 1, `recall` is how many cards to take back from the discard pile. */
   | {
       op:
         | 'damage'
@@ -34,7 +34,8 @@ export type Effect =
         | 'scry'
         | 'delay'
         | 'moonBurst'
-        | 'focus';
+        | 'focus'
+        | 'recall';
       amount: number;
     }
   | { op: 'applyStatus'; status: Status; amount: number };
@@ -129,6 +130,8 @@ export interface UnlockDef {
   price: number;
   /** Ids of the events it adds. An event in no unlock is there from the start. */
   events: readonly string[];
+  /** Ids of the cards it adds. A card in no unlock is there from the start. */
+  cards: readonly string[];
 }
 
 export type RelicTrigger =

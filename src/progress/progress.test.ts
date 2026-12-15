@@ -48,7 +48,7 @@ describe('payRun', () => {
 });
 
 describe('buyUnlock', () => {
-  const unlock = { id: 'u', price: 5, events: [] };
+  const unlock = { id: 'u', price: 5, events: [], cards: [] };
 
   it('takes the price once', () => {
     const bought = buyUnlock(profile, unlock);

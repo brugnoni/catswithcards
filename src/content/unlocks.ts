@@ -5,5 +5,18 @@ export const unlocks: readonly UnlockDef[] = [
     id: 'friendlyNeighbors',
     price: 50,
     events: ['openWindow', 'grandmasKitchen', 'oldTomcat', 'closedPetShop'],
+    cards: [],
+  },
+  {
+    id: 'whitePack',
+    price: 60,
+    events: [],
+    cards: [
+      'white.rollCall',
+      'white.regroup',
+      'white.valiantCharge',
+      'white.callToArms',
+      'white.blessing',
+    ],
   },
 ];

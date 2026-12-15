@@ -1,4 +1,5 @@
 import { content } from '../content';
+import { cardText } from './cardText';
 import type { UnlockDef } from '../engine/types';
 import type { Profile } from '../save/save';
 import type { T } from './run/DeckView';
@@ -23,6 +24,16 @@ export function CollectionScreen({ profile, t, onBuy, onClose }: Props) {
             <li key={unlock.id}>
               <h3>{t(`unlock.${unlock.id}.name`)}</h3>
               <p>{unlock.events.map((id) => t(`event.${id}.name`)).join(', ')}</p>
+              <ul>
+                {unlock.cards.map((id) => {
+                  const card = content.cards.find((c) => c.id === id)!;
+                  return (
+                    <li key={id}>
+                      <strong>{t(`card.${id}.name`)}</strong> ({card.cost}): {cardText(t, card)}
+                    </li>
+                  );
+                })}
+              </ul>
               {owned ? (
                 <p>{t('ui.owned')}</p>
               ) : (
