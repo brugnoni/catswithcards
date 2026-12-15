@@ -106,6 +106,16 @@ describe('earn', () => {
     expect(earn(profile, before, before)).toBe(profile);
   });
 
+  it('a win with colors already recorded changes nothing new', () => {
+    const [before, after] = winning(['white']);
+    const known = {
+      ...profile,
+      achievements: ['topCat', 'lonePaw', 'whiteChampion'],
+      wonWith: ['white' as Color],
+    };
+    expect(earn(known, before, after)).toBe(known);
+  });
+
   it('keeps the Fish when the Run is lost later', () => {
     const before = inFight(start(['white']));
     const next = earn(profile, before, wonFight(before));

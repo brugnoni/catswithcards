@@ -63,10 +63,11 @@ export const buyUnlock = (profile: Profile, unlock: UnlockDef): Profile =>
     : { ...profile, fish: profile.fish - unlock.price, unlocks: [...profile.unlocks, unlock.id] };
 
 /** The colors won with so far: the profile's, plus the party if `after` is the moment its Run was won. */
-const colorsWonWith = (profile: Profile, before: GameState, after: GameState) =>
-  after.run?.outcome === 'won' && before.run?.outcome !== 'won'
-    ? [...new Set([...profile.wonWith, ...after.run.cats.map((cat) => cat.color)])]
-    : profile.wonWith;
+const colorsWonWith = (profile: Profile, before: GameState, after: GameState) => {
+  if (after.run?.outcome !== 'won' || before.run?.outcome === 'won') return profile.wonWith;
+  const merged = [...new Set([...profile.wonWith, ...after.run.cats.map((cat) => cat.color)])];
+  return merged.length === profile.wonWith.length ? profile.wonWith : merged;
+};
 
 /** The achievements the step from `before` to `after` earns for the first time. */
 export function newAchievements(profile: Profile, before: GameState, after: GameState): string[] {
