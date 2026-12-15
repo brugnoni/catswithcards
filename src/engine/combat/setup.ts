@@ -1,6 +1,6 @@
 import { nextInt, shuffle } from '../rng';
-import type { EnemyState, GameState } from '../state';
-import type { CardId, Color, ContentSet } from '../types';
+import type { EnemyState, GameState, Run } from '../state';
+import type { CardId, Color, ContentSet, EncounterDef } from '../types';
 import { announceIntents } from './enemy';
 import { startTurn } from './turn';
 
@@ -11,38 +11,54 @@ const PARTY = {
   3: { hp: 1, attack: 2, block: 1, signature: 1 },
 } as const;
 
-export function startFight(
-  state: GameState,
-  party: readonly Color[],
-  encounterId: string,
-  content: ContentSet,
-): GameState {
+/** The cats and the deck a party starts with, or null for an invalid party. */
+export function startingParty(party: readonly Color[], content: ContentSet) {
   const size = PARTY[party.length as keyof typeof PARTY];
   const defs = party.flatMap((color) => content.cats.find((cat) => cat.color === color) ?? []);
-  const encounter = content.encounters.find((e) => e.id === encounterId);
-  if (!size || new Set(party).size !== party.length || defs.length !== party.length || !encounter)
-    return state;
+  if (!size || new Set(party).size !== party.length || defs.length !== party.length) return null;
 
   const deck = defs.flatMap((cat) => [
     ...Array<CardId>(size.attack).fill(cat.basicAttack),
     ...Array<CardId>(size.block).fill(cat.basicBlock),
     ...Array<CardId>(size.signature).fill(cat.signature),
   ]);
+  const cats = defs.map(({ color, baseHp }) => {
+    const maxHp = Math.floor(baseHp * size.hp);
+    return { color, hp: maxHp, maxHp };
+  });
+  return { cats, deck };
+}
+
+export function startFight(
+  state: GameState,
+  party: readonly Color[],
+  encounterId: string,
+  content: ContentSet,
+): GameState {
+  const start = startingParty(party, content);
+  const encounter = content.encounters.find((e) => e.id === encounterId);
+  return start && encounter ? beginFight(state, start, encounter, content) : state;
+}
+
+export function beginFight(
+  state: GameState,
+  { cats: party, deck }: Pick<Run, 'cats' | 'deck'>,
+  encounter: EncounterDef,
+  content: ContentSet,
+): GameState {
   const [drawPile, shuffled] = shuffle(state.streams, 'shuffle', deck);
   let streams = shuffled;
   const enemies: EnemyState[] = encounter.enemies.map((id) => {
     const def = content.enemies.find((enemy) => enemy.id === id);
-    if (!def) throw new Error(`encounter ${encounterId}: unknown enemy "${id}"`);
+    if (!def) throw new Error(`encounter ${encounter.id}: unknown enemy "${id}"`);
     let hp: number;
     [hp, streams] = nextInt(streams, 'ai', def.hp.min, def.hp.max);
     return { id, hp, maxHp: hp, block: 0, statuses: {}, intent: null, phase: '', step: 0 };
   });
-  const cats = defs.map(({ color, baseHp }) => {
-    const maxHp = Math.floor(baseHp * size.hp);
-    return { color, hp: maxHp, maxHp, block: 0, statuses: {} };
-  });
+  const cats = party.map((cat) => ({ ...cat, block: 0, statuses: {} }));
 
   const started = startTurn({
+    ...state,
     streams,
     fight: {
       cats,

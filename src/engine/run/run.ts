@@ -1,0 +1,67 @@
+// The Run: from party choice through the map's nodes to the boss.
+
+import { beginFight, startingParty } from '../combat/setup';
+import { generateMap, type NodeKind } from '../map/generate';
+import { createStreams, pick } from '../rng';
+import type { GameState, Run } from '../state';
+import type { Color, ContentSet, EncounterDef } from '../types';
+
+const FIGHT_NODES: Partial<Record<NodeKind, EncounterDef['kind']>> = {
+  fight: 'fight',
+  elite: 'elite',
+  boss: 'boss',
+};
+
+const active = (run: Run | null) => (run && !run.outcome ? run : null);
+
+export function startRun(
+  state: GameState,
+  party: readonly Color[],
+  seed: string,
+  content: ContentSet,
+): GameState {
+  const start = startingParty(party, content);
+  if (active(state.run) || !start) return state;
+  const [map, streams] = generateMap(createStreams(seed));
+  const run: Run = { ...start, map, position: null, inNode: false, outcome: null };
+  return { streams, fight: null, run };
+}
+
+/** Enters a node of the next floor; a fight, elite or boss node starts its fight. */
+export function chooseNode(state: GameState, column: number, content: ContentSet): GameState {
+  const run = active(state.run);
+  if (!run || run.inNode) return state;
+  const { map, position } = run;
+  const floor = (position?.floor ?? 0) + 1;
+  const node = map[floor - 1]?.[column];
+  const linked = !position || map[position.floor - 1]?.[position.column]?.next.includes(column);
+  if (!node || !linked) return state;
+
+  const entered = { ...state, run: { ...run, position: { floor, column }, inNode: true } };
+  const kind = FIGHT_NODES[node.kind];
+  if (!kind) return entered;
+  // v0.2 has a single act.
+  const encounters = content.encounters.filter((e) => e.act === 1 && e.kind === kind);
+  const [encounter, streams] = pick(state.streams, 'map', encounters);
+  return beginFight({ ...entered, streams }, run, encounter, content);
+}
+
+/** Leaves the current node. Its fight, if any, must be won; leaving the boss wins the Run. */
+export function finishNode(state: GameState): GameState {
+  const run = active(state.run);
+  const { fight } = state;
+  if (!run?.inNode || !run.position || (fight && fight.outcome !== 'won')) return state;
+  const cats = fight
+    ? run.cats.map((cat, i) => ({ ...cat, hp: fight.cats[i]?.hp ?? cat.hp }))
+    : run.cats;
+  const boss = run.map[run.position.floor - 1]?.[run.position.column]?.kind === 'boss';
+  const outcome = boss ? 'won' : null;
+  return { ...state, fight: null, run: { ...run, cats, inNode: false, outcome } };
+}
+
+/** A lost fight loses the Run. */
+export function settleRun(state: GameState): GameState {
+  const run = active(state.run);
+  if (!run || state.fight?.outcome !== 'lost') return state;
+  return { ...state, run: { ...run, outcome: 'lost' } };
+}
