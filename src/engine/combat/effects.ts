@@ -116,6 +116,7 @@ function resolve(state: FightingState, effect: Effect, reach: Reach): FightingSt
     const [order, streams] = shuffle(state.streams, 'shuffle', [...fight.hand.keys()]);
     const gone = order.slice(0, effect.amount);
     return {
+      ...state,
       streams,
       fight: {
         ...fight,

@@ -33,7 +33,7 @@ export function drawCards(state: FightingState, count: number): FightingState {
     if (hand.length < HAND_LIMIT) hand = [...hand, card];
     else discardPile = [...discardPile, card];
   }
-  return { streams, fight: { ...state.fight, drawPile, hand, discardPile } };
+  return { ...state, streams, fight: { ...state.fight, drawPile, hand, discardPile } };
 }
 
 export function startTurn(state: FightingState): FightingState {

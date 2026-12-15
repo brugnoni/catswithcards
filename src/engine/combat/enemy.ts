@@ -43,7 +43,7 @@ export function announceIntents(state: FightingState, content: ContentSet): Figh
     return { ...enemy, phase, step: step + 1, intent: { def: next, target } };
   });
 
-  return { streams, fight: { ...state.fight, enemies } };
+  return { ...state, streams, fight: { ...state.fight, enemies } };
 }
 
 function choose(
@@ -145,5 +145,5 @@ function act(state: FightingState, index: number): FightingState {
   }
 
   const enemies = fight.enemies.map((other, i) => (i === index ? endEnemyTurn(enemy) : other));
-  return { streams, fight: { ...fight, cats, enemies, drawPile } };
+  return { ...state, streams, fight: { ...fight, cats, enemies, drawPile } };
 }

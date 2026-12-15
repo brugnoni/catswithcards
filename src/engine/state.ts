@@ -1,5 +1,6 @@
 // The whole game state as plain immutable data. Only apply() produces a new one.
 
+import type { ActMap } from './map/generate';
 import { createStreams, type Streams } from './rng';
 import type { CardId, Color, EnemyId, IntentDef, Status } from './types';
 
@@ -47,13 +48,25 @@ export interface Fight {
   outcome: 'won' | 'lost' | null;
 }
 
+export interface Run {
+  /** HP carries over between fights. */
+  cats: readonly Pick<CatState, 'color' | 'hp' | 'maxHp'>[];
+  deck: readonly CardId[];
+  map: ActMap;
+  /** The last node entered; `floor` counts from 1. Null before the first one. */
+  position: { floor: number; column: number } | null;
+  inNode: boolean;
+  outcome: 'won' | 'lost' | null;
+}
+
 export interface GameState {
   streams: Streams;
   fight: Fight | null;
+  run: Run | null;
 }
 
 export type FightingState = GameState & { fight: Fight };
 
 export function createGame(seed: string): GameState {
-  return { streams: createStreams(seed), fight: null };
+  return { streams: createStreams(seed), fight: null, run: null };
 }
