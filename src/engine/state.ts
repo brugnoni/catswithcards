@@ -52,6 +52,9 @@ export interface Run {
   /** HP carries over between fights. */
   cats: readonly Pick<CatState, 'color' | 'hp' | 'maxHp'>[];
   deck: readonly CardId[];
+  gold: number;
+  /** Cards offered by the last won fight, until one is taken or the node is left. */
+  reward: readonly CardId[] | null;
   map: ActMap;
   /** The last node entered; `floor` counts from 1. Null before the first one. */
   position: { floor: number; column: number } | null;
