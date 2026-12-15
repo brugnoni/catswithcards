@@ -115,4 +115,12 @@ export const en: Record<string, string> = {
   'node.vendor': 'Vendor',
   'node.campfire': 'Campfire',
   'node.boss': 'Boss',
+  'ui.deck': 'Deck ({count}) [V]',
+  'ui.reward': 'Reward',
+  'ui.continue': 'Continue',
+  'ui.back': 'Back',
+  'ui.rest': 'Rest: heal 30%',
+  'ui.upgrade': 'Upgrade a card',
+  'ui.remove': 'Remove a card',
+  'ui.buyRemoval': 'Remove a card ({amount} gold)',
 };
