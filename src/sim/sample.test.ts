@@ -16,6 +16,9 @@ const PARTIES: Color[][] = [
   ['white', 'green'],
   ['red', 'green'],
   ['white', 'red', 'green'],
+  ['blue'],
+  ['black'],
+  ['blue', 'black', 'red'],
 ];
 const SAMPLES = [
   { name: 'casual', bot: casual, runs: 20 },

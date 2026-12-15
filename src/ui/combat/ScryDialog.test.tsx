@@ -28,7 +28,7 @@ describe('ScryDialog', () => {
     );
     expect(html).toContain('role="dialog"');
     expect(html).toContain('aria-label="Scry"');
-    expect(html).toContain('aria-label="1. Swat, Cost 1. Deal 5 damage. (keep)"');
+    expect(html).toContain('aria-label="1. Swat, Cost 1. Deal 6 damage. (keep)"');
     expect(html.match(/aria-pressed="false"/g)).toHaveLength(2);
     expect(html).toContain('>Confirm<');
   });

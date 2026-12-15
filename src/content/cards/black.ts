@@ -1,7 +1,7 @@
 import { block, card, damage, draw, heal, sacrifice, status } from './card';
 
 export const black = [
-  card('black.stab', 'basic', 1, 'enemy', [damage(6)], ['damage']),
+  card('black.stab', 'basic', 1, 'enemy', [damage(7)], ['damage']),
   card('black.cloak', 'basic', 1, 'ally', [block(5)], ['block']),
   card(
     'black.venomFang',

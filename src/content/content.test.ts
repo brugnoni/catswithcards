@@ -34,10 +34,10 @@ describe('content', () => {
   it('defines 5 cats with the spec HP and offers White, Blue, Black, Red and Green', () => {
     expect(Object.fromEntries(cats.map((cat) => [cat.color, cat.baseHp]))).toEqual({
       white: 34,
-      blue: 26,
-      black: 28,
+      blue: 34,
+      black: 34,
       red: 39,
-      green: 31,
+      green: 32,
     });
     expect(content.cats.map((cat) => cat.color)).toEqual([
       'white',
@@ -49,8 +49,7 @@ describe('content', () => {
   });
 
   it('gives each color 12 common, 6 uncommon and 2 rare offered cards, with a heal and a draw card', () => {
-    // shortcut: Blue has only its 3 basic cards, until its pool ticket lands.
-    for (const color of ['white', 'black', 'red', 'green']) {
+    for (const color of ['white', 'blue', 'black', 'red', 'green']) {
       const cards = content.cards.filter(
         (card) => card.colors.length === 1 && card.colors[0] === color,
       );

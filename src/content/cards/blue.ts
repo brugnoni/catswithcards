@@ -1,7 +1,7 @@
 import { block, card, damage, delay, draw, focus, heal, moonBurst, scry, status } from './card';
 
 export const blue = [
-  card('blue.swat', 'basic', 1, 'enemy', [damage(5)], ['damage']),
+  card('blue.swat', 'basic', 1, 'enemy', [damage(6)], ['damage']),
   card('blue.veil', 'basic', 1, 'ally', [block(6)], ['block']),
   card('blue.stargaze', 'basic', 1, 'none', [draw(1), scry(2)], ['draw'], ['scry']),
   card('blue.hush', 'common', 1, 'enemy', [delay()], ['debuff'], ['delay', 'exhaust']),
