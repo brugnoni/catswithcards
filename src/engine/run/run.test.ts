@@ -114,6 +114,16 @@ describe('run', () => {
     expect(run(state).map).toHaveLength(8);
   });
 
+  it('counts the elites and bosses beaten across acts', () => {
+    const begin = start();
+    const { state, visited } = playAct(begin);
+    expect(run(state)).toMatchObject({
+      elites: visited.filter((kind) => kind === 'elite').length,
+      bosses: 1,
+    });
+    expect(run(playAct(state).state).bosses).toBe(2);
+  });
+
   it('wins the Run when the act-3 boss is left', () => {
     const begin = start();
     const last = { ...begin, run: { ...run(begin), act: 3 } };

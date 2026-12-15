@@ -13,6 +13,8 @@ export interface Profile {
   settings: { language?: 'en' | 'es' };
   /** Set once any Run has ended, won or lost; old profiles lack it, which means not yet. */
   finishedRun?: boolean;
+  /** The currency Runs pay; see `src/progress`. */
+  fish: number;
 }
 
 const isObject = (value: unknown): value is Record<string, unknown> =>
@@ -50,7 +52,7 @@ const isFight = (value: unknown) =>
   isOutcome(value.outcome);
 const isRun = (value: unknown) =>
   isObject(value) &&
-  [value.act, value.gold, value.removals].every(isNumber) &&
+  [value.act, value.gold, value.removals, value.elites, value.bosses].every(isNumber) &&
   isArray(value.cats, (cat) => isObject(cat) && isNumber(cat.hp) && isNumber(cat.maxHp)) &&
   [value.deck, value.relics, value.seenEvents].every((list) => isArray(list, isString)) &&
   isArray(value.map, (floor) =>
@@ -67,6 +69,8 @@ const isGameState = (value: unknown): value is GameState =>
 const isProfile = (value: unknown): value is Profile =>
   isObject(value) &&
   isObject(value.settings) &&
+  isNumber(value.fish) &&
+  (value.fish as number) >= 0 &&
   [undefined, true, false].includes(value.finishedRun as boolean | undefined) &&
   [undefined, 'en', 'es'].includes(value.settings.language as string | undefined);
 
