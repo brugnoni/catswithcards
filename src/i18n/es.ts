@@ -106,6 +106,7 @@ export const es: Record<string, string> = {
   'card.green.pounce.desc': 'Hace 10 de daño. Crecer 1.',
   'card.curse.hairball.name': 'Bola de pelo',
   'card.curse.hairball.desc': 'No se puede jugar.',
+  'ui.cost': 'Coste {cost}',
   'ui.hp': 'Vida {hp}/{max}',
   'ui.gold': 'Oro {amount}',
   'ui.floor': 'Piso {floor}',

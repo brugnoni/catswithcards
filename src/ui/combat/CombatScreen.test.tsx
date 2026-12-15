@@ -37,12 +37,27 @@ describe('CombatScreen', () => {
     const html = render({ enemies });
     expect(html).toContain('Defeated');
     expect(html.match(/class="intent">[^<]/g)).toHaveLength(enemies.length - 1);
-    expect(html).toMatch(/<button class="unit\s+asleep" disabled/);
+    expect(html).toMatch(/class="unit\s+asleep"[^>]*disabled/);
   });
 
   it('names the cat a debuff intent targets', () => {
     const intent = { def: { type: 'debuff', status: 'weak', amount: 1 }, target: 0 } as const;
     const enemies = fight.enemies.map((enemy, i) => (i === 0 ? { ...enemy, intent } : enemy));
     expect(render({ enemies })).toContain('→ White cat');
+  });
+
+  it('gives cards, cats and enemies accessible names', () => {
+    const html = render();
+    expect(html).toContain('aria-label="White cat, HP 54/54"');
+    expect(html).toMatch(/aria-label="Rat, HP 16\/16, Attack 4 → White cat"/);
+    expect(html).toMatch(/aria-label="Paw Tap, Cost 1\. Deal 5 damage\."/);
+  });
+
+  it('colors a card by its owner and greys colorless cards and curses', () => {
+    const red = content.cards.find((c) => c.colors[0] === 'red')!;
+    const curse = content.cards.find((c) => c.type === 'curse')!;
+    const html = render({ hand: [red.id, curse.id] });
+    expect(html).toContain('class="card red');
+    expect(html).toContain('class="card curse');
   });
 });
