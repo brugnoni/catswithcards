@@ -37,6 +37,7 @@ const content: ContentSet = {
     },
   ],
   encounters: [{ id: 'fight', act: 1, kind: 'fight', enemies: ['rat'] }],
+  relics: [],
   completePools: [],
 };
 

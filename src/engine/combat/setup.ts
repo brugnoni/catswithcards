@@ -2,6 +2,7 @@ import { nextInt, shuffle } from '../rng';
 import type { EnemyState, GameState, Run } from '../state';
 import type { CardId, Color, ContentSet, EncounterDef } from '../types';
 import { announceIntents } from './enemy';
+import { fireRelics } from '../relics';
 import { startTurn } from './turn';
 
 /** By party size: HP multiplier and copies per cat of the basic attack, basic block and signature. */
@@ -57,22 +58,25 @@ export function beginFight(
   });
   const cats = party.map((cat) => ({ ...cat, block: 0, statuses: {} }));
 
-  const started = startTurn({
-    ...state,
-    streams,
-    fight: {
-      cats,
-      enemies,
-      drawPile,
-      hand: [],
-      discardPile: [],
-      energy: 0,
-      turn: 0,
-      actions: 0,
-      extraEnergy: 0,
-      extraDraws: 0,
-      outcome: null,
+  const turnOne = startTurn(
+    {
+      ...state,
+      streams,
+      fight: {
+        cats,
+        enemies,
+        drawPile,
+        hand: [],
+        discardPile: [],
+        energy: 0,
+        turn: 0,
+        actions: 0,
+        extraEnergy: 0,
+        extraDraws: 0,
+        outcome: null,
+      },
     },
-  });
-  return announceIntents(started, content);
+    content,
+  );
+  return announceIntents(fireRelics(turnOne, 'startOfFight', content), content);
 }

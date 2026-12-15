@@ -3,6 +3,7 @@
 import { beginFight, startingParty } from '../combat/setup';
 import { generateMap, type NodeKind } from '../map/generate';
 import { createStreams, pick } from '../rng';
+import { fireRelics, passive } from '../relics';
 import { rollReward } from './rewards';
 import { rollStock } from './vendor';
 import type { GameState, Run } from '../state';
@@ -14,7 +15,7 @@ const FIGHT_NODES: Partial<Record<NodeKind, EncounterDef['kind']>> = {
   boss: 'boss',
 };
 
-/** Gold a treasure node gives until relics exist (tune). */
+/** Gold a treasure node gives when no relic is left to find (tune). */
 const TREASURE_GOLD = 50;
 const ACTS = 3;
 
@@ -32,6 +33,7 @@ export function startRun(
   const run: Run = {
     ...start,
     act: 1,
+    relics: [],
     gold: 0,
     reward: null,
     map,
@@ -72,7 +74,12 @@ export function chooseNode(state: GameState, column: number, content: ContentSet
   if (node.kind === 'treasure') {
     // Nothing to decide: the gold is taken and the party is back on the map.
     const { run: inside } = entered;
-    return { ...entered, run: { ...inside, gold: inside.gold + TREASURE_GOLD, inNode: false } };
+    const unowned = content.relics.filter((relic) => !inside.relics.includes(relic.id));
+    if (unowned.length === 0)
+      return { ...entered, run: { ...inside, gold: inside.gold + TREASURE_GOLD, inNode: false } };
+    const [relic, streams] = pick(state.streams, 'loot', unowned);
+    const relics = [...inside.relics, relic.id];
+    return { ...entered, streams, run: { ...inside, relics, inNode: false } };
   }
   const kind = FIGHT_NODES[node.kind];
   if (!kind) return entered;
@@ -111,16 +118,18 @@ export function takeReward(state: GameState, index: number): GameState {
 }
 
 /** A lost fight loses the Run; a won one pays its reward. */
-export function settleRun(state: GameState, content: ContentSet): GameState {
-  const run = active(state.run);
-  const outcome = state.fight?.outcome;
-  if (!run?.position || !outcome) return state;
-  if (outcome === 'lost') return { ...state, run: { ...run, outcome: 'lost' } };
+export function settleRun(settled: GameState, content: ContentSet): GameState {
+  const run = active(settled.run);
+  const outcome = settled.fight?.outcome;
+  if (!run?.position || !outcome) return settled;
+  if (outcome === 'lost') return { ...settled, run: { ...run, outcome: 'lost' } };
+  const state = fireRelics({ ...settled, fight: settled.fight! }, 'afterFightWon', content);
 
   const node = run.map[run.position.floor - 1]?.[run.position.column];
   const kind = node && FIGHT_NODES[node.kind];
   if (!kind) return state;
   const party = run.cats.map((cat) => cat.color);
+  const bonus = passive(run.relics, content, 'goldGain');
   const [{ gold, cards }, streams] = rollReward(state.streams, party, kind, content);
-  return { ...state, streams, run: { ...run, gold: run.gold + gold, reward: cards } };
+  return { ...state, streams, run: { ...run, gold: run.gold + gold + bonus, reward: cards } };
 }

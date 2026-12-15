@@ -33,6 +33,7 @@ const content: ContentSet = {
   ]),
   enemies: [{ id: 'rat', hp: { min: 1, max: 1 }, pattern: { kind: 'sequence', intents: [] } }],
   encounters: [{ id: 'rat', act: 1, kind: 'fight', enemies: ['rat'] }],
+  relics: [],
   completePools: [],
 };
 

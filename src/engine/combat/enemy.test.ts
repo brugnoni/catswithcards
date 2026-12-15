@@ -36,6 +36,7 @@ const contentFor = (pattern: Pattern, enemies = 1): ContentSet => ({
   })),
   enemies: [{ id: 'rat', hp: { min: 100, max: 100 }, pattern }],
   encounters: [{ id: 'fight', act: 1, kind: 'fight', enemies: Array<string>(enemies).fill('rat') }],
+  relics: [],
   completePools: [],
 });
 

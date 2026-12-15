@@ -132,7 +132,7 @@ function runAction(state: GameState, content: ContentSet): Action {
     if (buy !== undefined && score(run.vendor.cards[buy]!, party, content) >= MIN_SCORE)
       return { type: 'buyCard', index: buy };
     const basic = run.deck.findIndex((id) => cardDef(content, id).rarity === 'basic');
-    if (!run.vendor.removed && basic >= 0 && removalPrice(run) <= run.gold)
+    if (!run.vendor.removed && basic >= 0 && removalPrice(run, content) <= run.gold)
       return { type: 'buyRemoval', deckIndex: basic };
   }
   return { type: 'finishNode' };

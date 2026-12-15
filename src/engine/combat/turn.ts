@@ -1,3 +1,4 @@
+import { fireRelics, passive } from '../relics';
 import { shuffle } from '../rng';
 import type { FightingState } from '../state';
 import { cardDef } from '../run/upgrade';
@@ -31,27 +32,31 @@ export function drawCards(state: FightingState, count: number): FightingState {
   return { ...state, streams, fight: { ...state.fight, drawPile, hand, discardPile } };
 }
 
-export function startTurn(state: FightingState): FightingState {
+export function startTurn(state: FightingState, content: ContentSet): FightingState {
   const { fight } = state;
+  const relics = state.run?.relics ?? [];
   const cats = fight.cats.map((cat) => ({ ...cat, block: 0 }));
-  return drawCards(
+  const drawn = drawCards(
     {
       ...state,
       fight: {
         ...fight,
         cats,
-        energy: ENERGY,
+        energy: ENERGY + passive(relics, content, 'extraEnergy'),
         turn: fight.turn + 1,
         actions: 0,
         extraEnergy: 0,
         extraDraws: 0,
       },
     },
-    DRAW,
+    DRAW + passive(relics, content, 'extraDraw'),
   );
+  return fireRelics(drawn, 'startOfTurn', content);
 }
 
-export function endTurn(state: FightingState, content: ContentSet): FightingState {
+export function endTurn(ended: FightingState, content: ContentSet): FightingState {
+  const state = fireRelics(ended, 'endOfTurn', content);
+  if (state.fight.outcome) return state;
   const retained = (id: CardId) => cardDef(content, id).keywords.includes('retain');
   const { fight } = state;
   const hand = fight.hand.filter(retained);
@@ -61,7 +66,7 @@ export function endTurn(state: FightingState, content: ContentSet): FightingStat
     resolveEnemyTurn({ ...state, fight: { ...fight, cats, hand, discardPile } }),
   );
   if (acted.fight.outcome) return acted;
-  const next = startTurn(acted);
+  const next = startTurn(acted, content);
 
   const enemies =
     next.fight.turn < ENRAGE_TURN

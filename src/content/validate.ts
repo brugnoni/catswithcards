@@ -104,6 +104,32 @@ export function validate(content: ContentSet, catalog: Readonly<Record<string, s
       if (!enemyIds.has(id)) errors.push(`${where}: unknown enemy "${id}"`);
   }
 
+  unique(
+    'relic',
+    content.relics.map((relic) => relic.id),
+  );
+  const PASSIVES: readonly string[] = ['extraEnergy', 'extraDraw', 'goldGain', 'removalDiscount'];
+  const CARD_OPS: readonly string[] = [
+    'damage',
+    'block',
+    'heal',
+    'draw',
+    'gainEnergy',
+    'applyStatus',
+  ];
+  for (const relic of content.relics) {
+    const where = `relic ${relic.id}`;
+    translated(`relic.${relic.id}.name`);
+    translated(`relic.${relic.id}.desc`);
+    if (relic.effects.length === 0) errors.push(`${where}: no effects`);
+    for (const effect of relic.effects) {
+      range(where, `${effect.op} amount`, effect.amount, 1);
+      const allowed = relic.trigger === 'passive' ? PASSIVES : CARD_OPS;
+      if (!allowed.includes(effect.op))
+        errors.push(`${where}: "${effect.op}" is not allowed with the ${relic.trigger} trigger`);
+    }
+  }
+
   for (const color of content.completePools) errors.push(...quotaErrors(color, content.cards));
 
   return errors;
