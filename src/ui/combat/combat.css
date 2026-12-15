@@ -1,0 +1,89 @@
+body {
+  margin: 0;
+  background: #2e2338;
+  color: #fff8ee;
+  font-family: system-ui, sans-serif;
+}
+h1 {
+  margin: 4px 16px;
+  font-size: 20px;
+}
+.combat {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 0 16px 8px;
+}
+.field,
+.side,
+.bar {
+  display: flex;
+  gap: 8px;
+}
+.field {
+  justify-content: space-between;
+  min-height: 300px;
+}
+.unit {
+  background: #4a3b52;
+  border-radius: 8px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  width: 168px;
+  padding: 8px;
+}
+.unit.threatened {
+  box-shadow: 0 0 0 3px #c2412f;
+}
+.asleep {
+  filter: grayscale(1) brightness(0.7);
+}
+.asleep .sprite {
+  transform: rotate(-90deg);
+}
+.intent {
+  min-height: 2.5em;
+  color: #ffc15e;
+}
+.block {
+  color: #b8d3f2;
+}
+.statuses {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  font-size: 12px;
+}
+.sprite {
+  width: 144px;
+  height: 144px;
+  image-rendering: pixelated;
+}
+.placeholder {
+  display: grid;
+  place-items: center;
+  border-radius: 40%;
+  font-size: 48px;
+  color: #1a1423;
+}
+.placeholder.white {
+  background: #f4e9c8;
+}
+.placeholder.red {
+  background: #f0793a;
+}
+.placeholder.green {
+  background: #7fb85a;
+}
+.placeholder.enemy {
+  background: #c9a6e0;
+}
+.bar {
+  align-items: center;
+  justify-content: center;
+}
+.outcome {
+  text-align: center;
+  font-size: 32px;
+}
