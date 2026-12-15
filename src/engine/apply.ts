@@ -1,6 +1,6 @@
 // The only way to change the game. An invalid action returns the same state object.
 
-import { playCard } from './combat/effects';
+import { answerScry, playCard } from './combat/effects';
 import { startFight } from './combat/setup';
 import { endTurn } from './combat/turn';
 import { chooseEventOption } from './run/events';
@@ -14,6 +14,8 @@ export type Action =
   | { type: 'startFight'; party: readonly Color[]; encounterId: string }
   | { type: 'playCard'; handIndex: number; target?: number }
   | { type: 'endTurn' }
+  /** Indexes into the cards being scried (0 is the top card) to send to the discard pile. */
+  | { type: 'scry'; discard: readonly number[] }
   | { type: 'startRun'; party: readonly Color[]; seed: string }
   | { type: 'chooseNode'; column: number }
   | { type: 'finishNode' }
@@ -35,11 +37,18 @@ export function apply(state: GameState, action: Action, content: ContentSet): Ga
         ? state
         : startFight(state, action.party, action.encounterId, content);
     case 'playCard': {
-      const next = fighting && playCard(fighting, action.handIndex, action.target, content);
+      const next =
+        fighting &&
+        !fighting.fight.scry &&
+        playCard(fighting, action.handIndex, action.target, content);
       return next ? settleRun(next, content) : state;
     }
     case 'endTurn':
-      return fighting ? settleRun(endTurn(fighting, content), content) : state;
+      return fighting && !fighting.fight.scry
+        ? settleRun(endTurn(fighting, content), content)
+        : state;
+    case 'scry':
+      return (fighting && answerScry(fighting, action.discard)) || state;
     case 'startRun':
       return startRun(state, action.party, action.seed, content);
     case 'chooseNode':

@@ -10,7 +10,7 @@ export type Status =
   'weak' | 'exposed' | 'taunt' | 'poison' | 'regen' | 'enraged' | 'strength' | 'grow' | 'scorch';
 
 export type Effect =
-  /** `selfDamage` and `discard` are what the owner pays for Overheat, `sacrifice` for Sacrifice. */
+  /** `selfDamage` and `discard` are what the owner pays for Overheat, `sacrifice` for Sacrifice, `scry` is how many top cards to look at. */
   | {
       op:
         | 'damage'
@@ -20,7 +20,8 @@ export type Effect =
         | 'gainEnergy'
         | 'selfDamage'
         | 'discard'
-        | 'sacrifice';
+        | 'sacrifice'
+        | 'scry';
       amount: number;
     }
   | { op: 'applyStatus'; status: Status; amount: number };

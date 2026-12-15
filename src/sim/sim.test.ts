@@ -4,10 +4,13 @@ import { apply } from '../engine/apply';
 import { createGame } from '../engine/state';
 import type { Color, ContentSet } from '../engine/types';
 import { casual } from './casual';
+import { tryhard } from './tryhard';
 import { runOnce } from './runner';
 
 const PARTIES: Color[][] = [
   ['white'],
+  ['blue'],
+  ['blue', 'red'],
   ['red'],
   ['green'],
   ['black'],
@@ -71,5 +74,35 @@ describe('casual fight play', () => {
     );
     const state = { ...start, fight: { ...start.fight!, hand: ['small', 'big'] } };
     expect(casual.fightAction(state, fake)).toEqual({ type: 'playCard', handIndex: 1, target: 0 });
+  });
+});
+
+describe('bots answering Scry', () => {
+  const blue = apply(
+    createGame('s'),
+    { type: 'startFight', party: ['blue'], encounterId: 'act1.crowAndRat' },
+    content,
+  );
+  const scrying = (drawPile: string[], scry: number) => ({
+    ...blue,
+    fight: { ...blue.fight!, drawPile, scry },
+  });
+
+  it.each([
+    ['casual', casual],
+    ['tryhard', tryhard],
+  ])('%s discards curses first and keeps the cards it can play', (_name, bot) => {
+    const state = scrying(['blue.swat', 'curse.hairball', 'blue.veil'], 2);
+    expect(bot.fightAction(state, content)).toEqual({ type: 'scry', discard: [1] });
+    expect(apply(state, bot.fightAction(state, content), content)).not.toBe(state);
+  });
+
+  it('discards a card that costs more than a turn of energy', () => {
+    const dear = {
+      ...content,
+      cards: [...content.cards, { ...content.cards[0]!, id: 'white.dear', cost: 4 }],
+    };
+    const state = scrying(['white.dear', 'blue.swat'], 2);
+    expect(casual.fightAction(state, dear)).toEqual({ type: 'scry', discard: [0] });
   });
 });

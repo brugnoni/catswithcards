@@ -47,6 +47,12 @@ const content: ContentSet = {
     attack('red.blood', [amount('damage', 10), { op: 'sacrifice', amount: 3 }]),
     card('white.once', { keywords: ['exhaust'] }),
     card('white.dear', { cost: 2 }),
+    card('white.peek', { target: 'none', effects: [{ op: 'scry', amount: 2 }] }),
+    card('white.curious', {
+      target: 'none',
+      effects: [amount('draw', 1), { op: 'scry', amount: 2 }],
+    }),
+    { ...card('white.hairball', { type: 'curse', colors: [] }) },
   ],
   enemies: [{ id: 'rat', hp: { min: 40, max: 40 }, pattern: { kind: 'sequence', intents: [] } }],
   encounters: [{ id: 'twoRats', act: 1, kind: 'fight', enemies: ['rat', 'rat'] }],
@@ -191,5 +197,58 @@ describe('caps', () => {
     const after = fight(play(state));
     expect(after.hand).toHaveLength(2);
     expect(after.extraDraws).toBe(10);
+  });
+});
+
+describe('Scry', () => {
+  const piled = (over: Partial<Fight> = {}) =>
+    start(['white.peek'], {
+      drawPile: ['red.attack', 'white.hairball', 'red.block', 'white.guard'],
+      ...over,
+    });
+
+  it('opens a choice over the top cards of the draw pile', () => {
+    expect(fight(play(piled())).scry).toBe(2);
+    expect(fight(play(piled({ drawPile: ['red.attack'] }))).scry).toBe(1);
+  });
+
+  it('looks at the cards a draw leaves, reshuffling the discard pile when the pile is empty', () => {
+    const state = start(['white.curious'], {
+      drawPile: ['red.attack'],
+      discardPile: ['red.block', 'white.guard'],
+    });
+    const after = fight(play(state));
+    expect(after.hand).toEqual(['red.attack']);
+    expect(after.scry).toBe(2);
+    expect([...after.drawPile].sort()).toEqual(['red.block', 'white.guard']);
+  });
+
+  it('opens nothing when there are no cards to look at', () => {
+    expect(fight(play(piled({ drawPile: [], discardPile: [] }))).scry).toBeNull();
+  });
+
+  it('discards the chosen cards and keeps the order of the rest', () => {
+    const after = fight(apply(play(piled()), { type: 'scry', discard: [0] }, content));
+    expect(after.scry).toBeNull();
+    expect(after.drawPile).toEqual(['white.hairball', 'red.block', 'white.guard']);
+    expect(after.discardPile).toEqual(['white.peek', 'red.attack']);
+    const curse = fight(apply(play(piled()), { type: 'scry', discard: [1] }, content));
+    expect(curse.drawPile).toEqual(['red.attack', 'red.block', 'white.guard']);
+    const keep = fight(apply(play(piled()), { type: 'scry', discard: [] }, content));
+    expect(keep.drawPile).toEqual(fight(piled()).drawPile);
+  });
+
+  it('accepts only the Scry answer while the choice is open', () => {
+    const open = play(piled());
+    expect(apply(open, { type: 'endTurn' }, content)).toBe(open);
+    expect(apply(open, { type: 'playCard', handIndex: 0 }, content)).toBe(open);
+  });
+
+  it('rejects invalid answers and a Scry with no choice open', () => {
+    const open = play(piled());
+    for (const discard of [[2], [-1], [0, 0], [0.5], [1, 5]])
+      expect(apply(open, { type: 'scry', discard }, content)).toBe(open);
+    const closed = piled();
+    expect(apply(closed, { type: 'scry', discard: [] }, content)).toBe(closed);
   });
 });
