@@ -4,8 +4,16 @@ import type { Color } from '../engine/types';
 import { Sprite } from './combat/Sprite';
 import type { T } from './run/DeckView';
 
-export function PartySelect({ t, onStart }: { t: T; onStart: (party: Color[]) => void }) {
+interface Props {
+  t: T;
+  onStart: (party: Color[]) => void;
+  /** Set when a Run is saved: resumes it. Starting a new one then asks to abandon it. */
+  onContinue?: () => void;
+}
+
+export function PartySelect({ t, onStart, onContinue }: Props) {
   const [party, setParty] = useState<Color[]>([]);
+  const [confirming, setConfirming] = useState(false);
   const toggle = (color: Color) =>
     setParty(party.includes(color) ? party.filter((c) => c !== color) : [...party, color]);
   return (
@@ -25,9 +33,20 @@ export function PartySelect({ t, onStart }: { t: T; onStart: (party: Color[]) =>
           </button>
         ))}
       </div>
-      <button disabled={party.length === 0} onClick={() => onStart(party)}>
-        {t('ui.start')}
-      </button>
+      {confirming ? (
+        <p role="alert">
+          {t('ui.abandon')} <button onClick={() => onStart(party)}>{t('ui.abandonYes')}</button>{' '}
+          <button onClick={() => setConfirming(false)}>{t('ui.cancel')}</button>
+        </p>
+      ) : (
+        <button
+          disabled={party.length === 0}
+          onClick={() => (onContinue ? setConfirming(true) : onStart(party))}
+        >
+          {t('ui.start')}
+        </button>
+      )}
+      {onContinue && <button onClick={onContinue}>{t('ui.resume')}</button>}
     </main>
   );
 }
