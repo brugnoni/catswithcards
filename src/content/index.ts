@@ -1,6 +1,7 @@
 // The real content of the game, as the engine receives it.
 
 import type { ContentSet } from '../engine/types';
+import { colorless } from './cards/colorless';
 import { curses } from './cards/curses';
 import { green } from './cards/green';
 import { red } from './cards/red';
@@ -9,7 +10,7 @@ import { cats } from './cats';
 import { act1Encounters } from './encounters/act1';
 import { act1Enemies } from './enemies/act1';
 
-const cards = [...white, ...red, ...green, ...curses];
+const cards = [...white, ...red, ...green, ...colorless, ...curses];
 
 export const content: ContentSet = {
   // Only cats whose starting cards exist can be picked.
