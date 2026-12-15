@@ -1,4 +1,4 @@
-import { block, card, damage, delay, draw, heal, moonBurst, scry, status } from './card';
+import { block, card, damage, delay, draw, focus, heal, moonBurst, scry, status } from './card';
 
 export const blue = [
   card('blue.swat', 'basic', 1, 'enemy', [damage(5)], ['damage']),
@@ -14,6 +14,8 @@ export const blue = [
   card('blue.lull', 'common', 1, 'enemy', [status('weak', 2), draw(1)], ['debuff', 'draw']),
   card('blue.moonlight', 'common', 1, 'ally', [heal(4), scry(2)], ['heal'], ['scry']),
   card('blue.evade', 'common', 1, 'ally', [block(5), draw(1)], ['block', 'draw']),
+  card('blue.glimpse', 'common', 0, 'none', [scry(3)], ['draw'], ['scry']),
+  card('blue.focus', 'common', 0, 'none', [focus()], ['energy'], ['exhaust']),
   card('blue.undertow', 'common', 1, 'enemy', [damage(5), status('weak', 1)], ['damage', 'debuff']),
   card('blue.reflection', 'common', 1, 'ally', [block(4)], ['block'], ['retain']),
   card(

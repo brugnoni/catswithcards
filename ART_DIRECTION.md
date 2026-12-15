@@ -147,6 +147,8 @@ Content tickets add a prompt for each card they create.
 | `cards/blue.mirrorVeil` | `a veil of silver glass held by a blue cat` |
 | `cards/blue.prepare` | `a blue cat laying out cards under the stars` |
 | `cards/blue.fullMoon` | `a huge full moon over a rooftop, a cat silhouette howling` |
+| `cards/blue.glimpse` | `a blue cat peeking through a gap in a cloud at the stars` |
+| `cards/blue.focus` | `a blue cat staring unblinking at one glowing point of light` |
 | `cards/red.scratch` | `three fiery claw marks across the frame` |
 | `cards/red.dodge` | `an orange tabby leaping sideways with a speed trail` |
 | `cards/red.emberSwipe` | `an orange paw swiping with a trail of embers` |
