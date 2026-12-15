@@ -1,0 +1,148 @@
+// Enemy patterns, announced intents and the enemy turn.
+
+import { nextInt, pick, type Streams } from '../rng';
+import type { CatState, EnemyState, FightingState, Intent, Statuses } from '../state';
+import type { ContentSet, IntentDef, Pattern } from '../types';
+import { hit } from './damage';
+
+/** The cat a single-target intent hits now, or undefined when its announced target fell. */
+export function intentTarget(cats: readonly CatState[], intent: Intent): number | undefined {
+  const taunting = cats.findIndex((cat) => cat.hp > 0 && cat.statuses.taunt);
+  if (taunting >= 0) return taunting;
+  return intent.target !== null && (cats[intent.target]?.hp ?? 0) > 0 ? intent.target : undefined;
+}
+
+export function announceIntents(state: FightingState, content: ContentSet): FightingState {
+  let { streams } = state;
+  const { cats } = state.fight;
+  const standing = cats.flatMap((cat, i) => (cat.hp > 0 ? [i] : []));
+
+  const enemies = state.fight.enemies.map((enemy): EnemyState => {
+    const def = content.enemies.find((e) => e.id === enemy.id);
+    if (!def) throw new Error(`unknown enemy "${enemy.id}"`);
+    if (enemy.hp <= 0) return { ...enemy, intent: null };
+
+    let pattern: Pattern = def.pattern;
+    let phase = '';
+    while (pattern.kind === 'threshold') {
+      const below = enemy.hp * 100 < enemy.maxHp * pattern.belowHpPercent;
+      phase += below ? 'b' : 'a';
+      pattern = below ? pattern.below : pattern.above;
+    }
+    // A new phase starts its sequence from the first intent.
+    const step = phase === enemy.phase ? enemy.step : 0;
+    let next: IntentDef | undefined;
+    if (pattern.kind === 'sequence') next = pattern.intents[step % pattern.intents.length];
+    else [next, streams] = choose(streams, pattern.choices);
+    if (!next) return { ...enemy, intent: null };
+
+    let target: number | null = null;
+    if ((next.type === 'attack' || next.type === 'debuff') && standing.length > 0)
+      [target, streams] = pick(streams, 'ai', standing);
+    return { ...enemy, phase, step: step + 1, intent: { def: next, target } };
+  });
+
+  return { streams, fight: { ...state.fight, enemies } };
+}
+
+function choose(
+  streams: Streams,
+  choices: readonly { weight: number; intent: IntentDef }[],
+): [IntentDef | undefined, Streams] {
+  const total = choices.reduce((sum, choice) => sum + choice.weight, 0);
+  const [rolled, next] = nextInt(streams, 'ai', 1, total);
+  let roll = rolled;
+  return [choices.find((choice) => (roll -= choice.weight) <= 0)?.intent, next];
+}
+
+/** Each enemy in order resets its block, ticks Poison and performs its intent. */
+export function resolveEnemyTurn(state: FightingState): FightingState {
+  let next = state;
+  for (let i = 0; i < state.fight.enemies.length; i++) next = act(next, i);
+  const { fight } = next;
+  return {
+    ...next,
+    fight: {
+      ...fight,
+      cats: countDown(state.fight.cats, fight.cats),
+      enemies: countDown(state.fight.enemies, fight.enemies),
+    },
+  };
+}
+
+/**
+ * Ends Taunt and takes one turn off the Weak and Exposed that units had before the enemy turn,
+ * so a debuff applied during it still lasts through the player's next turn.
+ */
+function countDown<T extends { statuses: Statuses }>(
+  before: readonly T[],
+  after: readonly T[],
+): T[] {
+  return after.map((unit, i) => {
+    const statuses = { ...unit.statuses };
+    delete statuses.taunt;
+    for (const status of ['weak', 'exposed'] as const) {
+      if (!before[i]?.statuses[status]) continue;
+      const left = (statuses[status] ?? 0) - 1;
+      if (left > 0) statuses[status] = left;
+      else delete statuses[status];
+    }
+    return { ...unit, statuses };
+  });
+}
+
+function act(state: FightingState, index: number): FightingState {
+  let { streams } = state;
+  const { fight } = state;
+  const current = fight.enemies[index];
+  if (!current || current.hp <= 0) return state;
+
+  const poison = current.statuses.poison ?? 0;
+  let enemy: EnemyState = {
+    ...current,
+    block: 0,
+    hp: Math.max(0, current.hp - poison),
+    statuses: poison ? { ...current.statuses, poison: poison - 1 } : current.statuses,
+  };
+  let { cats, drawPile } = fight;
+  const intent = enemy.hp > 0 ? enemy.intent : null;
+  if (!intent) enemy = { ...enemy, intent: null };
+  else {
+    const { def } = intent;
+    const bonus = enemy.statuses.enraged ?? 0;
+    switch (def.type) {
+      case 'block':
+        enemy = { ...enemy, block: def.amount };
+        break;
+      case 'buffSelf':
+        enemy = { ...enemy, statuses: { ...enemy.statuses, enraged: bonus + def.amount } };
+        break;
+      case 'attackAll':
+        cats = cats.map((cat) => (cat.hp > 0 ? hit(cat, def.amount + bonus, enemy.statuses) : cat));
+        break;
+      case 'attack':
+      case 'debuff': {
+        let target = intentTarget(cats, intent);
+        const standing = cats.flatMap((cat, i) => (cat.hp > 0 ? [i] : []));
+        if (target === undefined && standing.length > 0)
+          [target, streams] = pick(streams, 'ai', standing);
+        cats = cats.map((cat, i) => {
+          if (i !== target) return cat;
+          if (def.type !== 'debuff') return hit(cat, def.amount + bonus, enemy.statuses);
+          const { status, amount } = def;
+          const turns = (cat.statuses[status] ?? 0) + amount;
+          return { ...cat, statuses: { ...cat.statuses, [status]: turns } };
+        });
+        break;
+      }
+      case 'addCurse': {
+        let at: number;
+        [at, streams] = nextInt(streams, 'shuffle', 0, drawPile.length);
+        drawPile = drawPile.toSpliced(at, 0, def.cardId);
+      }
+    }
+  }
+
+  const enemies = fight.enemies.map((other, i) => (i === index ? enemy : other));
+  return { streams, fight: { ...fight, cats, enemies, drawPile } };
+}

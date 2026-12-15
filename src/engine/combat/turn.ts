@@ -1,10 +1,14 @@
 import { shuffle } from '../rng';
 import type { FightingState } from '../state';
 import type { CardDef, CardId, ContentSet } from '../types';
+import { announceIntents, resolveEnemyTurn } from './enemy';
 
 const ENERGY = 3;
 const DRAW = 5;
 const HAND_LIMIT = 10;
+const ENRAGE_TURN = 12;
+const ENRAGE_STEP = 2;
+const TURN_CAP = 30;
 
 export function cardDef(content: ContentSet, id: CardId): CardDef {
   const card = content.cards.find((c) => c.id === id);
@@ -50,15 +54,20 @@ export function startTurn(state: FightingState): FightingState {
   );
 }
 
-/** Filled by the enemy intents ticket (#8). */
-function resolveEnemyTurn(state: FightingState): FightingState {
-  return state;
-}
-
 export function endTurn(state: FightingState, content: ContentSet): FightingState {
   const retained = (id: CardId) => cardDef(content, id).keywords.includes('retain');
   const { fight } = state;
   const hand = fight.hand.filter(retained);
   const discardPile = [...fight.discardPile, ...fight.hand.filter((id) => !retained(id))];
-  return startTurn(resolveEnemyTurn({ ...state, fight: { ...fight, hand, discardPile } }));
+  const next = startTurn(resolveEnemyTurn({ ...state, fight: { ...fight, hand, discardPile } }));
+
+  const enemies =
+    next.fight.turn < ENRAGE_TURN
+      ? next.fight.enemies
+      : next.fight.enemies.map((enemy) => {
+          const enraged = (enemy.statuses.enraged ?? 0) + ENRAGE_STEP;
+          return { ...enemy, statuses: { ...enemy.statuses, enraged } };
+        });
+  const outcome = next.fight.turn >= TURN_CAP ? 'lost' : next.fight.outcome;
+  return announceIntents({ ...next, fight: { ...next.fight, enemies, outcome } }, content);
 }
