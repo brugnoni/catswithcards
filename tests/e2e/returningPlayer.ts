@@ -1,0 +1,12 @@
+import type { Page } from '@playwright/test';
+import { SAVE_VERSION } from '../../src/save/migrations';
+
+/** A profile that has finished a Run, so party select suggests nothing and starts empty. */
+export const returningPlayer = (page: Page) =>
+  page.addInitScript((version) => {
+    if (!localStorage.getItem('cwc:profile'))
+      localStorage.setItem(
+        'cwc:profile',
+        JSON.stringify({ version, profile: { settings: {}, finishedRun: true } }),
+      );
+  }, SAVE_VERSION);

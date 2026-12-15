@@ -1,7 +1,9 @@
 import { expect, test, type Page } from '@playwright/test';
+import { returningPlayer } from './returningPlayer';
 
 /** Starts a Run with the White cat and steps into the first fight. */
 async function intoFight(page: Page) {
+  await returningPlayer(page);
   await page.goto('./?seed=save');
   await page.getByRole('button', { name: /white cat/i }).click();
   await page.getByRole('button', { name: 'Start' }).click();

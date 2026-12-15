@@ -1,6 +1,8 @@
 import { expect, test } from '@playwright/test';
+import { returningPlayer } from './returningPlayer';
 
 test('choose a party and win a fight with only the keyboard', async ({ page }) => {
+  await returningPlayer(page);
   await page.goto('./?seed=e2e');
   // The three cats, then Start.
   for (const key of ['Space', 'Space', 'Space', 'Enter']) {
@@ -41,4 +43,16 @@ test('switching to Spanish changes the party screen text', async ({ page }) => {
   await expect(page.getByRole('heading', { name: 'Ajustes' })).toBeVisible();
   await page.keyboard.press('Escape');
   await expect(page.getByRole('heading', { name: 'Elegí de 1 a 3 gatos' })).toBeVisible();
+});
+
+test('a first-time player starts with White suggested, and it is cleared by picking another cat', async ({
+  page,
+}) => {
+  await page.goto('./');
+  const white = page.getByRole('button', { name: /white cat/i });
+  await expect(white).toHaveAttribute('aria-pressed', 'true');
+  await expect(page.getByText('Suggested for your first Run')).toBeVisible();
+  await page.getByRole('button', { name: /red cat/i }).click();
+  await expect(page.getByText('Suggested for your first Run')).toBeHidden();
+  await expect(white).toHaveAttribute('aria-pressed', 'true');
 });
