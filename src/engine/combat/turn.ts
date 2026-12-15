@@ -39,7 +39,10 @@ export const turnEnergy = (state: FightingState, content: ContentSet): number =>
 export function startTurn(state: FightingState, content: ContentSet): FightingState {
   const { fight } = state;
   const relics = state.run?.relics ?? [];
-  const cats = fight.cats.map((cat) => ({ ...cat, block: 0 }));
+  // Bark keeps the block through this turn start once, then ends.
+  const cats = fight.cats.map(({ statuses: { bark, ...statuses }, ...cat }) =>
+    bark ? { ...cat, statuses } : { ...cat, statuses, block: 0 },
+  );
   const drawn = drawCards(
     {
       ...state,

@@ -37,4 +37,16 @@ export const unlocks: readonly UnlockDef[] = [
     events: [],
     cards: ['red.bristle', 'red.warmEmbers', 'red.hotStreak', 'red.burningFur', 'red.supernova'],
   },
+  {
+    id: 'greenPack',
+    price: 60,
+    events: [],
+    cards: [
+      'green.followTheTrail',
+      'green.ironbark',
+      'green.overgrowth',
+      'green.elderBark',
+      'green.springRain',
+    ],
+  },
 ];

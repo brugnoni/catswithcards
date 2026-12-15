@@ -52,6 +52,7 @@ const content: ContentSet = {
     card('green.swipe', [{ op: 'damage', amount: 5 }], onEnemy),
     card('green.bark', [{ op: 'block', amount: 5 }]),
     card('green.nap', [status('regen', 3)], keyword('regen')),
+    card('green.shell', [{ op: 'block', amount: 5 }, status('bark', 1)]),
   ],
   enemies: [{ id: 'rat', hp: { min: 40, max: 40 }, pattern: { kind: 'sequence', intents: [] } }],
   encounters: [{ id: 'twoRats', act: 1, kind: 'fight', enemies: ['rat', 'rat'] }],
@@ -169,5 +170,19 @@ describe('keywords', () => {
     const after = fight(apply(state, { type: 'endTurn' }, content));
     expect(after.cats[0]).toMatchObject({ hp: 13, statuses: { regen: 2 } });
     expect(after.enemies[0]).toMatchObject({ hp: 35, statuses: {} });
+  });
+
+  it('Bark: keeps the cat block through its next turn start once, and does not stack', () => {
+    const rest = (state: GameState) => apply(state, { type: 'endTurn' }, content);
+    const barked = play(start(['green.shell']), 2);
+    expect(fight(barked).cats[2]?.statuses).toEqual({ bark: 1 });
+    const next = rest(barked);
+    expect(fight(next).cats.map((c) => c.block)).toEqual([0, 0, 5]);
+    expect(fight(next).cats[2]?.statuses).toEqual({});
+    expect(fight(rest(next)).cats[2]?.block).toBe(0);
+    // A second Bark in the same turn does not keep the block for a second turn.
+    const twice = play(play(start(['green.shell', 'green.shell']), 2), 2);
+    expect(fight(twice).cats[2]?.statuses).toEqual({ bark: 1 });
+    expect(fight(rest(rest(twice))).cats[2]?.block).toBe(0);
   });
 });
