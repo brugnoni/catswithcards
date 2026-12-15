@@ -13,7 +13,36 @@ export function card(
 ): CardDef {
   const type = effects.some((effect) => effect.op === 'damage') ? 'attack' : 'skill';
   const color = id.slice(0, id.indexOf('.')) as Color;
-  return { id, colors: [color], rarity, cost, type, target, effects, tags, keywords };
+  return withUpgrade({ id, colors: [color], rarity, cost, type, target, effects, tags, keywords });
+}
+
+/**
+ * Gives a card its upgrade (*(tune)*, docs/SPEC.md §5): +40 % on damage, block, heal and status
+ * numbers (at least +1) and +1 draw; a card with none of those costs 1 less, or at cost 0 pays
+ * 1 less HP.
+ */
+export function withUpgrade(def: CardDef): CardDef {
+  const raise = (amount: number) => Math.max(amount + 1, Math.ceil(amount * 1.4));
+  const effects = def.effects.map((effect): Effect => {
+    switch (effect.op) {
+      case 'damage':
+      case 'block':
+      case 'heal':
+      case 'applyStatus':
+        return { ...effect, amount: raise(effect.amount) };
+      case 'draw':
+        return { ...effect, amount: effect.amount + 1 };
+      default:
+        return effect;
+    }
+  });
+  if (effects.some((effect, i) => effect !== def.effects[i]))
+    return { ...def, upgrade: { effects } };
+  if (def.cost > 0) return { ...def, upgrade: { cost: def.cost - 1 } };
+  const cheaper = def.effects.map((effect) =>
+    effect.op === 'selfDamage' ? { ...effect, amount: Math.max(effect.amount - 1, 0) } : effect,
+  );
+  return { ...def, upgrade: { effects: cheaper } };
 }
 
 export const damage = (amount: number): Effect => ({ op: 'damage', amount });

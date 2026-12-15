@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { apply } from '../engine/apply';
+import { cardDef } from '../engine/run/upgrade';
 import { createGame } from '../engine/state';
 import { en } from '../i18n/en';
 import { es } from '../i18n/es';
@@ -15,6 +16,14 @@ describe('content', () => {
     expect(validate(content, catalog)).toEqual([]);
     for (const card of content.cards) expect(catalog).toHaveProperty([`card.${card.id}.desc`]);
     for (const cat of cats) expect(catalog).toHaveProperty([`cat.${cat.color}.name`]);
+  });
+
+  it('gives every non-curse card an upgrade that changes it', () => {
+    for (const card of content.cards.filter((c) => c.type !== 'curse')) {
+      const upgraded = cardDef(content, `${card.id}+`);
+      expect({ ...upgraded, id: card.id }, card.id).not.toEqual(card);
+    }
+    expect(cardDef(content, 'white.paw+').effects).toEqual([{ op: 'damage', amount: 7 }]);
   });
 
   it('defines 5 cats with the spec HP and offers White, Red and Green', () => {
