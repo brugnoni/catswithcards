@@ -452,6 +452,13 @@ export const es: Record<string, string> = {
   'ui.abandon': '¿Abandonar la partida guardada y empezar otra?',
   'ui.abandonYes': 'Abandonar y empezar',
   'ui.cancel': 'Cancelar',
+  'ui.export': 'Exportar partida',
+  'ui.import': 'Importar partida',
+  'ui.importLoses': 'Importar reemplaza tu progreso: perderás {fish} Pescaditos.',
+  'ui.importLosesRun':
+    'Importar reemplaza tu progreso: perderás {fish} Pescaditos y la partida en curso.',
+  'ui.importYes': 'Reemplazar e importar',
+  'ui.importFailed': 'Ese archivo no es una partida válida para esta versión del juego.',
   'ui.settings': 'Ajustes',
   'ui.close': 'Cerrar',
   'ui.relics': 'Reliquias',

@@ -4,8 +4,11 @@ import { apply } from '../engine/apply';
 import { createGame, type GameState } from '../engine/state';
 import { migrate, SAVE_VERSION, type Envelope } from './migrations';
 import {
+  applySave,
+  exportSave,
   loadProfile,
   loadRun,
+  parseSave,
   PROFILE_KEY,
   RUN_KEY,
   saveProfile,
@@ -217,5 +220,50 @@ describe('migrate', () => {
     expect(migrate({ version: 1 }, 3, steps)).toEqual({ version: 3, a: true, b: true });
     expect(migrate({ version: 2 }, 3, steps)).toEqual({ version: 3, b: true });
     expect(migrate({ version: 1 }, 3, { 1: steps[1] })).toBeNull();
+  });
+});
+
+describe('export and import', () => {
+  const profile = {
+    settings: { language: 'es' as const },
+    fish: 12,
+    unlocks: ['friendlyNeighbors'],
+  };
+
+  it('gives the same save after export, clearing and import', () => {
+    const state = inFight();
+    const file = parseSave(exportSave(profile, state))!;
+    const storage = memory();
+    applySave(storage, file);
+    expect(loadProfile(storage)).toEqual(profile);
+    expect(loadRun(storage)).toEqual(state);
+  });
+
+  it('drops the active Run when the file has none', () => {
+    const storage = memory();
+    saveRun(storage, inFight());
+    applySave(storage, parseSave(exportSave(profile, null))!);
+    expect(loadRun(storage)).toBeNull();
+    expect(loadProfile(storage)).toEqual(profile);
+  });
+
+  it('imports a file from an older version', () => {
+    const old = JSON.stringify({ version: 5, profile: { settings: {} } });
+    expect(parseSave(old)?.profile).toEqual({ settings: {}, fish: 0, unlocks: [] });
+  });
+
+  it('keeps unlock ids this game does not know', () => {
+    const file = parseSave(exportSave({ ...profile, unlocks: ['someFutureUnlock'] }, null));
+    expect(file?.profile.unlocks).toEqual(['someFutureUnlock']);
+  });
+
+  it.each([
+    ['broken JSON', '{"version":'],
+    ['a wrong shape', JSON.stringify({ version: SAVE_VERSION, profile: { fish: 'many' } })],
+    ['a wrong Run', JSON.stringify({ version: SAVE_VERSION, profile, state: { run: 1 } })],
+    ['a newer version', JSON.stringify({ version: SAVE_VERSION + 1, profile })],
+    ['a non-object', '[1]'],
+  ])('rejects %s', (_name, text) => {
+    expect(parseSave(text)).toBeNull();
   });
 });

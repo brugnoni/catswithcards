@@ -447,6 +447,13 @@ export const en: Record<string, string> = {
   'ui.abandon': 'Abandon the saved Run and start a new one?',
   'ui.abandonYes': 'Abandon and start',
   'ui.cancel': 'Cancel',
+  'ui.export': 'Export save',
+  'ui.import': 'Import save',
+  'ui.importLoses': 'Importing replaces your progress: you will lose {fish} Fish.',
+  'ui.importLosesRun':
+    'Importing replaces your progress: you will lose {fish} Fish and the Run in progress.',
+  'ui.importYes': 'Replace and import',
+  'ui.importFailed': 'That file is not a valid save for this version of the game.',
   'ui.settings': 'Settings',
   'ui.close': 'Close',
   'ui.relics': 'Relics',

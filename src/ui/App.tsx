@@ -3,7 +3,14 @@ import type { Color } from '../engine/types';
 import { createT, detectLanguage, type Lang } from '../i18n/t';
 import { buyUnlock, payout, payRun } from '../progress/progress';
 import type { Run } from '../engine/state';
-import { loadProfile, saveProfile, type Profile } from '../save/save';
+import {
+  applySave,
+  exportSave,
+  loadProfile,
+  loadRun,
+  saveProfile,
+  type Profile,
+} from '../save/save';
 import { CollectionScreen } from './CollectionScreen';
 import { CombatScreen } from './combat/CombatScreen';
 import './combat/combat.css';
@@ -22,6 +29,14 @@ import { browserStorage, useGame } from './useGame';
 
 /** `?seed=` fixes the Run, for tests and bug reports. */
 const runSeed = () => new URLSearchParams(window.location.search).get('seed') ?? String(Date.now());
+
+function downloadSave(text: string) {
+  const link = document.createElement('a');
+  link.href = URL.createObjectURL(new Blob([text], { type: 'application/json' }));
+  link.download = 'cats-with-cards-save.json';
+  link.click();
+  URL.revokeObjectURL(link.href);
+}
 
 export function App() {
   const [storage] = useState(browserStorage);
@@ -138,7 +153,21 @@ export function App() {
     <>
       <h1>{t('ui.title')}</h1>
       {settings ? (
-        <Settings lang={lang} t={t} onChange={changeLanguage} onClose={() => setSettings(false)} />
+        <Settings
+          lang={lang}
+          t={t}
+          fish={profile.fish}
+          hasRun={!!run && !run.outcome}
+          onChange={changeLanguage}
+          onExport={() => downloadSave(exportSave(profile, storage && loadRun(storage)))}
+          onImport={(file) => {
+            if (!storage) return;
+            applySave(storage, file);
+            // The game state lives in memory; a reload is the one path that rebuilds all of it.
+            window.location.reload();
+          }}
+          onClose={() => setSettings(false)}
+        />
       ) : collection ? (
         <CollectionScreen
           profile={profile}

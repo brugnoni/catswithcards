@@ -106,3 +106,32 @@ export const saveProfile = (storage: SaveStorage, profile: Profile) =>
 
 export const loadProfile = (storage: SaveStorage): Profile | null =>
   load(storage, PROFILE_KEY, 'profile', isProfile);
+
+/** The whole save as one file: the profile and the active Run, if any. */
+export interface SaveFile {
+  profile: Profile;
+  state: GameState | null;
+}
+
+export const exportSave = (profile: Profile, state: GameState | null): string =>
+  JSON.stringify({ version: SAVE_VERSION, profile, state: state?.run?.outcome ? null : state });
+
+/** An imported file is untrusted: it gets the same migrations and shape checks as a load. Null when invalid. */
+export function parseSave(text: string): SaveFile | null {
+  try {
+    const save = migrate(JSON.parse(text));
+    if (!save || !isProfile(save.profile)) return null;
+    if (save.state === null || save.state === undefined)
+      return { profile: save.profile, state: null };
+    return isGameState(save.state) ? { profile: save.profile, state: save.state } : null;
+  } catch {
+    return null;
+  }
+}
+
+/** Replaces the profile and the Run in storage with the ones of a parsed file. */
+export function applySave(storage: SaveStorage, file: SaveFile): void {
+  saveProfile(storage, file.profile);
+  if (file.state) saveRun(storage, file.state);
+  else storage.removeItem(RUN_KEY);
+}
