@@ -13,11 +13,11 @@ export function intentTarget(cats: readonly CatState[], intent: Intent): number 
   return intent.target !== null && (cats[intent.target]?.hp ?? 0) > 0 ? intent.target : undefined;
 }
 
-/** An enemy can be Delayed when it has an intent to move and is not already Delayed or recovering. */
 /** Delay 1: the enemy skips its intent this enemy turn. Delay 2: it skipped last turn and must act. */
 export const isSkipping = (enemy: EnemyState): boolean => enemy.statuses.delay === 1;
 const isRecovering = (enemy: EnemyState): boolean => enemy.statuses.delay === 2;
 
+/** An enemy can be Delayed when it has an intent to move and is not already Delayed or recovering. */
 export const canDelay = (enemy: EnemyState): boolean =>
   enemy.hp > 0 && enemy.intent !== null && !enemy.statuses.delay;
 
