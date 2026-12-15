@@ -55,4 +55,26 @@ export const red = [
   card('red.ignite', 'common', 1, 'enemy', [status('scorch', 8)], ['debuff']),
   card('red.meteor', 'uncommon', 2, 'enemy', [damage(20), selfDamage(5)], ['damage'], ['overheat']),
   card('red.blaze', 'uncommon', 1, 'allEnemies', [damage(7), discard(1)], ['damage'], ['overheat']),
+  // The Red pack (an unlock).
+  card('red.bristle', 'uncommon', 1, 'ally', [block(5), status('thorns', 3)], ['block']),
+  card(
+    'red.warmEmbers',
+    'uncommon',
+    1,
+    'allAllies',
+    [heal(3), discard(1)],
+    ['heal'],
+    ['overheat', 'exhaust'],
+  ),
+  card('red.hotStreak', 'uncommon', 1, 'none', [draw(3), selfDamage(3)], ['draw'], ['overheat']),
+  card('red.burningFur', 'rare', 2, 'ally', [block(8), status('thorns', 6)], ['block']),
+  card(
+    'red.supernova',
+    'rare',
+    2,
+    'allEnemies',
+    [damage(12), status('scorch', 5), selfDamage(4)],
+    ['damage', 'debuff'],
+    ['overheat'],
+  ),
 ];
