@@ -17,6 +17,7 @@ Move to the next phase when the user says so. A small, clear fix may go straight
 
 - A ticket is a GitHub issue in the current milestone. Agents take issues labelled `ready-for-agent` with no open blocker and no assignee. `/next-ticket` picks the lowest number.
 - An issue with an open PR is taken. Do not start one.
+- A ticket fits one PR of about 300 changed lines of production code. Tests and the lockfile do not count. If it will not fit, stop and comment on the issue.
 - To claim issue 42: branch `42-short-slug` from `main`, push it and open a draft PR whose body says `Closes #42`, before any other work.
 
 ## Building a ticket
