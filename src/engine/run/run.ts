@@ -5,7 +5,7 @@ import { generateMap, type NodeKind } from '../map/generate';
 import { createStreams, pick } from '../rng';
 import { enterEvent } from './events';
 import { fireRelics, passive } from '../relics';
-import { rollReward } from './rewards';
+import { rollRelics, rollReward } from './rewards';
 import { rollStock } from './vendor';
 import type { GameState, Run } from '../state';
 import type { Color, ContentSet, EncounterDef } from '../types';
@@ -40,6 +40,7 @@ export function startRun(
     seenEvents: [],
     gold: 0,
     reward: null,
+    relicReward: null,
     map,
     vendor: null,
     removals: 0,
@@ -72,7 +73,7 @@ export function chooseNode(state: GameState, column: number, content: ContentSet
   };
   if (node.kind === 'vendor') {
     const party = run.cats.map((cat) => cat.color);
-    const [vendor, streams] = rollStock(state.streams, party, content);
+    const [vendor, streams] = rollStock(state.streams, party, run.relics, content);
     return { ...entered, streams, run: { ...entered.run, vendor } };
   }
   if (node.kind === 'treasure') {
@@ -118,6 +119,7 @@ export function finishNode(state: GameState): GameState {
     ...run,
     cats,
     reward: null,
+    relicReward: null,
     vendor: null,
     event: null,
     eventResult: null,
@@ -139,6 +141,14 @@ export function takeReward(state: GameState, index: number): GameState {
   return { ...state, run: { ...run, deck: [...run.deck, card], reward: null } };
 }
 
+/** Adds one of the offered relics; leaving the node without it skips them. */
+export function takeRelic(state: GameState, index: number): GameState {
+  const run = active(state.run);
+  const relic = run?.relicReward?.[index];
+  if (!run || relic === undefined) return state;
+  return { ...state, run: { ...run, relics: [...run.relics, relic], relicReward: null } };
+}
+
 /** A lost fight loses the Run; a won one pays its reward. */
 export function settleRun(settled: GameState, content: ContentSet): GameState {
   const run = active(settled.run);
@@ -154,5 +164,18 @@ export function settleRun(settled: GameState, content: ContentSet): GameState {
   const party = run.cats.map((cat) => cat.color);
   const bonus = passive(run.relics, content, 'goldGain');
   const [{ gold, cards }, streams] = rollReward(state.streams, party, kind, content);
-  return { ...state, streams, run: { ...run, gold: run.gold + gold + bonus, reward: cards } };
+  const source = kind === 'elite' || kind === 'boss' ? kind : null;
+  const [relicReward, afterRelics] = source
+    ? rollRelics(streams, run.relics, source, source === 'boss' ? 3 : 1, content)
+    : [[], streams];
+  return {
+    ...state,
+    streams: afterRelics,
+    run: {
+      ...run,
+      gold: run.gold + gold + bonus,
+      reward: cards,
+      relicReward: relicReward.length > 0 ? relicReward : null,
+    },
+  };
 }

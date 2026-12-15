@@ -1,7 +1,7 @@
 // Upgrades old saves one version at a time.
 
 /** The version every new save carries. Raise it with a migration whenever the saved shape changes. */
-export const SAVE_VERSION = 2;
+export const SAVE_VERSION = 3;
 
 export interface Envelope {
   version: number;
@@ -16,6 +16,14 @@ const MIGRATIONS: Steps = {
     const { state } = save as { state?: { run?: object | null } };
     if (!state?.run) return save;
     return { ...save, state: { ...state, run: { ...state.run, eventResult: null } } };
+  },
+  // 3: the Run gained `relicReward` and the vendor stock gained `relics`.
+  2: (save) => {
+    const { state } = save as { state?: { run?: { vendor?: object | null } | null } };
+    const run = state?.run;
+    if (!state || !run) return save;
+    const vendor = run.vendor ? { ...run.vendor, relics: [] } : run.vendor;
+    return { ...save, state: { ...state, run: { ...run, relicReward: null, vendor } } };
   },
 };
 

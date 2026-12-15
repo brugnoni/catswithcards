@@ -1,7 +1,7 @@
 // What a won fight pays: gold and a choice of cards.
 
 import { nextInt, pick, type Streams } from '../rng';
-import type { CardDef, CardId, Color, ContentSet, EncounterDef, Rarity } from '../types';
+import type { CardDef, CardId, Color, ContentSet, EncounterDef, Rarity, RelicDef } from '../types';
 
 const CHOICES = 3;
 /** Gold range and rarity odds in percent by node type (tune). */
@@ -58,4 +58,23 @@ export function rollCards(
     cards.push(card.id);
   }
   return [cards, streams];
+}
+
+/** Distinct relics not yet owned that drop from this source, as many as there are up to `count`. */
+export function rollRelics(
+  streams: Streams,
+  owned: readonly string[],
+  source: RelicDef['source'],
+  count: number,
+  content: ContentSet,
+): [string[], Streams] {
+  let pool = content.relics.filter((relic) => relic.source === source && !owned.includes(relic.id));
+  const ids: string[] = [];
+  while (ids.length < count && pool.length > 0) {
+    let relic: RelicDef;
+    [relic, streams] = pick(streams, 'loot', pool);
+    ids.push(relic.id);
+    pool = pool.filter((other) => other !== relic);
+  }
+  return [ids, streams];
 }

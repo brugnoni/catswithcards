@@ -2,7 +2,8 @@ import { describe, expect, it } from 'vitest';
 import { content as real } from '../../content';
 import { apply, type Action } from '../apply';
 import { createGame, type GameState, type Run } from '../state';
-import { price, removalPrice } from './vendor';
+import { createStreams } from '../rng';
+import { price, relicPrice, removalPrice, rollStock } from './vendor';
 
 const act = (state: GameState, action: Action) => apply(state, action, real);
 const run = (state: GameState): Run => {
@@ -73,5 +74,25 @@ describe('vendor', () => {
     expect(run(after).deck).toEqual(run(state).deck.slice(1));
     expect(removalPrice(run(after), real)).toBe(100);
     expect(act(after, { type: 'buyRemoval', deckIndex: 0 })).toBe(after);
+  });
+
+  it('stocks 3 relics that are not owned, and sells one once for its price', () => {
+    const state = atVendor();
+    const { relics } = run(state).vendor!;
+    expect(relics).toHaveLength(3);
+    const owned = withRun(state, { relics: [relics[0]!], gold: 1000 });
+    const restocked = rollStock(createStreams('s'), ['white'], [relics[0]!], real)[0];
+    expect(restocked.relics).toHaveLength(3);
+    expect(restocked.relics).not.toContain(relics[0]);
+
+    const bought = act(state, { type: 'buyRelic', index: 0 });
+    const def = real.relics.find((r) => r.id === relics[0])!;
+    expect(run(bought).relics).toEqual([relics[0]]);
+    expect(run(bought).gold).toBe(1000 - relicPrice(def));
+    expect(run(bought).vendor!.relics).toEqual(relics.slice(1));
+    expect(act(withRun(state, { gold: 0 }), { type: 'buyRelic', index: 0 })).toEqual(
+      withRun(state, { gold: 0 }),
+    );
+    expect(act(owned, { type: 'buyRelic', index: 7 })).toBe(owned);
   });
 });

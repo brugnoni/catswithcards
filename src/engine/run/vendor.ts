@@ -3,16 +3,20 @@
 import { passive } from '../relics';
 import { pick, type Streams } from '../rng';
 import type { GameState, Run } from '../state';
-import type { CardDef, CardId, Color, ContentSet } from '../types';
-import { rollCards } from './rewards';
+import type { CardDef, CardId, Color, ContentSet, RelicDef } from '../types';
+import { rollCards, rollRelics } from './rewards';
 
 const COLOR_CARDS = 5;
 const COLORLESS_CARDS = 2;
 /** Gold (tune). A basic card is never sold. */
 const PRICES = { basic: 0, common: 30, uncommon: 50, rare: 100 };
 const REMOVAL = { base: 75, step: 25 };
+const RELICS_FOR_SALE = 3;
+/** Gold (tune). */
+const RELIC_PRICES = { common: 100, uncommon: 150, rare: 250 };
 
 export const price = (card: CardDef) => PRICES[card.rarity];
+export const relicPrice = (relic: RelicDef) => RELIC_PRICES[relic.rarity];
 export const removalPrice = (run: Run, content: ContentSet) =>
   Math.max(
     0,
@@ -22,6 +26,7 @@ export const removalPrice = (run: Run, content: ContentSet) =>
 export function rollStock(
   streams: Streams,
   party: readonly Color[],
+  owned: readonly string[],
   content: ContentSet,
 ): [NonNullable<Run['vendor']>, Streams] {
   let [cards, next] = rollCards(streams, party, 'fight', COLOR_CARDS, content);
@@ -34,7 +39,8 @@ export function rollStock(
     cards = [...cards, id];
     colorless = colorless.filter((other) => other !== id);
   }
-  return [{ cards, removed: false }, next];
+  const [relics, afterRelics] = rollRelics(next, owned, 'vendor', RELICS_FOR_SALE, content);
+  return [{ cards, relics, removed: false }, afterRelics];
 }
 
 export function buyCard(run: Run, index: number, content: ContentSet): Run | null {
@@ -47,6 +53,18 @@ export function buyCard(run: Run, index: number, content: ContentSet): Run | nul
     gold: run.gold - price(card),
     deck: [...run.deck, card.id],
     vendor: { ...run.vendor, cards },
+  };
+}
+
+export function buyRelic(run: Run, index: number, content: ContentSet): Run | null {
+  const id = run.vendor?.relics[index];
+  const relic = content.relics.find((r) => r.id === id);
+  if (!run.vendor || !relic || relicPrice(relic) > run.gold) return null;
+  return {
+    ...run,
+    gold: run.gold - relicPrice(relic),
+    relics: [...run.relics, relic.id],
+    vendor: { ...run.vendor, relics: run.vendor.relics.filter((_, i) => i !== index) },
   };
 }
 
