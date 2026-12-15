@@ -94,7 +94,14 @@ export function App() {
             setParty(next);
             setSuggesting(false);
           }}
-          onContinue={run && !run.outcome ? () => setMenu(false) : undefined}
+          onContinue={
+            run && !run.outcome
+              ? () => {
+                  setMenu(false);
+                  setConfirming(false);
+                }
+              : undefined
+          }
         />
       );
     if (run.outcome)
