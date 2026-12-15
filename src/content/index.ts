@@ -7,6 +7,7 @@ import { green } from './cards/green';
 import { red } from './cards/red';
 import { white } from './cards/white';
 import { cats } from './cats';
+import { events } from './events';
 import { relics } from './relics';
 import { act1Encounters } from './encounters/act1';
 import { act2Encounters } from './encounters/act2';
@@ -24,5 +25,6 @@ export const content: ContentSet = {
   enemies: [...act1Enemies, ...act2Enemies, ...act3Enemies],
   encounters: [...act1Encounters, ...act2Encounters, ...act3Encounters],
   relics,
+  events,
   completePools: [],
 };

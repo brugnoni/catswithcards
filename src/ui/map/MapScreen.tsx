@@ -10,6 +10,7 @@ const ICONS = {
   vendor: '🛒',
   campfire: '🔥',
   treasure: '🎁',
+  event: '❓',
   boss: '👑',
 };
 

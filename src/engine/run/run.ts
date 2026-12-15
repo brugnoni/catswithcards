@@ -3,6 +3,7 @@
 import { beginFight, startingParty } from '../combat/setup';
 import { generateMap, type NodeKind } from '../map/generate';
 import { createStreams, pick } from '../rng';
+import { enterEvent } from './events';
 import { fireRelics, passive } from '../relics';
 import { rollReward } from './rewards';
 import { rollStock } from './vendor';
@@ -34,6 +35,8 @@ export function startRun(
     ...start,
     act: 1,
     relics: [],
+    event: null,
+    seenEvents: [],
     gold: 0,
     reward: null,
     map,
@@ -81,14 +84,24 @@ export function chooseNode(state: GameState, column: number, content: ContentSet
     const relics = [...inside.relics, relic.id];
     return { ...entered, streams, run: { ...inside, relics, inNode: false } };
   }
+  if (node.kind === 'event') return enterEvent(entered, content);
   const kind = FIGHT_NODES[node.kind];
-  if (!kind) return entered;
+  return kind ? enterFight(entered, kind, content) : entered;
+}
+
+/** Starts a fight against a random encounter of this kind in the current act. */
+export function enterFight(
+  state: GameState,
+  kind: EncounterDef['kind'],
+  content: ContentSet,
+): GameState {
+  const run = state.run!;
   const ofKind = content.encounters.filter((e) => e.kind === kind);
   // shortcut: an act without encounters of its own reuses act 1's, until its content exists.
   const inAct = ofKind.filter((e) => e.act === run.act);
   const encounters = inAct.length > 0 ? inAct : ofKind.filter((e) => e.act === 1);
   const [encounter, streams] = pick(state.streams, 'map', encounters);
-  return beginFight({ ...entered, streams }, run, encounter, content);
+  return beginFight({ ...state, streams }, run, encounter, content);
 }
 
 /** Leaves the current node. Its fight, if any, must be won; leaving the boss wins the Run. */
@@ -100,7 +113,7 @@ export function finishNode(state: GameState): GameState {
     ? run.cats.map((cat, i) => ({ ...cat, hp: fight.cats[i]?.hp ?? cat.hp }))
     : run.cats;
   const boss = run.map[run.position.floor - 1]?.[run.position.column]?.kind === 'boss';
-  const left = { ...run, cats, reward: null, vendor: null, inNode: false };
+  const left = { ...run, cats, reward: null, vendor: null, event: null, inNode: false };
   if (!boss) return { ...state, fight: null, run: left };
   if (run.act >= ACTS) return { ...state, fight: null, run: { ...left, outcome: 'won' } };
   // The next act starts: HP, deck and gold carry over.
@@ -126,7 +139,8 @@ export function settleRun(settled: GameState, content: ContentSet): GameState {
   const state = fireRelics({ ...settled, fight: settled.fight! }, 'afterFightWon', content);
 
   const node = run.map[run.position.floor - 1]?.[run.position.column];
-  const kind = node && FIGHT_NODES[node.kind];
+  // An event that started a fight pays like a normal fight.
+  const kind = node && (node.kind === 'event' ? 'fight' : FIGHT_NODES[node.kind]);
   if (!kind) return state;
   const party = run.cats.map((cat) => cat.color);
   const bonus = passive(run.relics, content, 'goldGain');

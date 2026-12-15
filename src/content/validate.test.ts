@@ -35,6 +35,7 @@ const content = (over: Partial<ContentSet> = {}): ContentSet => ({
   enemies: [rat],
   encounters: [{ id: 'oneRat', act: 1, kind: 'fight', enemies: ['rat'] }],
   relics: [],
+  events: [],
   completePools: [],
   ...over,
 });
@@ -45,6 +46,11 @@ const catalogFor = (set: ContentSet) =>
       ...set.cats.map((c) => `cat.${c.color}.name`),
       ...set.cards.map((c) => `card.${c.id}.name`),
       ...set.enemies.map((e) => `enemy.${e.id}.name`),
+      ...set.events.flatMap((e) => [
+        `event.${e.id}.name`,
+        `event.${e.id}.text`,
+        ...e.choices.map((_, i) => `event.${e.id}.choice.${i}`),
+      ]),
       ...set.relics.flatMap((r) => [`relic.${r.id}.name`, `relic.${r.id}.desc`]),
     ].map((key) => [key, 'x']),
   );

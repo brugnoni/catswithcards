@@ -49,7 +49,11 @@ function route(map: Run['map'], floor = 0, column?: number): number[] | undefine
     if (!rest) continue;
     const path = [next, ...rest];
     const kinds = path.map((c, i) => map[floor + i]![c]!.kind);
-    if (floor > 0 || (['vendor', 'elite'] as NodeKind[]).every((kind) => kinds.includes(kind)))
+    if (
+      floor > 0 ||
+      ((['vendor', 'elite'] as NodeKind[]).every((kind) => kinds.includes(kind)) &&
+        !kinds.includes('event'))
+    )
       return path;
   }
   return undefined;

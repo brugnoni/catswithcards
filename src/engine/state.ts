@@ -54,6 +54,10 @@ export interface Run {
   /** HP carries over between fights. */
   cats: readonly Pick<CatState, 'color' | 'hp' | 'maxHp'>[];
   deck: readonly CardId[];
+  /** The event being shown at the current node, else null. */
+  event: string | null;
+  /** Events already met in this Run; each comes at most once. */
+  seenEvents: readonly string[];
   /** Ids of the relics owned. */
   relics: readonly string[];
   gold: number;

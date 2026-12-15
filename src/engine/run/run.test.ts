@@ -35,6 +35,7 @@ const content: ContentSet = {
   ],
   encounters: kinds.map((kind): EncounterDef => ({ id: kind, act: 1, kind, enemies: ['rat'] })),
   relics: [],
+  events: [],
   completePools: [],
 };
 

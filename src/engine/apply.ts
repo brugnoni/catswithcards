@@ -3,6 +3,7 @@
 import { playCard } from './combat/effects';
 import { startFight } from './combat/setup';
 import { endTurn } from './combat/turn';
+import { chooseEventOption } from './run/events';
 import { campfire, type CampfireChoice } from './run/campfire';
 import { buyCard, buyRemoval, shop } from './run/vendor';
 import { chooseNode, finishNode, settleRun, startRun, takeReward } from './run/run';
@@ -18,6 +19,7 @@ export type Action =
   | { type: 'finishNode' }
   | { type: 'takeReward'; index: number }
   | ({ type: 'campfire' } & CampfireChoice)
+  | { type: 'chooseEventOption'; choice: number }
   | { type: 'buyCard'; index: number }
   | { type: 'buyRemoval'; deckIndex: number };
 
@@ -46,6 +48,8 @@ export function apply(state: GameState, action: Action, content: ContentSet): Ga
       return takeReward(state, action.index);
     case 'campfire':
       return campfire(state, action, content);
+    case 'chooseEventOption':
+      return chooseEventOption(state, action.choice, content);
     case 'buyCard':
       return shop(state, (run) => buyCard(run, action.index, content));
     case 'buyRemoval':
