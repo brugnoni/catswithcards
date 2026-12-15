@@ -24,7 +24,11 @@ test('buying an unlock takes its Fish and it is still owned after a reload', asy
   await page.goto('./');
   await page.getByRole('button', { name: 'Collection' }).click();
   await expect(page.getByText('An open window')).toBeVisible();
-  await page.getByRole('button', { name: 'Buy for 50 Fish' }).focus();
+  await page
+    .getByRole('listitem')
+    .filter({ hasText: 'Friendly Neighbors' })
+    .getByRole('button', { name: 'Buy for 50 Fish' })
+    .focus();
   await page.keyboard.press('Enter');
   await expect(page.getByText('Owned')).toBeVisible();
   await expect(page.getByText('Your Fish: 10')).toBeVisible();
@@ -56,7 +60,12 @@ test('an unlock that costs too much is disabled and shows its price', async ({ p
   }, SAVE_VERSION);
   await page.goto('./');
   await page.getByRole('button', { name: 'Collection' }).click();
-  await expect(page.getByRole('button', { name: 'Buy for 50 Fish' })).toBeDisabled();
+  await expect(
+    page
+      .getByRole('listitem')
+      .filter({ hasText: 'Friendly Neighbors' })
+      .getByRole('button', { name: 'Buy for 50 Fish' }),
+  ).toBeDisabled();
 });
 
 test('the Achievements tab lists all of them with their condition, earned or not', async ({

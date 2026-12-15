@@ -8,6 +8,12 @@ export const unlocks: readonly UnlockDef[] = [
     cards: [],
   },
   {
+    id: 'nightWalk',
+    price: 50,
+    events: ['moonlitRoof', 'ravensBargain', 'stormDrain', 'nightMarket'],
+    cards: [],
+  },
+  {
     id: 'whitePack',
     price: 60,
     events: [],

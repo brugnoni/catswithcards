@@ -155,4 +155,67 @@ export const events: readonly EventDef[] = [
       { outcomes: [{ chance: 100, ops: [] }] },
     ],
   },
+  // Night Walk (an unlock).
+  {
+    id: 'moonlitRoof',
+    choices: [
+      {
+        outcomes: [
+          { chance: 70, ops: [{ op: 'upgradeRandom' }] },
+          { chance: 30, ops: [{ op: 'damage', cat: 'random', amount: 6 }] },
+        ],
+      },
+      { outcomes: [{ chance: 100, ops: [{ op: 'heal', cat: 'random', amount: 10 }] }] },
+    ],
+  },
+  {
+    id: 'ravensBargain',
+    choices: [
+      {
+        outcomes: [
+          {
+            chance: 100,
+            ops: [{ op: 'damage', cat: 'random', amount: 12 }, { op: 'gainRelic' }],
+          },
+        ],
+      },
+      { cost: 80, outcomes: [{ chance: 100, ops: [{ op: 'gainRelic' }] }] },
+      { outcomes: [{ chance: 100, ops: [] }] },
+    ],
+  },
+  {
+    id: 'stormDrain',
+    choices: [
+      {
+        outcomes: [
+          { chance: 55, ops: [{ op: 'addCard', cardId: 'colorless.ninthLife' }] },
+          { chance: 45, ops: [{ op: 'addCard', cardId: 'curse.hairball' }] },
+        ],
+      },
+      {
+        outcomes: [
+          { chance: 100, ops: [{ op: 'removeCard' }, { op: 'damage', cat: 'random', amount: 5 }] },
+        ],
+      },
+      { outcomes: [{ chance: 100, ops: [] }] },
+    ],
+  },
+  {
+    id: 'nightMarket',
+    choices: [
+      {
+        cost: 40,
+        outcomes: [{ chance: 100, ops: [{ op: 'addCard', cardId: 'colorless.bigStretch' }] }],
+      },
+      {
+        // The 30 gold bet is paid first, so a win returns it with the 70 gold prize.
+        cost: 30,
+        outcomes: [
+          { chance: 45, ops: [{ op: 'gold', amount: 100 }] },
+          { chance: 55, ops: [] },
+        ],
+      },
+      { outcomes: [{ chance: 100, ops: [] }] },
+    ],
+  },
 ];
