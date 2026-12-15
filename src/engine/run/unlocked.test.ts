@@ -9,7 +9,12 @@ import { offered } from './unlocked';
 const PACKS = content.unlocks.filter((u) => u.cards.length > 0);
 
 describe.each(PACKS)('offered cards of $id', ({ id: unlock, cards }) => {
-  const color = cards[0]!.split('.')[0] as Color;
+  // A multicolor pack is rolled by a party holding both colors of its first card.
+  const prefix = cards[0]!.split('.')[0]!;
+  const party: Color[] =
+    prefix === 'multi'
+      ? [...content.cards.find((c) => c.id === cards[0])!.colors]
+      : [prefix as Color];
 
   it('keeps the cards out until the Run owns the unlock', () => {
     const ids = (unlocks: string[]) => offered(content, unlocks).cards.map((c) => c.id);
@@ -25,8 +30,8 @@ describe.each(PACKS)('offered cards of $id', ({ id: unlock, cards }) => {
       const ids = new Set<string>();
       for (let i = 0; i < 300; i++) {
         const streams = createStreams(`seed${i}`);
-        rollCards(streams, [color], 'elite', 3, pool)[0].forEach((id) => ids.add(id));
-        rollStock(streams, [color], [], pool)[0].cards.forEach((id) => ids.add(id));
+        rollCards(streams, party, 'elite', 3, pool)[0].forEach((id) => ids.add(id));
+        rollStock(streams, party, [], pool)[0].cards.forEach((id) => ids.add(id));
       }
       return ids;
     };

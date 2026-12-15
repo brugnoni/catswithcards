@@ -116,12 +116,29 @@ describe('content', () => {
     expect(offered(['white', 'red']).some((id) => id.startsWith('black.'))).toBe(false);
   });
 
-  it('has exactly one multicolor card for each of the 10 color pairs', () => {
-    const pairs = content.cards
-      .filter((card) => card.colors.length === 2)
-      .map((card) => [...card.colors].sort().join('+'));
-    expect(pairs).toHaveLength(10);
-    expect(new Set(pairs).size).toBe(10);
+  it('has two multicolor cards for each of the 10 color pairs, with different owners', () => {
+    const pairs = new Map<string, string[]>();
+    for (const card of content.cards.filter((c) => c.colors.length === 2)) {
+      const key = [...card.colors].sort().join('+');
+      pairs.set(key, [...(pairs.get(key) ?? []), card.colors[0]!]);
+    }
+    expect(pairs.size).toBe(10);
+    for (const owners of pairs.values()) expect(new Set(owners).size).toBe(2);
+  });
+
+  it('makes the Black cat pay for Martyr and lets every cat gain its block', () => {
+    const martyr = cardDef(content, 'multi.martyr');
+    expect(martyr.target).toBe('allAllies');
+    expect(martyr.effects).toEqual([
+      { op: 'block', amount: 6 },
+      { op: 'sacrifice', amount: 3 },
+    ]);
+    const cats = (black: number): CatState[] => [
+      { color: 'black' as const, hp: black, maxHp: 9, block: 0, statuses: {} },
+      { color: 'white' as const, hp: 1, maxHp: 9, block: 0, statuses: {} },
+    ];
+    expect(canPlay(cats(4), martyr)).toBe(true);
+    expect(canPlay(cats(3), martyr)).toBe(false);
   });
 
   it('offers a multicolor card only to a party with both colors, and plays it only while both stand', () => {
