@@ -1,5 +1,9 @@
 import type { CatState, EnemyState, Statuses } from '../state';
 
+/** Extra damage an enemy's attacks do: Strength from buffs and Enraged from the turn-12 rule. */
+export const damageBonus = (statuses: Statuses) =>
+  (statuses.strength ?? 0) + (statuses.enraged ?? 0);
+
 /** Weak on the attacker and Exposed on the unit scale the damage; block absorbs it first. */
 export function hit<T extends CatState | EnemyState>(
   unit: T,

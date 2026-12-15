@@ -136,6 +136,7 @@ export const es: Record<string, string> = {
   'status.poison': 'Veneno',
   'status.regen': 'Regeneración',
   'status.enraged': 'Enfurecido',
+  'status.strength': 'Fuerza',
   'status.grow': 'Crecer',
   'status.scorch': 'Chamuscado',
   'intent.attack': 'Ataca {amount} → {cat}',

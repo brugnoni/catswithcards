@@ -77,7 +77,8 @@ The draw pile reshuffles from the discard pile with the `shuffle` stream when em
 - A fight has 1 to 3 enemies. Each enemy follows a data-defined pattern (fixed sequence, weighted choice, or HP-threshold switch).
 - **Intent types:** attack one cat, attack all cats, block, buff self, debuff a cat, add a curse card to the draw pile.
 - The target of a single-target intent is chosen with the `ai` stream when announced, and shown. Taunt overrides it. If the target falls before the intent resolves, a standing cat is chosen with the `ai` stream.
-- **Enrage:** from turn 12, every enemy gains Enraged: +2 damage per turn, cumulative *(tune)*.
+- **Strength:** a buff-self intent gives the enemy Strength: +N damage on its attacks, cumulative, never decays.
+- **Enrage:** from turn 12, every enemy gains Enraged: +2 damage per turn, cumulative *(tune)*. Strength and Enraged add together.
 
 ### Falling and reviving
 
