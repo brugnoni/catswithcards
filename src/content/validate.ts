@@ -1,0 +1,137 @@
+import type { CardDef, Color, ContentSet, Effect, IntentDef, Pattern } from '../engine/types';
+
+const POOL_RARITIES = { common: 12, uncommon: 9, rare: 4 } as const;
+const POOL_MINIMUMS = { damage: 4, block: 3, heal: 2, draw: 3 } as const;
+const MAX = 999;
+
+/** Readable problems in a content set; empty when it is valid. `catalog` maps translation keys to text. */
+export function validate(content: ContentSet, catalog: Readonly<Record<string, string>>): string[] {
+  const errors: string[] = [];
+
+  const range = (where: string, what: string, value: number, min: number, max = MAX) => {
+    if (!Number.isInteger(value) || value < min || value > max)
+      errors.push(`${where}: ${what} is ${value}, expected ${min} to ${max}`);
+  };
+  const unique = (kind: string, ids: readonly string[]) => {
+    const seen = new Set<string>();
+    for (const id of ids) {
+      if (seen.has(id)) errors.push(`duplicate ${kind} id "${id}"`);
+      seen.add(id);
+    }
+  };
+  const translated = (key: string) => {
+    if (!Object.hasOwn(catalog, key)) errors.push(`missing translation key "${key}"`);
+  };
+
+  const cards = new Map(content.cards.map((card) => [card.id, card]));
+  const enemyIds = new Set(content.enemies.map((enemy) => enemy.id));
+
+  unique(
+    'cat',
+    content.cats.map((cat) => cat.color),
+  );
+  unique(
+    'card',
+    content.cards.map((card) => card.id),
+  );
+  unique(
+    'enemy',
+    content.enemies.map((enemy) => enemy.id),
+  );
+  unique(
+    'encounter',
+    content.encounters.map((encounter) => encounter.id),
+  );
+
+  for (const cat of content.cats) {
+    const where = `cat ${cat.color}`;
+    translated(`cat.${cat.color}.name`);
+    range(where, 'base HP', cat.baseHp, 1);
+    for (const id of [cat.basicAttack, cat.basicBlock, cat.signature])
+      if (!cards.has(id)) errors.push(`${where}: unknown card "${id}"`);
+  }
+
+  const effects = (where: string, list: readonly Effect[]) => {
+    for (const effect of list) range(where, `${effect.op} amount`, effect.amount, 1);
+  };
+  for (const card of content.cards) {
+    const where = `card ${card.id}`;
+    translated(`card.${card.id}.name`);
+    checkId(card, errors);
+    if (card.colors.length > 2 || new Set(card.colors).size !== card.colors.length)
+      errors.push(`${where}: colors must be at most 2 distinct colors`);
+    if (card.type === 'curse' && card.colors.length > 0)
+      errors.push(`${where}: a curse has no color`);
+    range(where, 'cost', card.cost, 0, 5);
+    effects(where, card.effects);
+    if (card.upgrade?.cost !== undefined) range(`${where}+`, 'cost', card.upgrade.cost, 0, 5);
+    effects(`${where}+`, card.upgrade?.effects ?? []);
+  }
+
+  const intent = (where: string, def: IntentDef) => {
+    if (def.type !== 'addCurse') range(where, `${def.type} amount`, def.amount, 1);
+    else if (cards.get(def.cardId)?.type !== 'curse')
+      errors.push(`${where}: "${def.cardId}" is not a curse card`);
+  };
+  const pattern = (where: string, def: Pattern) => {
+    if (def.kind === 'threshold') {
+      range(where, 'HP threshold percent', def.belowHpPercent, 1, 99);
+      pattern(where, def.above);
+      pattern(where, def.below);
+      return;
+    }
+    if ((def.kind === 'sequence' ? def.intents : def.choices).length === 0)
+      errors.push(`${where}: empty pattern`);
+    if (def.kind === 'sequence') for (const step of def.intents) intent(where, step);
+    else
+      for (const choice of def.choices) {
+        range(where, 'weight', choice.weight, 1);
+        intent(where, choice.intent);
+      }
+  };
+  for (const enemy of content.enemies) {
+    const where = `enemy ${enemy.id}`;
+    translated(`enemy.${enemy.id}.name`);
+    range(where, 'minimum HP', enemy.hp.min, 1);
+    range(where, 'maximum HP', enemy.hp.max, enemy.hp.min);
+    pattern(where, enemy.pattern);
+  }
+
+  for (const encounter of content.encounters) {
+    const where = `encounter ${encounter.id}`;
+    range(where, 'enemy count', encounter.enemies.length, 1, 3);
+    for (const id of encounter.enemies)
+      if (!enemyIds.has(id)) errors.push(`${where}: unknown enemy "${id}"`);
+  }
+
+  for (const color of content.completePools) errors.push(...quotaErrors(color, content.cards));
+
+  return errors;
+}
+
+/** `<color>.<camelName>`, `colorless.<name>` or `curse.<name>`; a multicolor card takes either color. */
+function checkId(card: CardDef, errors: string[]) {
+  const prefixes: readonly string[] =
+    card.type === 'curse' ? ['curse'] : card.colors.length === 0 ? ['colorless'] : card.colors;
+  const [prefix = '', name = '', ...rest] = card.id.split('.');
+  if (!prefixes.includes(prefix) || !/^[a-z][a-zA-Z0-9]*$/.test(name) || rest.length > 0)
+    errors.push(`card ${card.id}: id must be ${prefixes.join(' or ')}.<camelName>`);
+}
+
+function quotaErrors(color: Color, cards: readonly CardDef[]): string[] {
+  const pool = cards.filter(
+    (card) => card.colors.length === 1 && card.colors[0] === color && card.rarity !== 'basic',
+  );
+  const errors: string[] = [];
+  for (const [rarity, expected] of Object.entries(POOL_RARITIES)) {
+    const count = pool.filter((card) => card.rarity === rarity).length;
+    if (count !== expected)
+      errors.push(`${color} pool: ${count} ${rarity} cards, expected ${expected}`);
+  }
+  for (const [tag, minimum] of Object.entries(POOL_MINIMUMS)) {
+    const count = pool.filter((card) => card.tags.some((t) => t === tag)).length;
+    if (count < minimum)
+      errors.push(`${color} pool: ${count} ${tag} cards, expected at least ${minimum}`);
+  }
+  return errors;
+}

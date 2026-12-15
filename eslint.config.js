@@ -10,4 +10,12 @@ export default defineConfig(
   tseslint.configs.recommended,
   reactHooks.configs.flat.recommended,
   prettier,
+  {
+    // The engine is pure: randomness comes from seeded streams and time is passed in.
+    files: ['src/engine/**'],
+    rules: {
+      'no-restricted-globals': ['error', 'Date', 'performance'],
+      'no-restricted-properties': ['error', { object: 'Math', property: 'random' }],
+    },
+  },
 );
