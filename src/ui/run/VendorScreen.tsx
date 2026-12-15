@@ -5,6 +5,7 @@ import { cardDef } from '../../engine/run/upgrade';
 import { price, removalPrice } from '../../engine/run/vendor';
 import type { Run } from '../../engine/state';
 import { Cards, type T } from './DeckView';
+import { RelicChoices } from './RelicBar';
 
 export function VendorScreen({ run, dispatch, t }: { run: Run; dispatch: Dispatch<Action>; t: T }) {
   const [removing, setRemoving] = useState(false);
@@ -33,6 +34,12 @@ export function VendorScreen({ run, dispatch, t }: { run: Run; dispatch: Dispatc
             note={(id) => t('ui.gold', { amount: price(cardDef(content, id)) })}
             enabled={(id) => price(cardDef(content, id)) <= run.gold}
             onPick={(index) => dispatch({ type: 'buyCard', index })}
+          />
+          <RelicChoices
+            ids={run.vendor?.relics ?? []}
+            t={t}
+            gold={run.gold}
+            onPick={(index) => dispatch({ type: 'buyRelic', index })}
           />
           <div className="choices">
             <button
