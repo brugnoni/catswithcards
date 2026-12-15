@@ -1,0 +1,39 @@
+import { hit } from '../../engine/combat/damage';
+import { intentTarget } from '../../engine/combat/enemy';
+import type { CatState, EnemyState } from '../../engine/state';
+import { Vitals, type T } from './CatView';
+import { Sprite } from './Sprite';
+
+/** The announced intent in words, with the damage it would do now. */
+function intentText(enemy: EnemyState, cats: readonly CatState[], t: T) {
+  const def = enemy.intent!.def;
+  if (def.type === 'addCurse') return t('intent.addCurse');
+  if (def.type === 'debuff')
+    return t('intent.debuff', { status: t(`status.${def.status}`), amount: def.amount });
+  if (def.type !== 'attack' && def.type !== 'attackAll')
+    return t(`intent.${def.type}`, { amount: def.amount });
+  const target = def.type === 'attack' ? cats[intentTarget(cats, enemy.intent!) ?? -1] : undefined;
+  const probe = { ...enemy, hp: 999, block: 0, statuses: target?.statuses ?? {} };
+  const amount = 999 - hit(probe, def.amount + (enemy.statuses.enraged ?? 0), enemy.statuses).hp;
+  return target
+    ? t('intent.attack', { amount, cat: t(`cat.${target.color}.name`) })
+    : t('intent.attackAll', { amount });
+}
+
+interface Props {
+  enemy: EnemyState;
+  cats: readonly CatState[];
+  t: T;
+}
+
+export function EnemyView({ enemy, cats, t }: Props) {
+  const name = t(`enemy.${enemy.id}.name`);
+  return (
+    <div className="unit">
+      <span className="intent">{enemy.intent && enemy.hp > 0 && intentText(enemy, cats, t)}</span>
+      <Sprite art={`enemies/${enemy.id}`} label={name} />
+      <strong>{name}</strong>
+      <Vitals unit={enemy} t={t} />
+    </div>
+  );
+}

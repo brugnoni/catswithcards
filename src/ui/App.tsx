@@ -1,29 +1,24 @@
-import { useReducer } from 'react';
-import { content } from '../content';
-import { apply, type Action } from '../engine/apply';
-import { createGame, type GameState } from '../engine/state';
 import { createT, detectLanguage } from '../i18n/t';
+import { CombatScreen } from './combat/CombatScreen';
 import { MapScreen } from './map/MapScreen';
 import { CampfireScreen } from './run/CampfireScreen';
 import { DeckView } from './run/DeckView';
 import { RewardScreen } from './run/RewardScreen';
 import { VendorScreen } from './run/VendorScreen';
+import { useGame } from './useGame';
 
 const lang = detectLanguage(navigator.language);
 const t = createT(lang);
 document.documentElement.lang = lang;
-
-const reducer = (state: GameState, action: Action) => apply(state, action, content);
+const seed = String(Date.now());
 
 export function App() {
   // A fixed party until the party select screen exists.
-  const [{ run, fight }, dispatch] = useReducer(reducer, null, () =>
-    reducer(createGame('app'), {
-      type: 'startRun',
-      party: ['white', 'red', 'green'],
-      seed: String(Date.now()),
-    }),
-  );
+  const [{ run, fight }, dispatch] = useGame({
+    type: 'startRun',
+    party: ['white', 'red', 'green'],
+    seed,
+  });
 
   const screen = () => {
     if (!run) return null;
@@ -32,7 +27,7 @@ export function App() {
     const node = run.map[run.position!.floor - 1]![run.position!.column]!.kind;
     if (node === 'campfire') return <CampfireScreen run={run} dispatch={dispatch} t={t} />;
     if (node === 'vendor') return <VendorScreen run={run} dispatch={dispatch} t={t} />;
-    return <p>{t('ui.nodePending')}</p>;
+    return fight && <CombatScreen fight={fight} t={t} />;
   };
 
   return (
