@@ -99,4 +99,60 @@ export const events: readonly EventDef[] = [
       { outcomes: [{ chance: 100, ops: [] }] },
     ],
   },
+  {
+    id: 'openWindow',
+    choices: [
+      {
+        outcomes: [
+          { chance: 60, ops: [{ op: 'gainRelic' }] },
+          { chance: 40, ops: [{ op: 'startFight', encounter: 'fight' }] },
+        ],
+      },
+      { outcomes: [{ chance: 100, ops: [] }] },
+    ],
+  },
+  {
+    id: 'grandmasKitchen',
+    choices: [
+      { outcomes: [{ chance: 100, ops: [{ op: 'heal', cat: 'random', amount: 14 }] }] },
+      {
+        outcomes: [
+          { chance: 65, ops: [{ op: 'gold', amount: 45 }] },
+          { chance: 35, ops: [{ op: 'damage', cat: 'random', amount: 8 }] },
+        ],
+      },
+      { outcomes: [{ chance: 100, ops: [] }] },
+    ],
+  },
+  {
+    id: 'oldTomcat',
+    choices: [
+      { cost: 30, outcomes: [{ chance: 100, ops: [{ op: 'upgradeRandom' }] }] },
+      { outcomes: [{ chance: 100, ops: [{ op: 'startFight', encounter: 'fight' }] }] },
+      { outcomes: [{ chance: 100, ops: [] }] },
+    ],
+  },
+  {
+    id: 'closedPetShop',
+    choices: [
+      {
+        outcomes: [
+          {
+            chance: 100,
+            ops: [
+              { op: 'addCard', cardId: 'colorless.treat' },
+              { op: 'addCard', cardId: 'curse.hairball' },
+            ],
+          },
+        ],
+      },
+      {
+        outcomes: [
+          { chance: 50, ops: [{ op: 'gainRelic' }] },
+          { chance: 50, ops: [{ op: 'addCard', cardId: 'curse.hairball' }] },
+        ],
+      },
+      { outcomes: [{ chance: 100, ops: [] }] },
+    ],
+  },
 ];

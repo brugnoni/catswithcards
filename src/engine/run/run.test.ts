@@ -37,6 +37,7 @@ const content: ContentSet = {
   relics: [],
   events: [],
   completePools: [],
+  unlocks: [],
 };
 
 const act = (state: GameState, action: Action) => apply(state, action, content);

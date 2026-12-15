@@ -127,6 +127,19 @@ describe('run save', () => {
       settings: { language: 'es' },
       finishedRun: true,
       fish: 0,
+      unlocks: [],
+    });
+  });
+
+  it('upgrades a version-6 Run and profile with the unlocks they lacked', () => {
+    const state = inFight();
+    const v6 = { version: 6, state: { ...state, run: { ...state.run!, unlocks: undefined } } };
+    expect(loadRun(memory({ [RUN_KEY]: JSON.stringify(v6) }))!.run!.unlocks).toEqual([]);
+    const profile = { version: 6, profile: { settings: {}, fish: 9 } };
+    expect(loadProfile(memory({ [PROFILE_KEY]: JSON.stringify(profile) }))).toEqual({
+      settings: {},
+      fish: 9,
+      unlocks: [],
     });
   });
 
@@ -167,16 +180,16 @@ describe('run save', () => {
 describe('profile save', () => {
   it('round-trips the settings and rejects other shapes', () => {
     const storage = memory();
-    saveProfile(storage, { settings: { language: 'es' }, fish: 3 });
-    expect(loadProfile(storage)).toEqual({ settings: { language: 'es' }, fish: 3 });
-    saveProfile(storage, { settings: {}, finishedRun: true, fish: 0 });
-    expect(loadProfile(storage)).toEqual({ settings: {}, finishedRun: true, fish: 0 });
+    saveProfile(storage, { settings: { language: 'es' }, fish: 3, unlocks: [] });
+    expect(loadProfile(storage)).toEqual({ settings: { language: 'es' }, fish: 3, unlocks: [] });
+    saveProfile(storage, { settings: {}, finishedRun: true, fish: 0, unlocks: [] });
+    expect(loadProfile(storage)).toEqual({ settings: {}, finishedRun: true, fish: 0, unlocks: [] });
     expect(
       loadProfile(
         memory({
           [PROFILE_KEY]: JSON.stringify({
             version: SAVE_VERSION,
-            profile: { settings: {}, finishedRun: 'yes', fish: 0 },
+            profile: { settings: {}, finishedRun: 'yes', fish: 0, unlocks: [] },
           }),
         }),
       ),

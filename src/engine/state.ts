@@ -81,6 +81,8 @@ export interface Run {
   /** Elites and bosses beaten over all acts; the map only holds the current act. */
   elites: number;
   bosses: number;
+  /** Ids of the unlocks owned when the Run started; a later purchase never reaches it. */
+  unlocks: readonly string[];
   inNode: boolean;
   /** The column entered on each floor so far, for the map. */
   visited: readonly number[];

@@ -141,6 +141,7 @@ export function validate(content: ContentSet, catalog: Readonly<Record<string, s
     range(where, 'choice count', event.choices.length, 2, 3);
     event.choices.forEach((choice, i) => {
       translated(`event.${event.id}.choice.${i}`);
+      if (choice.cost !== undefined) range(where, `choice ${i} cost`, choice.cost, 1);
       const total = choice.outcomes.reduce((sum, outcome) => sum + outcome.chance, 0);
       if (total !== 100) errors.push(`${where}: choice ${i} chances sum to ${total}, expected 100`);
       for (const { chance, ops } of choice.outcomes) {
@@ -153,6 +154,24 @@ export function validate(content: ContentSet, catalog: Readonly<Record<string, s
         }
       }
     });
+  }
+
+  unique(
+    'unlock',
+    content.unlocks.map((unlock) => unlock.id),
+  );
+  const owner = new Map<string, string>();
+  for (const unlock of content.unlocks) {
+    const where = `unlock ${unlock.id}`;
+    translated(`unlock.${unlock.id}.name`);
+    range(where, 'price', unlock.price, 1);
+    for (const id of unlock.events) {
+      if (!content.events.some((event) => event.id === id))
+        errors.push(`${where}: unknown event "${id}"`);
+      else if (owner.has(id))
+        errors.push(`event ${id} is in two unlocks: ${owner.get(id)}, ${unlock.id}`);
+      owner.set(id, unlock.id);
+    }
   }
 
   for (const color of content.completePools) errors.push(...quotaErrors(color, content.cards));

@@ -39,6 +39,7 @@ const contentFor = (pattern: Pattern, enemies = 1): ContentSet => ({
   relics: [],
   events: [],
   completePools: [],
+  unlocks: [],
 });
 
 function setup(pattern: Pattern, { seed = 'seed', enemies = 1 } = {}) {

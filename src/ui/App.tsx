@@ -1,9 +1,10 @@
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import type { Color } from '../engine/types';
 import { createT, detectLanguage, type Lang } from '../i18n/t';
-import { payout, payRun } from '../progress/progress';
+import { buyUnlock, payout, payRun } from '../progress/progress';
 import type { Run } from '../engine/state';
 import { loadProfile, saveProfile, type Profile } from '../save/save';
+import { CollectionScreen } from './CollectionScreen';
 import { CombatScreen } from './combat/CombatScreen';
 import './combat/combat.css';
 import { MapScreen } from './map/MapScreen';
@@ -25,7 +26,7 @@ const runSeed = () => new URLSearchParams(window.location.search).get('seed') ??
 export function App() {
   const [storage] = useState(browserStorage);
   const [loaded] = useState<Profile>(
-    () => (storage && loadProfile(storage)) || { settings: {}, fish: 0 },
+    () => (storage && loadProfile(storage)) || { settings: {}, fish: 0, unlocks: [] },
   );
   const [profile, setProfile] = useState(loaded);
   // Only a changed profile is written: an unreadable save is never overwritten by the default.
@@ -40,6 +41,7 @@ export function App() {
     setProfile((prev) => ({ ...prev, settings: { ...prev.settings, language } }));
   };
   const [settings, setSettings] = useState(false);
+  const [collection, setCollection] = useState(false);
   const t = useMemo(() => createT(lang), [lang]);
   useEffect(() => {
     document.documentElement.lang = lang;
@@ -58,11 +60,13 @@ export function App() {
   // In a fight Esc cancels the selected card instead.
   useEffect(() => {
     const onKey = (event: KeyboardEvent) => {
-      if (event.key === 'Escape' && !fighting) setSettings((open) => !open);
+      if (event.key !== 'Escape') return;
+      if (collection) setCollection(false);
+      else if (!fighting) setSettings((open) => !open);
     };
     window.addEventListener('keydown', onKey);
     return () => window.removeEventListener('keydown', onKey);
-  }, [fighting]);
+  }, [fighting, collection]);
   // The party screen unmounts while Settings is open, so its choice lives here.
   const [party, setParty] = useState<Color[]>(() => (profile.finishedRun ? [] : ['white']));
   const [suggesting, setSuggesting] = useState(!profile.finishedRun);
@@ -77,7 +81,7 @@ export function App() {
       setProfile((prev) => payRun(prev, game));
       dispatch({ type: 'abandon' });
     }
-    dispatch({ type: 'startRun', party: chosen, seed: runSeed() });
+    dispatch({ type: 'startRun', party: chosen, seed: runSeed(), unlocks: profile.unlocks });
     setParty([]);
     setSuggesting(false);
     setAgain(false);
@@ -95,6 +99,7 @@ export function App() {
           suggesting={suggesting}
           confirming={confirming}
           onConfirming={setConfirming}
+          onCollection={() => setCollection(true)}
           onChange={(next) => {
             setParty(next);
             setSuggesting(false);
@@ -134,6 +139,13 @@ export function App() {
       <h1>{t('ui.title')}</h1>
       {settings ? (
         <Settings lang={lang} t={t} onChange={changeLanguage} onClose={() => setSettings(false)} />
+      ) : collection ? (
+        <CollectionScreen
+          profile={profile}
+          t={t}
+          onBuy={(unlock) => setProfile((prev) => buyUnlock(prev, unlock))}
+          onClose={() => setCollection(false)}
+        />
       ) : (
         screen()
       )}

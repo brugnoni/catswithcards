@@ -33,6 +33,7 @@ const content: ContentSet = {
   relics: [],
   events: [],
   completePools: [],
+  unlocks: [],
 };
 
 /** A one-cat Run standing in the floor 7 campfire with the given HP. */

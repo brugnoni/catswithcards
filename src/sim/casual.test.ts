@@ -93,6 +93,16 @@ describe('casual Run decisions', () => {
     expect(decide(done)).toEqual({ type: 'finishNode' });
   });
 
+  it('never picks an event choice it cannot pay for', () => {
+    const base = inNode('event');
+    const at = (gold: number) => ({
+      ...base,
+      run: { ...base.run!, event: 'oldTomcat', gold },
+    });
+    expect(decide(at(0))).not.toEqual({ type: 'chooseEventOption', choice: 0 });
+    expect(decide(at(100))).toEqual({ type: 'chooseEventOption', choice: 0 });
+  });
+
   it('takes an offered relic', () => {
     expect(decide(inNode('elite', { relicReward: ['woolBlanket'] }))).toEqual({
       type: 'takeRelic',

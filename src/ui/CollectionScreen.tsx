@@ -1,0 +1,42 @@
+import { content } from '../content';
+import type { UnlockDef } from '../engine/types';
+import type { Profile } from '../save/save';
+import type { T } from './run/DeckView';
+
+interface Props {
+  profile: Profile;
+  t: T;
+  onBuy: (unlock: UnlockDef) => void;
+  onClose: () => void;
+}
+
+/** The Collection. Only the Unlocks tab exists so far; Achievements and Cosmetics come later. */
+export function CollectionScreen({ profile, t, onBuy, onClose }: Props) {
+  return (
+    <main className="node-screen">
+      <h2>{t('ui.collection')}</h2>
+      <p>{t('ui.fishTotal', { total: profile.fish })}</p>
+      <ul>
+        {content.unlocks.map((unlock) => {
+          const owned = profile.unlocks.includes(unlock.id);
+          return (
+            <li key={unlock.id}>
+              <h3>{t(`unlock.${unlock.id}.name`)}</h3>
+              <p>{unlock.events.map((id) => t(`event.${id}.name`)).join(', ')}</p>
+              {owned ? (
+                <p>{t('ui.owned')}</p>
+              ) : (
+                <button disabled={profile.fish < unlock.price} onClick={() => onBuy(unlock)}>
+                  {t('ui.buy', { price: unlock.price })}
+                </button>
+              )}
+            </li>
+          );
+        })}
+      </ul>
+      <button autoFocus onClick={onClose}>
+        {t('ui.close')}
+      </button>
+    </main>
+  );
+}

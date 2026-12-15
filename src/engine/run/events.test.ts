@@ -137,3 +137,43 @@ describe('events', () => {
     expect(Math.abs((first / SEEDS) * 100 - 60)).toBeLessThan(2);
   });
 });
+
+describe('unlocked events', () => {
+  const NEIGHBORS = real.unlocks[0]!.events;
+  const only = (unlocks: string[]) => {
+    const content = { ...real, events: real.events.filter((e) => NEIGHBORS.includes(e.id)) };
+    const begin = apply(
+      createGame('u'),
+      { type: 'startRun', party: ['white'], seed: 'u', unlocks },
+      content,
+    );
+    const run = { ...begin.run!, map: [[{ kind: 'event' as const, next: [] }]] };
+    return apply({ ...begin, run }, { type: 'chooseNode', column: 0 }, content);
+  };
+
+  it('never meets the unlock events without it, and can with it', () => {
+    expect(run(only([]))).toMatchObject({ inNode: false, event: null });
+    expect(NEIGHBORS).toContain(run(only(['friendlyNeighbors'])).event);
+  });
+
+  it('keeps an event working once it is in the Run, and offers all of them by default', () => {
+    const state = only(['friendlyNeighbors']);
+    expect(run(apply(state, { type: 'chooseEventOption', choice: 2 }, real)).eventResult).toEqual({
+      choice: 2,
+      outcome: 0,
+    });
+    const all = apply(createGame('d'), { type: 'startRun', party: ['white'], seed: 'd' }, real);
+    expect(run(all).unlocks).toEqual(['friendlyNeighbors']);
+  });
+
+  it('takes the gold of a paid choice, and refuses it without enough gold', () => {
+    const content = {
+      ...real,
+      events: [{ id: 'e', choices: [{ cost: 30, outcomes: [{ chance: 100, ops: [] }] }] }],
+    };
+    const state = atEvent(content);
+    expect(run(choose(state, content)).gold).toBe(10);
+    const poor = { ...state, run: { ...run(state), gold: 29 } };
+    expect(choose(poor, content)).toBe(poor);
+  });
+});

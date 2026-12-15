@@ -56,15 +56,17 @@ export function EventScreen({ run, dispatch, t }: Props) {
         </>
       ) : (
         <div className="choices">
-          {choices.map(({ outcomes }, choice) => (
+          {choices.map(({ outcomes, cost = 0 }, choice) => (
             <button
               key={choice}
               autoFocus={choice === 0}
+              disabled={cost > run.gold}
               onClick={() => dispatch({ type: 'chooseEventOption', choice })}
             >
               {t(`event.${event.id}.choice.${choice}`)}
               <br />
               <small>
+                {cost > 0 && `${t('event.cost', { amount: cost })} · `}
                 {outcomes
                   .map(
                     ({ chance, ops }) =>

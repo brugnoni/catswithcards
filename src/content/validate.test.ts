@@ -37,6 +37,7 @@ const content = (over: Partial<ContentSet> = {}): ContentSet => ({
   relics: [],
   events: [],
   completePools: [],
+  unlocks: [],
   ...over,
 });
 
@@ -195,6 +196,36 @@ describe('validate', () => {
     ],
   ])('reports a bad %s', (_, over, error) => {
     expect(errorsFor(over)).toEqual([error]);
+  });
+
+  describe('unlocks', () => {
+    const event = (id: string) => ({ id, choices: [{ outcomes: [{ chance: 100, ops: [] }] }] });
+    const two = [event('a'), event('b'), event('c')].map((e) => ({
+      ...e,
+      choices: [...e.choices, ...e.choices],
+    }));
+    const unlock = (id: string, events: string[], price = 10) => ({ id, price, events });
+    const check = (unlocks: ContentSet['unlocks']) => {
+      const set = content({ events: two, unlocks });
+      return validate(set, {
+        ...catalogFor(set),
+        ...Object.fromEntries(unlocks.map((u) => [`unlock.${u.id}.name`, 'x'])),
+      });
+    };
+
+    it('accepts a valid unlock, and rejects an unknown event, a shared one and a bad price', () => {
+      expect(check([unlock('u', ['a'])])).toEqual([]);
+      expect(check([unlock('u', ['zzz'])])).toEqual(['unlock u: unknown event "zzz"']);
+      expect(check([unlock('u', ['a']), unlock('v', ['a', 'b'])])).toEqual([
+        'event a is in two unlocks: u, v',
+      ]);
+      expect(check([unlock('u', ['a'], 0)])).toEqual(['unlock u: price is 0, expected 1 to 999']);
+    });
+
+    it('reports a missing name', () => {
+      const set = content({ events: two, unlocks: [unlock('u', ['a'])] });
+      expect(validate(set, catalogFor(set))).toEqual(['missing translation key "unlock.u.name"']);
+    });
   });
 
   it('reports each missing translation key', () => {

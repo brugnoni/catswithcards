@@ -37,6 +37,7 @@ const content: ContentSet = {
   relics: [],
   events: [],
   completePools: [],
+  unlocks: [],
 };
 
 const inRun = (): GameState =>

@@ -168,8 +168,9 @@ describe('content', () => {
 });
 
 describe('events', () => {
-  it('has about 8 events, each with a choice that cannot hurt', () => {
-    expect(content.events).toHaveLength(8);
+  it('has 8 events from the start and 4 more in Friendly Neighbors, each with a choice that cannot hurt', () => {
+    expect(content.events).toHaveLength(8 + content.unlocks.flatMap((u) => u.events).length);
+    expect(content.unlocks.flatMap((u) => u.events)).toHaveLength(4);
     const harmless = (op: { op: string; amount?: number }) =>
       op.op !== 'damage' && op.op !== 'startFight' && !(op.op === 'gold' && op.amount! < 0);
     for (const event of content.events)

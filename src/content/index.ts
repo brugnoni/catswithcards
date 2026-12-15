@@ -12,6 +12,7 @@ import { white } from './cards/white';
 import { cats } from './cats';
 import { events } from './events';
 import { relics } from './relics';
+import { unlocks } from './unlocks';
 import { act1Encounters } from './encounters/act1';
 import { act2Encounters } from './encounters/act2';
 import { act3Encounters } from './encounters/act3';
@@ -38,5 +39,6 @@ export const content: ContentSet = {
   encounters: [...act1Encounters, ...act2Encounters, ...act3Encounters],
   relics,
   events,
+  unlocks,
   completePools: [],
 };

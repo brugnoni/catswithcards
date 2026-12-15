@@ -8,6 +8,7 @@ interface Props {
   onStart: (party: Color[]) => void;
   /** Set when a Run is saved: resumes it. Starting a new one then asks to abandon it. */
   onContinue?: () => void;
+  onCollection: () => void;
   /** The chosen cats, kept by the caller so the choice survives opening Settings. */
   party: Color[];
   onChange: (party: Color[]) => void;
@@ -22,6 +23,7 @@ export function PartySelect({
   t,
   onStart,
   onContinue,
+  onCollection,
   party,
   onChange,
   suggesting,
@@ -60,6 +62,7 @@ export function PartySelect({
           {t('ui.start')}
         </button>
       )}
+      <button onClick={onCollection}>{t('ui.collection')}</button>
       {onContinue && <button onClick={onContinue}>{t('ui.resume')}</button>}
     </main>
   );
