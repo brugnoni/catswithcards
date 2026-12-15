@@ -4,6 +4,12 @@ import { Sprite } from './Sprite';
 
 export type T = ReturnType<typeof createT>;
 
+/** HP and block in words, for a button's accessible name. */
+export function vitalsLabel(unit: { hp: number; maxHp: number; block: number }, t: T) {
+  const hp = t('ui.hp', { hp: unit.hp, max: unit.maxHp });
+  return unit.block > 0 ? `${hp}, ${t('ui.block', { amount: unit.block })}` : hp;
+}
+
 /** HP, block and status counters of a cat or an enemy. */
 export function Vitals({
   unit,
@@ -43,6 +49,7 @@ export function CatView({ cat, t, threatened, chosen, onClick }: Props) {
   return (
     <button
       className={`unit ${chosen ? 'chosen' : ''} ${threatened ? 'threatened' : ''} ${fallen ? 'asleep' : ''}`}
+      aria-label={`${name}, ${fallen ? t('ui.asleep') : vitalsLabel(cat, t)}`}
       onClick={onClick}
       disabled={fallen}
     >

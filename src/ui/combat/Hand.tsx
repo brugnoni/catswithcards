@@ -20,13 +20,19 @@ export function Hand({ cards, playable, selected, t, onClick }: Props) {
         return (
           <button
             key={i}
-            className={`card ${card.colors[0] ?? 'colorless'} ${i === selected ? 'chosen' : ''}`}
+            className={`card ${card.colors[0] ?? (card.type === 'curse' ? 'curse' : 'colorless')} ${i === selected ? 'chosen' : ''}`}
+            aria-label={`${name}, ${t('ui.cost', { cost: card.cost })}. ${t(`card.${base}.desc`)}`}
             aria-disabled={!playable(card)}
             aria-pressed={i === selected}
             onClick={() => onClick(i)}
           >
             <span className="cost">{card.cost}</span>
-            <Sprite art={`cards/${base}`} label={name} size="art" />
+            <Sprite
+              art={`cards/${base}`}
+              label={name}
+              size="art"
+              tone={card.colors[0] ?? 'colorless'}
+            />
             <strong>{name}</strong>
             <small>{t(`card.${base}.desc`)}</small>
           </button>

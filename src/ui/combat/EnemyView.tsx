@@ -1,7 +1,7 @@
 import { damageBonus, hit } from '../../engine/combat/damage';
 import { intentTarget } from '../../engine/combat/enemy';
 import type { CatState, EnemyState } from '../../engine/state';
-import { Vitals, type T } from './CatView';
+import { Vitals, vitalsLabel, type T } from './CatView';
 import { Sprite } from './Sprite';
 
 /** The announced intent in words, with the damage it would do now. */
@@ -36,9 +36,15 @@ interface Props {
 export function EnemyView({ enemy, cats, t, chosen, onClick }: Props) {
   const name = t(`enemy.${enemy.id}.name`);
   const defeated = enemy.hp <= 0;
+  const label = defeated
+    ? t('ui.defeated')
+    : [vitalsLabel(enemy, t), enemy.intent && intentText(enemy, cats, t)]
+        .filter(Boolean)
+        .join(', ');
   return (
     <button
       className={`unit ${chosen ? 'chosen' : ''} ${defeated ? 'asleep' : ''}`}
+      aria-label={`${name}, ${label}`}
       onClick={onClick}
       disabled={defeated}
     >

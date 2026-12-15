@@ -87,6 +87,18 @@ h1 {
 .placeholder.green {
   background: #7fb85a;
 }
+.placeholder.blue {
+  background: #35589a;
+  color: #fff8ee;
+}
+.placeholder.black {
+  background: #5a3466;
+  color: #fff8ee;
+}
+.placeholder.colorless,
+.placeholder.curse {
+  background: #9a8a95;
+}
 .placeholder.enemy {
   background: #c9a6e0;
 }
@@ -114,6 +126,25 @@ h1 {
   flex: 0 1 160px;
   min-width: 0;
   padding: 6px;
+}
+.combat .card.white {
+  border-color: #e2c27a;
+}
+.combat .card.blue {
+  border-color: #6f9ad6;
+}
+.combat .card.black {
+  border-color: #8c5aa0;
+}
+.combat .card.red {
+  border-color: #f0793a;
+}
+.combat .card.green {
+  border-color: #7fb85a;
+}
+.combat .card.colorless,
+.combat .card.curse {
+  border-color: #9a8a95;
 }
 .combat .card[aria-disabled='true'] {
   opacity: 0.45;
