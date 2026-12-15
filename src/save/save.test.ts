@@ -161,6 +161,20 @@ describe('run save', () => {
     expect(loaded.fight).toMatchObject({ extraDamage: 0, revive: true });
   });
 
+  it('imports an exported version-7 file: profile and Run both upgraded', () => {
+    const state = inFight();
+    const run = { ...state.run!, mischief: undefined };
+    const fight = { ...state.fight!, extraDamage: undefined, revive: undefined };
+    const v7 = {
+      version: 7,
+      profile: { settings: {}, fish: 2, unlocks: [] },
+      state: { ...state, run, fight },
+    };
+    const file = parseSave(JSON.stringify(v7));
+    expect(file?.profile).toMatchObject({ openLevel: 0, lastLevel: 0 });
+    expect(file?.state?.run?.mischief).toBe(0);
+  });
+
   it('upgrades a version-7 profile with the levels it lacked', () => {
     const v7 = { version: 7, profile: { settings: {}, fish: 2, unlocks: [] } };
     expect(loadProfile(memory({ [PROFILE_KEY]: JSON.stringify(v7) }))).toMatchObject({

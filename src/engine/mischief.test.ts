@@ -60,4 +60,21 @@ describe('Mischief modifiers', () => {
     const tough = begin('elite', 4).enemies.map((e) => e.hp);
     expect(tough).toEqual(plain.map((hp) => Math.ceil((hp * 115) / 100)));
   });
+
+  it('a cat that starts a fight fallen (Mischief 3) is never targeted', () => {
+    const party = startingParty(['white', 'red'], content)!;
+    const cats = party.cats.map((cat, i) => (i === 0 ? { ...cat, hp: 0 } : cat));
+    for (const encounter of content.encounters) {
+      const { fight } = beginFight(
+        createGame('f'),
+        { ...party, cats, mischief: 3 },
+        encounter,
+        content,
+      );
+      for (const enemy of fight!.enemies) {
+        const target = enemy.intent?.target;
+        if (target !== null && target !== undefined) expect(target).toBe(1);
+      }
+    }
+  });
 });

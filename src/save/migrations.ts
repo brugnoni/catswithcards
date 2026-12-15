@@ -54,13 +54,17 @@ const MIGRATIONS: Steps = {
   },
   // 8: the Run gained `mischief` and its fight `extraDamage` and `revive`; the profile gained `openLevel` and `lastLevel`.
   7: (save) => {
-    const { state } = save as { state?: { run?: object | null; fight?: object | null } };
+    // An exported file holds the profile and the Run together, so both parts are upgraded.
+    const { state, profile } = save as {
+      state?: { run?: object | null; fight?: object | null };
+      profile?: object;
+    };
+    let next = save;
     if (state?.run) {
       const fight = state.fight ? { ...state.fight, extraDamage: 0, revive: true } : state.fight;
-      return { ...save, state: { ...state, fight, run: { ...state.run, mischief: 0 } } };
+      next = { ...next, state: { ...state, fight, run: { ...state.run, mischief: 0 } } };
     }
-    const { profile } = save as { profile?: object };
-    return profile ? { ...save, profile: { ...profile, openLevel: 0, lastLevel: 0 } } : save;
+    return profile ? { ...next, profile: { ...profile, openLevel: 0, lastLevel: 0 } } : next;
   },
 };
 

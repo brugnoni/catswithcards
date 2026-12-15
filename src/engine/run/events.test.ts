@@ -89,6 +89,16 @@ describe('events', () => {
     expect(run(choose(start, hurtThenHeal)).cats[0]!.hp).toBe(run(start).cats[0]!.hp - 15);
   });
 
+  it('does not stand a fallen cat up', () => {
+    const content = withEvents(
+      eventWith({ chance: 100, ops: [{ op: 'heal', cat: 'white', amount: 5 }] }),
+    );
+    const start = atEvent(content);
+    const cats = run(start).cats.map((cat, i) => (i === 0 ? { ...cat, hp: 0 } : cat));
+    const fallen = { ...start, run: { ...run(start), cats } };
+    expect(run(choose(fallen, content)).cats[0]!.hp).toBe(0);
+  });
+
   it('damages one random cat', () => {
     const { before, after } = outcome({ op: 'damage', cat: 'random', amount: 4 });
     const lost = after.cats.map((cat, i) => before.cats[i]!.hp - cat.hp);

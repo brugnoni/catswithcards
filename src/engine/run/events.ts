@@ -63,7 +63,8 @@ function applyOp(state: GameState, op: EventOp, content: ContentSet): GameState 
       if (op.cat === 'random') [index, streams] = nextInt(streams, 'loot', 0, run.cats.length - 1);
       const sign = op.op === 'heal' ? 1 : -1;
       const cats = run.cats.map((cat, i) =>
-        i !== index
+        // A fallen cat stands again only at a campfire (Mischief 3).
+        i !== index || cat.hp <= 0
           ? cat
           : { ...cat, hp: Math.min(cat.maxHp, Math.max(1, cat.hp + sign * op.amount)) },
       );
