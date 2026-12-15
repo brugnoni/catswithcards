@@ -75,6 +75,19 @@ describe('CombatScreen', () => {
     expect(html).toContain('aria-disabled="true"');
   });
 
+  it('shows Delayed without a number, then that it cannot be Delayed yet', () => {
+    const withDelay = (delay: number) =>
+      render({
+        enemies: fight.enemies.map((enemy, i) =>
+          i === 0 ? { ...enemy, statuses: { delay } } : enemy,
+        ),
+      });
+    expect(withDelay(1)).toContain('>Delayed</span>');
+    expect(withDelay(1)).not.toMatch(/Delayed [12]/);
+    expect(withDelay(2)).toContain('Cannot be Delayed yet');
+    expect(withDelay(2)).not.toMatch(/Delayed 2/);
+  });
+
   it('marks the intent of a Delayed enemy', () => {
     const delayed = fight.enemies.map((enemy, i) =>
       i === 0 ? { ...enemy, statuses: { delay: 1 } } : enemy,

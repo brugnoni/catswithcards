@@ -25,7 +25,10 @@ export function Vitals({
       <span className="statuses">
         {Object.entries(unit.statuses).map(([status, amount]) => (
           <span key={status}>
-            {t(`status.${status}`)} {amount}
+            {status === 'delay'
+              ? // Delay 1 is Delayed; Delay 2 is the anti-lock marker, not a turn count.
+                t(amount === 1 ? 'status.delay' : 'status.delayRecovering')
+              : `${t(`status.${status}`)} ${amount}`}
           </span>
         ))}
       </span>

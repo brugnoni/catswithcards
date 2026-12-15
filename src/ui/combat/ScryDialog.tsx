@@ -61,6 +61,7 @@ export function ScryDialog({
                 onClick={() => setMarked(toggle(marked, i))}
               >
                 <strong>{name}</strong>
+                <span>{t('ui.cost', { cost: card.cost })}</span>
                 <small>{cardText(t, card)}</small>
                 <em>{state}</em>
               </button>
