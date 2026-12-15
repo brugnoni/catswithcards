@@ -3,6 +3,8 @@ import { apply } from '../engine/apply';
 import { cardDef } from '../engine/run/upgrade';
 import { rollCards } from '../engine/run/rewards';
 import { createStreams } from '../engine/rng';
+import { canPlay } from '../engine/combat/fall';
+import type { CatState } from '../engine/state';
 import { createGame } from '../engine/state';
 import type { Color } from '../engine/types';
 import { en } from '../i18n/en';
@@ -49,7 +51,9 @@ describe('content', () => {
   it('gives each color 12 common, 6 uncommon and 2 rare offered cards, with a heal and a draw card', () => {
     // shortcut: Blue has only its 3 basic cards, until its pool ticket lands.
     for (const color of ['white', 'black', 'red', 'green']) {
-      const cards = content.cards.filter((card) => card.colors[0] === color);
+      const cards = content.cards.filter(
+        (card) => card.colors.length === 1 && card.colors[0] === color,
+      );
       const count = (rarity: string) => cards.filter((card) => card.rarity === rarity).length;
       expect([count('basic'), count('common'), count('uncommon'), count('rare')], color).toEqual([
         3, 12, 6, 2,
@@ -83,6 +87,29 @@ describe('content', () => {
     };
     expect(offered(['black', 'red']).some((id) => id.startsWith('black.'))).toBe(true);
     expect(offered(['white', 'red']).some((id) => id.startsWith('black.'))).toBe(false);
+  });
+
+  it('offers a multicolor card only to a party with both colors, and plays it only while both stand', () => {
+    const offered = (party: Color[]) => {
+      let streams = createStreams('multi');
+      const ids = new Set<string>();
+      for (let i = 0; i < 300; i++) {
+        const [cards, next] = rollCards(streams, party, 'fight', 3, content);
+        streams = next;
+        cards.forEach((id) => ids.add(id));
+      }
+      return ids;
+    };
+    expect(offered(['white', 'red']).has('multi.crusade')).toBe(true);
+    expect(offered(['white', 'green']).has('multi.crusade')).toBe(false);
+    expect(offered(['white']).has('multi.crusade')).toBe(false);
+    const crusade = cardDef(content, 'multi.crusade');
+    const cats = (red: number): CatState[] => [
+      { color: 'white' as const, hp: 9, maxHp: 9, block: 0, statuses: {} },
+      { color: 'red' as const, hp: red, maxHp: 9, block: 0, statuses: {} },
+    ];
+    expect(canPlay(cats(5), crusade)).toBe(true);
+    expect(canPlay(cats(0), crusade)).toBe(false);
   });
 
   it('starts a Run for every composition with Black', () => {

@@ -36,8 +36,9 @@ export function rollCards(
   const offerable = (color: Color) =>
     content.cards.filter(
       (card) =>
-        card.colors.length === 1 &&
+        // A multicolor card joins the pool of its first color when the party has all its colors.
         card.colors[0] === color &&
+        card.colors.every((c) => party.includes(c)) &&
         card.rarity !== 'basic' &&
         !cards.includes(card.id),
     );
