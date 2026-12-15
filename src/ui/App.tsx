@@ -1,28 +1,48 @@
 import { useEffect, useMemo, useState } from 'react';
 import type { Color } from '../engine/types';
-import { createT, detectLanguage } from '../i18n/t';
+import { createT, detectLanguage, type Lang } from '../i18n/t';
+import { loadProfile, saveProfile } from '../save/save';
 import { CombatScreen } from './combat/CombatScreen';
 import './combat/combat.css';
-import { LanguageToggle } from './LanguageToggle';
 import { MapScreen } from './map/MapScreen';
 import { PartySelect } from './PartySelect';
+import { Settings } from './Settings';
 import { Result } from './Result';
 import { CampfireScreen } from './run/CampfireScreen';
 import { DeckView } from './run/DeckView';
 import { RewardScreen } from './run/RewardScreen';
 import { VendorScreen } from './run/VendorScreen';
-import { useGame } from './useGame';
+import { browserStorage, useGame } from './useGame';
 
 /** `?seed=` fixes the Run, for tests and bug reports. */
 const runSeed = () => new URLSearchParams(window.location.search).get('seed') ?? String(Date.now());
 
 export function App() {
-  const [lang, setLang] = useState(() => detectLanguage(navigator.language));
+  const [storage] = useState(browserStorage);
+  const [lang, setLang] = useState<Lang>(
+    () =>
+      (storage && loadProfile(storage)?.settings.language) || detectLanguage(navigator.language),
+  );
+  const changeLanguage = (language: Lang) => {
+    setLang(language);
+    if (storage)
+      saveProfile(storage, { settings: { ...loadProfile(storage)?.settings, language } });
+  };
+  const [settings, setSettings] = useState(false);
   const t = useMemo(() => createT(lang), [lang]);
   useEffect(() => {
     document.documentElement.lang = lang;
   }, [lang]);
-  const [{ run, fight }, dispatch] = useGame();
+  const [{ run, fight }, dispatch] = useGame(storage);
+  const fighting = !!fight && !fight.outcome;
+  // In a fight Esc cancels the selected card instead.
+  useEffect(() => {
+    const onKey = (event: KeyboardEvent) => {
+      if (event.key === 'Escape' && !fighting) setSettings((open) => !open);
+    };
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  }, [fighting]);
   const [again, setAgain] = useState(false);
   /** A saved Run waits behind the party screen until the player continues or starts over. */
   const [menu, setMenu] = useState(() => !!run && !run.outcome);
@@ -56,9 +76,17 @@ export function App() {
   return (
     <>
       <h1>{t('ui.title')}</h1>
-      {screen()}
-      {run && !run.outcome && <DeckView deck={run.deck} t={t} />}
-      <LanguageToggle lang={lang} t={t} onChange={setLang} />
+      {settings ? (
+        <Settings lang={lang} t={t} onChange={changeLanguage} onClose={() => setSettings(false)} />
+      ) : (
+        screen()
+      )}
+      {run && !run.outcome && !settings && <DeckView deck={run.deck} t={t} />}
+      {!settings && (
+        <button className="settings-button" onClick={() => setSettings(true)}>
+          {t('ui.settings')}
+        </button>
+      )}
     </>
   );
 }
