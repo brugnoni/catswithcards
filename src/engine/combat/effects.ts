@@ -245,6 +245,11 @@ function resolve(state: FightingState, effect: Effect, reach: Reach): FightingSt
       const burst = amount * fight.hand.length + (attacker.grow ?? 0);
       return onEnemies((enemy) => hit(enemy, burst, attacker));
     }
+    case 'moonVeil': {
+      // Like Moon burst: the played card has left the hand, and Grow adds once.
+      const veil = amount * fight.hand.length + (attacker.grow ?? 0);
+      return onCats(reach.cats, (cat) => ({ ...cat, block: cat.block + veil }));
+    }
     case 'selfDamage':
       return onCats([reach.owner], (cat) => hit(cat, amount, {}));
     case 'sacrifice':
