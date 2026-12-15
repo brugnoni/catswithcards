@@ -74,7 +74,7 @@ describe('validate', () => {
           card('red.scratch'),
           card('colorless.yarn', { colors: [] }),
           card('curse.hairball', { colors: [], type: 'curse', effects: [] }),
-          card('red.emberLeaf', { colors: ['red', 'green'] }),
+          card('multi.emberLeaf', { colors: ['red', 'green'] }),
         ],
         ...withPattern({
           kind: 'threshold',
@@ -233,7 +233,7 @@ describe('pool quotas', () => {
   });
 
   it('reports every missed quota of a complete pool, not counting multicolor cards', () => {
-    const multicolor = card('red.both', {
+    const multicolor = card('multi.both', {
       colors: ['red', 'green'],
       rarity: 'common',
       tags: ['heal'],

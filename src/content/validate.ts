@@ -160,10 +160,16 @@ export function validate(content: ContentSet, catalog: Readonly<Record<string, s
   return errors;
 }
 
-/** `<color>.<camelName>`, `colorless.<name>` or `curse.<name>`; a multicolor card takes either color. */
+/** `<color>.<camelName>`, `colorless.<name>` or `curse.<name>`; a multicolor card is `multi.<name>`. */
 function checkId(card: CardDef, errors: string[]) {
   const prefixes: readonly string[] =
-    card.type === 'curse' ? ['curse'] : card.colors.length === 0 ? ['colorless'] : card.colors;
+    card.type === 'curse'
+      ? ['curse']
+      : card.colors.length === 0
+        ? ['colorless']
+        : card.colors.length === 2
+          ? ['multi']
+          : card.colors;
   const [prefix = '', name = '', ...rest] = card.id.split('.');
   if (!prefixes.includes(prefix) || !/^[a-z][a-zA-Z0-9]*$/.test(name) || rest.length > 0)
     errors.push(`card ${card.id}: id must be ${prefixes.join(' or ')}.<camelName>`);

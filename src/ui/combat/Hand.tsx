@@ -21,7 +21,15 @@ export function Hand({ cards, playable, selected, t, onClick }: Props) {
         return (
           <button
             key={i}
-            className={`card ${card.colors[0] ?? (card.type === 'curse' ? 'curse' : 'colorless')} ${i === selected ? 'chosen' : ''}`}
+            className={`card ${card.colors.length > 0 ? card.colors.join(' ') : card.type === 'curse' ? 'curse' : 'colorless'} ${card.colors.length > 1 ? 'multi' : ''} ${i === selected ? 'chosen' : ''}`}
+            style={
+              card.colors.length > 1
+                ? ({
+                    '--a': `var(--card-${card.colors[0]})`,
+                    '--b': `var(--card-${card.colors[1]})`,
+                  } as React.CSSProperties)
+                : undefined
+            }
             aria-label={`${name}, ${t('ui.cost', { cost: card.cost })}. ${cardText(t, card)}`}
             aria-disabled={!playable(card)}
             aria-pressed={i === selected}

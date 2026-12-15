@@ -25,6 +25,10 @@ describe('CombatScreen', () => {
     expect(html).toContain('threatened');
   });
 
+  it('gives a multicolor card both color classes', () => {
+    expect(render({ hand: ['multi.crusade'] })).toMatch(/class="card white red multi/);
+  });
+
   it('dims unplayable cards and shows fallen cats asleep', () => {
     expect(render()).not.toContain('aria-disabled="true"');
     expect(render({ energy: 0 })).toContain('aria-disabled="true"');
