@@ -55,7 +55,9 @@ describe('content', () => {
       );
       const count = (rarity: string) => cards.filter((card) => card.rarity === rarity).length;
       expect([count('basic'), count('common'), count('uncommon'), count('rare')], color).toEqual([
-        ...(color === 'white' || color === 'blue' ? [3, 12, 9, 4] : [3, 12, 6, 2]),
+        ...(content.unlocks.some((u) => u.cards.some((id) => id.startsWith(`${color}.`)))
+          ? [3, 12, 9, 4]
+          : [3, 12, 6, 2]),
       ]);
       expect(cards.flatMap((card) => card.tags)).toEqual(expect.arrayContaining(['heal', 'draw']));
     }
