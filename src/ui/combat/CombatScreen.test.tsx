@@ -31,4 +31,18 @@ describe('CombatScreen', () => {
     const cats = fight.cats.map((cat, i) => (i === 0 ? { ...cat, hp: 0 } : cat));
     expect(render({ cats })).toContain('asleep');
   });
+
+  it('shows a defeated enemy dimmed, labelled, without intent and disabled', () => {
+    const enemies = fight.enemies.map((enemy, i) => (i === 0 ? { ...enemy, hp: 0 } : enemy));
+    const html = render({ enemies });
+    expect(html).toContain('Defeated');
+    expect(html.match(/class="intent">[^<]/g)).toHaveLength(enemies.length - 1);
+    expect(html).toMatch(/<button class="unit\s+asleep" disabled/);
+  });
+
+  it('names the cat a debuff intent targets', () => {
+    const intent = { def: { type: 'debuff', status: 'weak', amount: 1 }, target: 0 } as const;
+    const enemies = fight.enemies.map((enemy, i) => (i === 0 ? { ...enemy, intent } : enemy));
+    expect(render({ enemies })).toContain('→ White cat');
+  });
 });
