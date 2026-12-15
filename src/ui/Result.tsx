@@ -19,7 +19,7 @@ export function Result({ won, t, onAgain, payout, fish }: ResultProps) {
   return (
     <main className="node-screen">
       <h2 role="status">{won ? t('ui.runWon') : t('ui.runLost')}</h2>
-      <ul aria-label={t('ui.fishEarned', { fish: payout.total })}>
+      <ul>
         {payout.lines.map((line) => (
           <li key={line.source}>
             {t('ui.fishLine', {
