@@ -169,6 +169,26 @@ Content tickets add a prompt for each card they create.
 | `cards/black.stab` | `a black cat's paw thrusting a thin dagger out of the shadows` |
 | `cards/black.cloak` | `a black cat wrapped in a dark flowing cloak` |
 | `cards/black.venomFang` | `a black cat's fang dripping green venom` |
+| `cards/black.toxin` | `a vial of green liquid dripping onto a mouse trap` |
+| `cards/black.backstab` | `a black cat's claw striking from behind a curtain` |
+| `cards/black.hex` | `a purple rune glowing under a startled pigeon` |
+| `cards/black.siphon` | `a thin dark thread of light flowing from a rat to a black cat` |
+| `cards/black.bloodPact` | `a black cat pressing a pawprint of blood onto a scroll` |
+| `cards/black.smokeCloak` | `a black cat vanishing inside a swirl of grey smoke` |
+| `cards/black.creepingRot` | `green mold creeping across an alley floor` |
+| `cards/black.dirtyTrick` | `a black cat tossing sand into a dog's eyes` |
+| `cards/black.darkBargain` | `a black cat shaking paws with a shadow` |
+| `cards/black.leech` | `a plump leech clinging to a boot` |
+| `cards/black.nightshade` | `a sprig of dark purple berries on a night garden wall` |
+| `cards/black.ambush` | `two glowing eyes leaping out of a dark doorway` |
+| `cards/black.plague` | `a sickly green cloud drifting over a crowded yard` |
+| `cards/black.frailty` | `a cracked clay figure about to crumble` |
+| `cards/black.bloodRitual` | `a black cat in a circle of red candles` |
+| `cards/black.drainLife` | `a dark spiral pulling light from a dog into a black cat` |
+| `cards/black.venomStrike` | `a black cat's paw with dripping green claws` |
+| `cards/black.forbiddenTome` | `an old black book with a glowing red clasp` |
+| `cards/black.deathMark` | `a glowing skull-shaped mark on a rooftop weathervane` |
+| `cards/black.soulHarvest` | `a black cat holding a scythe-shaped claw over drifting lights` |
 | `cards/green.claw` | `a calico paw with claws out among leaves` |
 | `cards/green.bark` | `a small shield made of tree bark and moss` |
 | `cards/green.sprout` | `a tiny sprout unfurling from dark soil` |

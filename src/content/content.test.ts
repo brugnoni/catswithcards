@@ -1,6 +1,8 @@
 import { describe, expect, it } from 'vitest';
 import { apply } from '../engine/apply';
 import { cardDef } from '../engine/run/upgrade';
+import { rollCards } from '../engine/run/rewards';
+import { createStreams } from '../engine/rng';
 import { createGame } from '../engine/state';
 import type { Color } from '../engine/types';
 import { en } from '../i18n/en';
@@ -45,8 +47,8 @@ describe('content', () => {
   });
 
   it('gives each color 12 common, 6 uncommon and 2 rare offered cards, with a heal and a draw card', () => {
-    // shortcut: Blue and Black have only their 3 basic cards, until their pool tickets land.
-    for (const color of ['white', 'red', 'green']) {
+    // shortcut: Blue has only its 3 basic cards, until its pool ticket lands.
+    for (const color of ['white', 'black', 'red', 'green']) {
       const cards = content.cards.filter((card) => card.colors[0] === color);
       const count = (rarity: string) => cards.filter((card) => card.rarity === rarity).length;
       expect([count('basic'), count('common'), count('uncommon'), count('rare')], color).toEqual([
@@ -54,6 +56,21 @@ describe('content', () => {
       ]);
       expect(cards.flatMap((card) => card.tags)).toEqual(expect.arrayContaining(['heal', 'draw']));
     }
+  });
+
+  it('offers Black cards only to parties with the Black cat', () => {
+    const offered = (party: Color[]) => {
+      let streams = createStreams('pool');
+      const ids = new Set<string>();
+      for (let i = 0; i < 200; i++) {
+        const [cards, next] = rollCards(streams, party, 'fight', 3, content);
+        streams = next;
+        cards.forEach((id) => ids.add(id));
+      }
+      return [...ids];
+    };
+    expect(offered(['black', 'red']).some((id) => id.startsWith('black.'))).toBe(true);
+    expect(offered(['white', 'red']).some((id) => id.startsWith('black.'))).toBe(false);
   });
 
   it('starts a Run for every composition with Black', () => {

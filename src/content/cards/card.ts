@@ -57,6 +57,7 @@ export const scry = (amount: number): Effect => ({ op: 'scry', amount });
 export const focus = (): Effect => ({ op: 'focus', amount: 1 });
 export const moonBurst = (amount: number): Effect => ({ op: 'moonBurst', amount });
 export const delay = (): Effect => ({ op: 'delay', amount: 1 });
+export const sacrifice = (amount: number): Effect => ({ op: 'sacrifice', amount });
 export const discard = (amount: number): Effect => ({ op: 'discard', amount });
 export const status = (
   name: Extract<Effect, { op: 'applyStatus' }>['status'],
