@@ -1,4 +1,3 @@
-import { useState } from 'react';
 import { content } from '../content';
 import type { Color } from '../engine/types';
 import { Sprite } from './combat/Sprite';
@@ -12,12 +11,23 @@ interface Props {
   /** The chosen cats, kept by the caller so the choice survives opening Settings. */
   party: Color[];
   onChange: (party: Color[]) => void;
+  /** Whether the abandon-Run confirmation shows; kept by the caller so it survives opening Settings. */
+  confirming: boolean;
+  onConfirming: (confirming: boolean) => void;
   /** White alone is marked as the suggestion for a first Run, until another pick. */
   suggesting?: boolean;
 }
 
-export function PartySelect({ t, onStart, onContinue, party, onChange, suggesting }: Props) {
-  const [confirming, setConfirming] = useState(false);
+export function PartySelect({
+  t,
+  onStart,
+  onContinue,
+  party,
+  onChange,
+  suggesting,
+  confirming,
+  onConfirming,
+}: Props) {
   const toggle = (color: Color) =>
     onChange(party.includes(color) ? party.filter((c) => c !== color) : [...party, color]);
   return (
@@ -40,12 +50,12 @@ export function PartySelect({ t, onStart, onContinue, party, onChange, suggestin
       {confirming ? (
         <p role="alert">
           {t('ui.abandon')} <button onClick={() => onStart(party)}>{t('ui.abandonYes')}</button>{' '}
-          <button onClick={() => setConfirming(false)}>{t('ui.cancel')}</button>
+          <button onClick={() => onConfirming(false)}>{t('ui.cancel')}</button>
         </p>
       ) : (
         <button
           disabled={party.length === 0}
-          onClick={() => (onContinue ? setConfirming(true) : onStart(party))}
+          onClick={() => (onContinue ? onConfirming(true) : onStart(party))}
         >
           {t('ui.start')}
         </button>

@@ -38,3 +38,15 @@ test('starting a new Run asks before abandoning the saved one', async ({ page })
   await page.getByRole('button', { name: 'Abandon and start' }).click();
   await expect(page.locator('.node').first()).toBeVisible();
 });
+
+test('opening Settings keeps the abandon confirmation', async ({ page }) => {
+  await intoFight(page);
+  await page.reload();
+  await page.getByRole('button', { name: /red cat/i }).click();
+  await page.getByRole('button', { name: 'Start' }).click();
+  await expect(page.getByRole('alert')).toContainText('Abandon');
+  await page.getByRole('button', { name: 'Settings' }).click();
+  await page.getByRole('button', { name: 'Close' }).click();
+  await expect(page.getByRole('alert')).toContainText('Abandon');
+  await expect(page.getByRole('button', { name: 'Continue Run' })).toBeVisible();
+});

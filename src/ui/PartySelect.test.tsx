@@ -10,6 +10,8 @@ const render = (suggesting: boolean) =>
       onStart={() => {}}
       party={suggesting ? ['white'] : []}
       onChange={() => {}}
+      confirming={false}
+      onConfirming={() => {}}
       suggesting={suggesting}
     />,
   );
