@@ -225,5 +225,8 @@ Content tickets add a prompt for each card they create.
 | `cards/green.rake` | `a garden rake dragged across the grass` |
 | `cards/green.bloom` | `a field of flowers opening at once` |
 | `cards/green.wildGrowth` | `a calico cat bursting through tangled vines` |
+| `cards/multi.crusade` | `a cream cat and an orange tabby charging side by side under a golden banner` |
+| `cards/multi.sacredGrove` | `a calico cat and a cream cat resting in a glowing ring of trees` |
+| `cards/multi.firebloom` | `a field of flowers whose petals are small flames` |
 | `cards/colorless.yarnBall` | `a bright red yarn ball flying with a trailing thread` |
 | `cards/colorless.cardboardBox` | `a cardboard box with two cat ears peeking out` |

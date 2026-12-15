@@ -6,6 +6,7 @@ import { blue } from './cards/blue';
 import { colorless } from './cards/colorless';
 import { curses } from './cards/curses';
 import { green } from './cards/green';
+import { multicolor } from './cards/multicolor';
 import { red } from './cards/red';
 import { white } from './cards/white';
 import { cats } from './cats';
@@ -18,7 +19,16 @@ import { act1Enemies } from './enemies/act1';
 import { act2Enemies } from './enemies/act2';
 import { act3Enemies } from './enemies/act3';
 
-const cards = [...white, ...blue, ...black, ...red, ...green, ...colorless, ...curses];
+const cards = [
+  ...white,
+  ...blue,
+  ...black,
+  ...red,
+  ...green,
+  ...multicolor,
+  ...colorless,
+  ...curses,
+];
 
 export const content: ContentSet = {
   // Only cats whose starting cards exist can be picked.
