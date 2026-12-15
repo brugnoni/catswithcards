@@ -24,14 +24,24 @@ export function App() {
   }, [lang]);
   const [{ run, fight }, dispatch] = useGame();
   const [again, setAgain] = useState(false);
+  /** A saved Run waits behind the party screen until the player continues or starts over. */
+  const [menu, setMenu] = useState(() => !!run && !run.outcome);
 
   const start = (party: Color[]) => {
     dispatch({ type: 'startRun', party, seed: runSeed() });
     setAgain(false);
+    setMenu(false);
   };
 
   const screen = () => {
-    if (!run || (run.outcome && again)) return <PartySelect t={t} onStart={start} />;
+    if (!run || (run.outcome && again) || menu)
+      return (
+        <PartySelect
+          t={t}
+          onStart={start}
+          onContinue={run && !run.outcome ? () => setMenu(false) : undefined}
+        />
+      );
     if (run.outcome)
       return <Result won={run.outcome === 'won'} t={t} onAgain={() => setAgain(true)} />;
     if (!run.inNode) return <MapScreen run={run} dispatch={dispatch} t={t} />;
