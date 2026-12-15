@@ -15,6 +15,8 @@ export interface Profile {
   finishedRun?: boolean;
   /** The currency Runs pay; see `src/progress`. */
   fish: number;
+  /** Ids of the unlocks bought; each joins the pools from the next Run on. */
+  unlocks: string[];
 }
 
 const isObject = (value: unknown): value is Record<string, unknown> =>
@@ -53,6 +55,7 @@ const isFight = (value: unknown) =>
 const isRun = (value: unknown) =>
   isObject(value) &&
   [value.act, value.gold, value.removals, value.elites, value.bosses].every(isNumber) &&
+  isArray(value.unlocks, isString) &&
   isArray(value.cats, (cat) => isObject(cat) && isNumber(cat.hp) && isNumber(cat.maxHp)) &&
   [value.deck, value.relics, value.seenEvents].every((list) => isArray(list, isString)) &&
   isArray(value.map, (floor) =>
@@ -71,6 +74,7 @@ const isProfile = (value: unknown): value is Profile =>
   isObject(value.settings) &&
   isNumber(value.fish) &&
   (value.fish as number) >= 0 &&
+  isArray(value.unlocks, isString) &&
   [undefined, true, false].includes(value.finishedRun as boolean | undefined) &&
   [undefined, 'en', 'es'].includes(value.settings.language as string | undefined);
 

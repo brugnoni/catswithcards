@@ -16,7 +16,7 @@ export type Action =
   | { type: 'endTurn' }
   /** Indexes into the cards being scried (0 is the top card) to send to the discard pile. */
   | { type: 'scry'; discard: readonly number[] }
-  | { type: 'startRun'; party: readonly Color[]; seed: string }
+  | { type: 'startRun'; party: readonly Color[]; seed: string; unlocks?: readonly string[] }
   | { type: 'chooseNode'; column: number }
   | { type: 'finishNode' }
   | { type: 'takeReward'; index: number }
@@ -50,7 +50,7 @@ export function apply(state: GameState, action: Action, content: ContentSet): Ga
     case 'scry':
       return (fighting && answerScry(fighting, action.discard)) || state;
     case 'startRun':
-      return startRun(state, action.party, action.seed, content);
+      return startRun(state, action.party, action.seed, content, action.unlocks);
     case 'chooseNode':
       return chooseNode(state, action.column, content);
     case 'finishNode':

@@ -1,6 +1,7 @@
 // Meta progression: pure functions from a profile and a game state to a new profile.
 
 import type { GameState } from '../engine/state';
+import type { UnlockDef } from '../engine/types';
 import type { Profile } from '../save/save';
 
 /** Fish per source, `docs/SPEC.md` §6. */
@@ -41,3 +42,9 @@ export const payRun = (profile: Profile, state: GameState): Profile => ({
   // An abandoned Run does not count as a finished one: the first-Run suggestion stays.
   finishedRun: profile.finishedRun || !!state.run?.outcome,
 });
+
+/** Buys `unlock`: takes its price once. A bought one, or one the Fish cannot cover, changes nothing. */
+export const buyUnlock = (profile: Profile, unlock: UnlockDef): Profile =>
+  profile.unlocks.includes(unlock.id) || profile.fish < unlock.price
+    ? profile
+    : { ...profile, fish: profile.fish - unlock.price, unlocks: [...profile.unlocks, unlock.id] };

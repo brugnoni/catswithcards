@@ -39,6 +39,7 @@ const content: ContentSet = {
   relics: [],
   events: [],
   completePools: [],
+  unlocks: [],
 };
 
 const PARTY: Color[] = ['white', 'red', 'green'];

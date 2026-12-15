@@ -9,7 +9,12 @@ import { upgradeCard } from './upgrade';
 /** Enters an event node: picks an event not yet seen in this Run, or nothing happens. */
 export function enterEvent(state: GameState, content: ContentSet): GameState {
   const run = state.run!;
-  const unseen = content.events.filter((event) => !run.seenEvents.includes(event.id));
+  const unseen = content.events.filter(
+    (event) =>
+      !run.seenEvents.includes(event.id) &&
+      // An event of an unlock the Run does not own stays out of the pool.
+      !content.unlocks.some((u) => u.events.includes(event.id) && !run.unlocks.includes(u.id)),
+  );
   if (unseen.length === 0) return { ...state, run: { ...run, inNode: false } };
   const [event, streams] = pick(state.streams, 'loot', unseen);
   return {
@@ -27,13 +32,15 @@ export function chooseEventOption(
 ): GameState {
   const { run } = state;
   const option = content.events.find((event) => event.id === run?.event)?.choices[choice];
-  if (!run || run.outcome || state.fight || run.eventResult || !option) return state;
+  const cost = option?.cost ?? 0;
+  if (!run || run.outcome || state.fight || run.eventResult || !option || cost > run.gold)
+    return state;
 
   const [rolled, streams] = nextInt(state.streams, 'loot', 1, 100);
   let roll = rolled;
   const index = option.outcomes.findIndex(({ chance }) => (roll -= chance) <= 0);
   const eventResult = { choice, outcome: index };
-  let next: GameState = { ...state, streams, run: { ...run, eventResult } };
+  let next: GameState = { ...state, streams, run: { ...run, gold: run.gold - cost, eventResult } };
   for (const op of option.outcomes[index]?.ops ?? []) next = applyOp(next, op, content);
   // A fight leaves the event behind; otherwise the result stays up until the player leaves.
   return next.fight ? { ...next, run: { ...next.run!, event: null, eventResult: null } } : next;

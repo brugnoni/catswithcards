@@ -8,6 +8,7 @@ const render = (suggesting: boolean) =>
     <PartySelect
       t={createT('en')}
       onStart={() => {}}
+      onCollection={() => {}}
       party={suggesting ? ['white'] : []}
       onChange={() => {}}
       confirming={false}

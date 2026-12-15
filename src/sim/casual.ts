@@ -114,13 +114,15 @@ function worth(op: EventOp): number {
 }
 
 /** The event choice with the best average worth by its shown chances. */
-function eventChoice(event: EventDef): number {
+function eventChoice(event: EventDef, gold: number): number {
   const average = (choice: EventDef['choices'][number]) =>
     choice.outcomes.reduce(
       (sum, { chance, ops }) => sum + (chance / 100) * ops.reduce((n, op) => n + worth(op), 0),
       0,
     );
-  return best(indexes(event.choices), (i) => average(event.choices[i]!)) ?? 0;
+  // A choice it cannot pay for is not offered.
+  const open = indexes(event.choices).filter((i) => (event.choices[i]!.cost ?? 0) <= gold);
+  return best(open, (i) => average(event.choices[i]!)) ?? 0;
 }
 
 /** Rarity, plus one for a card that belongs to the party's colors. */
@@ -159,7 +161,8 @@ function runAction(state: GameState, content: ContentSet): Action {
   }
 
   const event = content.events.find((e) => e.id === run.event);
-  if (event && !run.eventResult) return { type: 'chooseEventOption', choice: eventChoice(event) };
+  if (event && !run.eventResult)
+    return { type: 'chooseEventOption', choice: eventChoice(event, run.gold) };
 
   if (run.relicReward) return { type: 'takeRelic', index: 0 };
 

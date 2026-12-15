@@ -1,7 +1,7 @@
 // Upgrades old saves one version at a time.
 
 /** The version every new save carries. Raise it with a migration whenever the saved shape changes. */
-export const SAVE_VERSION = 6;
+export const SAVE_VERSION = 7;
 
 export interface Envelope {
   version: number;
@@ -44,6 +44,13 @@ const MIGRATIONS: Steps = {
       return { ...save, state: { ...state, run: { ...state.run, elites: 0, bosses: 0 } } };
     const { profile } = save as { profile?: object };
     return profile ? { ...save, profile: { ...profile, fish: 0 } } : save;
+  },
+  // 7: the Run gained `unlocks`; the profile gained `unlocks`.
+  6: (save) => {
+    const { state } = save as { state?: { run?: object | null } };
+    if (state?.run) return { ...save, state: { ...state, run: { ...state.run, unlocks: [] } } };
+    const { profile } = save as { profile?: object };
+    return profile ? { ...save, profile: { ...profile, unlocks: [] } } : save;
   },
 };
 

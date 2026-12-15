@@ -3,9 +3,9 @@ import { content } from '../content';
 import { apply } from '../engine/apply';
 import { createGame, type GameState, type Run } from '../engine/state';
 import type { Profile } from '../save/save';
-import { payout, payRun } from './progress';
+import { buyUnlock, payout, payRun } from './progress';
 
-const profile: Profile = { settings: {}, fish: 7 };
+const profile: Profile = { settings: {}, fish: 7, unlocks: [] };
 const base = apply(createGame('p'), { type: 'startRun', party: ['white'], seed: 'p' }, content);
 const game = (run: Partial<Run>): GameState => ({ ...base, run: { ...base.run!, ...run } });
 
@@ -19,7 +19,12 @@ describe('payRun', () => {
       bosses: 3,
     });
     expect(payout(won).lines.map((line) => line.fish)).toEqual([24, 10, 30]);
-    expect(payRun(profile, won)).toEqual({ settings: {}, fish: 7 + 64, finishedRun: true });
+    expect(payRun(profile, won)).toEqual({
+      settings: {},
+      fish: 7 + 64,
+      finishedRun: true,
+      unlocks: [],
+    });
   });
 
   it('pays a loss in act 2 for the floors of both acts', () => {
@@ -39,5 +44,20 @@ describe('payRun', () => {
 
   it('pays nothing without a Run', () => {
     expect(payRun(profile, createGame('p')).fish).toBe(7);
+  });
+});
+
+describe('buyUnlock', () => {
+  const unlock = { id: 'u', price: 5, events: [] };
+
+  it('takes the price once', () => {
+    const bought = buyUnlock(profile, unlock);
+    expect(bought).toMatchObject({ fish: 2, unlocks: ['u'] });
+    expect(buyUnlock(bought, unlock)).toBe(bought);
+  });
+
+  it('is refused without enough Fish', () => {
+    const poor = { ...profile, fish: 4 };
+    expect(buyUnlock(poor, unlock)).toBe(poor);
   });
 });

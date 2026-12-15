@@ -113,8 +113,22 @@ export type EventOp =
 
 export interface EventDef {
   id: string;
-  /** Each outcome's `chance` is a percent, shown to the player; a choice's chances sum to 100. */
-  choices: readonly { outcomes: readonly { chance: number; ops: readonly EventOp[] }[] }[];
+  /**
+   * Each outcome's `chance` is a percent, shown to the player; a choice's chances sum to 100.
+   * A choice with a `cost` takes that much gold first and cannot be chosen without it.
+   */
+  choices: readonly {
+    cost?: number;
+    outcomes: readonly { chance: number; ops: readonly EventOp[] }[];
+  }[];
+}
+
+/** Content a player buys with Fish; it joins the pools from the next Run on. */
+export interface UnlockDef {
+  id: string;
+  price: number;
+  /** Ids of the events it adds. An event in no unlock is there from the start. */
+  events: readonly string[];
 }
 
 export type RelicTrigger =
@@ -139,6 +153,7 @@ export interface ContentSet {
   encounters: readonly EncounterDef[];
   relics: readonly RelicDef[];
   events: readonly EventDef[];
+  unlocks: readonly UnlockDef[];
   /** Colors whose card pool is finished, so the pool quotas apply. */
   completePools: readonly Color[];
 }

@@ -27,6 +27,7 @@ export function startRun(
   party: readonly Color[],
   seed: string,
   content: ContentSet,
+  unlocks: readonly string[] = content.unlocks.map((unlock) => unlock.id),
 ): GameState {
   const start = startingParty(party, content);
   if (active(state.run) || !start) return state;
@@ -49,6 +50,7 @@ export function startRun(
     visited: [],
     elites: 0,
     bosses: 0,
+    unlocks,
     inNode: false,
     outcome: null,
   };

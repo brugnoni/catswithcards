@@ -72,6 +72,7 @@ const content: ContentSet = {
   relics: [],
   events: [],
   completePools: [],
+  unlocks: [],
 };
 
 const fight = (state: GameState): Fight => {
