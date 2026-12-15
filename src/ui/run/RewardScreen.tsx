@@ -2,6 +2,7 @@ import type { Dispatch } from 'react';
 import type { Action } from '../../engine/apply';
 import type { Run } from '../../engine/state';
 import { Cards, type T } from './DeckView';
+import { RelicChoices } from './RelicBar';
 
 export function RewardScreen({ run, dispatch, t }: Props) {
   return (
@@ -10,6 +11,16 @@ export function RewardScreen({ run, dispatch, t }: Props) {
       <p>{t('ui.gold', { amount: run.gold })}</p>
       {run.reward && (
         <Cards ids={run.reward} t={t} onPick={(index) => dispatch({ type: 'takeReward', index })} />
+      )}
+      {run.relicReward && (
+        <>
+          <h3>{t('ui.relicReward')}</h3>
+          <RelicChoices
+            ids={run.relicReward}
+            t={t}
+            onPick={(index) => dispatch({ type: 'takeRelic', index })}
+          />
+        </>
       )}
       <button autoFocus onClick={() => dispatch({ type: 'finishNode' })}>
         {t('ui.continue')}

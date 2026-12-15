@@ -98,6 +98,15 @@ describe('run save', () => {
     expect(loaded!.run).toMatchObject({ relicReward: null, vendor: { relics: [] } });
   });
 
+  it('upgrades a version-3 Run with the treasure it lacked', () => {
+    const v3 = {
+      version: 3,
+      state: { ...inFight(), run: { ...inFight().run!, treasure: undefined } },
+    };
+    const loaded = loadRun(memory({ [RUN_KEY]: JSON.stringify(v3) }));
+    expect(loaded!.run!.treasure).toBeNull();
+  });
+
   const fixtures = import.meta.glob<unknown>('./fixtures/*.json', {
     eager: true,
     import: 'default',

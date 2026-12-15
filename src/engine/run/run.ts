@@ -41,6 +41,7 @@ export function startRun(
     gold: 0,
     reward: null,
     relicReward: null,
+    treasure: null,
     map,
     vendor: null,
     removals: 0,
@@ -77,14 +78,20 @@ export function chooseNode(state: GameState, column: number, content: ContentSet
     return { ...entered, streams, run: { ...entered.run, vendor } };
   }
   if (node.kind === 'treasure') {
-    // Nothing to decide: the gold is taken and the party is back on the map.
+    // Nothing to decide: the find is taken at once and shown until the player leaves.
     const { run: inside } = entered;
     const unowned = content.relics.filter((relic) => !inside.relics.includes(relic.id));
-    if (unowned.length === 0)
-      return { ...entered, run: { ...inside, gold: inside.gold + TREASURE_GOLD, inNode: false } };
+    if (unowned.length === 0) {
+      const treasure = { relic: null, gold: TREASURE_GOLD };
+      return { ...entered, run: { ...inside, gold: inside.gold + TREASURE_GOLD, treasure } };
+    }
     const [relic, streams] = pick(state.streams, 'loot', unowned);
     const relics = [...inside.relics, relic.id];
-    return { ...entered, streams, run: { ...inside, relics, inNode: false } };
+    return {
+      ...entered,
+      streams,
+      run: { ...inside, relics, treasure: { relic: relic.id, gold: 0 } },
+    };
   }
   if (node.kind === 'event') return enterEvent(entered, content);
   const kind = FIGHT_NODES[node.kind];
@@ -120,6 +127,7 @@ export function finishNode(state: GameState): GameState {
     cats,
     reward: null,
     relicReward: null,
+    treasure: null,
     vendor: null,
     event: null,
     eventResult: null,

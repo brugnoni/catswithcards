@@ -75,7 +75,6 @@ function plan(seed: string): Action[] | undefined {
     const run = state.run!;
     if (run.outcome) return undefined;
     const kind = run.map[run.position!.floor - 1]![column]!.kind;
-    if (kind === 'treasure') continue;
     if (kind === 'campfire') {
       act({ type: 'campfire', choice: 'rest' });
       continue;
