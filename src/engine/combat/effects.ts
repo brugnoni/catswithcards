@@ -4,6 +4,7 @@ import type { CatState, EnemyState, FightingState, Statuses } from '../state';
 import { shuffle } from '../rng';
 import type { ContentSet, Effect } from '../types';
 import { hit } from './damage';
+import { canPlay, settle } from './fall';
 import { cardDef, drawCards } from './turn';
 
 const ACTION_CAP = 60;
@@ -48,6 +49,7 @@ export function playCard(
   if (id === undefined || fight.actions >= ACTION_CAP) return null;
   const card = cardDef(content, id);
   if (card.type === 'curse' || card.cost > fight.energy) return null;
+  if (!canPlay(fight.cats, card)) return null;
 
   // shortcut: a multicolor card is owned by its first color, until HP costs let the player pick.
   // A colorless card goes to the first standing cat.
@@ -88,8 +90,11 @@ export function playCard(
   for (const effect of card.effects) next = resolve(next, effect, reach);
 
   // The card joins the discard pile after its effects, so it cannot draw itself.
-  if (card.keywords.includes('exhaust')) return next;
-  return { ...next, fight: { ...next.fight, discardPile: [...next.fight.discardPile, id] } };
+  if (card.keywords.includes('exhaust')) return settle(next);
+  return settle({
+    ...next,
+    fight: { ...next.fight, discardPile: [...next.fight.discardPile, id] },
+  });
 }
 
 function resolve(state: FightingState, effect: Effect, reach: Reach): FightingState {
