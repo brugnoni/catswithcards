@@ -1,4 +1,16 @@
-import { block, card, damage, delay, draw, focus, heal, moonBurst, scry, status } from './card';
+import {
+  block,
+  card,
+  damage,
+  delay,
+  draw,
+  focus,
+  heal,
+  moonBurst,
+  moonVeil,
+  scry,
+  status,
+} from './card';
 
 export const blue = [
   card('blue.swat', 'basic', 1, 'enemy', [damage(6)], ['damage']),
@@ -31,4 +43,10 @@ export const blue = [
   card('blue.mirrorVeil', 'uncommon', 2, 'ally', [block(10), scry(2)], ['block'], ['scry']),
   card('blue.prepare', 'uncommon', 1, 'none', [scry(4), draw(1)], ['draw'], ['scry']),
   card('blue.fullMoon', 'rare', 2, 'enemy', [moonBurst(4)], ['damage']),
+  // The Blue pack (an unlock).
+  card('blue.lunarTide', 'uncommon', 1, 'ally', [heal(5), draw(1)], ['heal', 'draw']),
+  card('blue.moonShell', 'uncommon', 1, 'ally', [moonVeil(2)], ['block']),
+  card('blue.comet', 'uncommon', 1, 'enemy', [damage(6), draw(1)], ['damage', 'draw']),
+  card('blue.crescentBarrier', 'rare', 2, 'allAllies', [moonVeil(2)], ['block']),
+  card('blue.lucidDream', 'rare', 1, 'none', [draw(3), focus()], ['draw'], ['exhaust']),
 ];

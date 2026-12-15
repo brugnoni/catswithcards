@@ -163,7 +163,7 @@ describe('unlocked events', () => {
       outcome: 0,
     });
     const all = apply(createGame('d'), { type: 'startRun', party: ['white'], seed: 'd' }, real);
-    expect(run(all).unlocks).toEqual(['friendlyNeighbors', 'whitePack']);
+    expect(run(all).unlocks).toEqual(real.unlocks.map((u) => u.id));
   });
 
   it('takes the gold of a paid choice, and refuses it without enough gold', () => {

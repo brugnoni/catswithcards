@@ -27,6 +27,7 @@ export function withUpgrade(def: CardDef): CardDef {
     switch (effect.op) {
       case 'damage':
       case 'moonBurst':
+      case 'moonVeil':
       case 'block':
       case 'heal':
       case 'applyStatus':
@@ -56,6 +57,7 @@ export const draw = (amount: number): Effect => ({ op: 'draw', amount });
 export const selfDamage = (amount: number): Effect => ({ op: 'selfDamage', amount });
 export const scry = (amount: number): Effect => ({ op: 'scry', amount });
 export const focus = (): Effect => ({ op: 'focus', amount: 1 });
+export const moonVeil = (amount: number): Effect => ({ op: 'moonVeil', amount });
 export const moonBurst = (amount: number): Effect => ({ op: 'moonBurst', amount });
 export const delay = (): Effect => ({ op: 'delay', amount: 1 });
 export const sacrifice = (amount: number): Effect => ({ op: 'sacrifice', amount });

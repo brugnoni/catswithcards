@@ -148,6 +148,11 @@ Content tickets add a prompt for each card they create.
 | `cards/blue.prepare` | `a blue cat laying out cards under the stars` |
 | `cards/blue.fullMoon` | `a huge full moon over a rooftop, a cat silhouette howling` |
 | `cards/blue.glimpse` | `a blue cat peeking through a gap in a cloud at the stars` |
+| `cards/blue.lunarTide`           | `a blue cat resting on a shore while a silver tide washes over it`                |
+| `cards/blue.moonShell`           | `a small blue cat curled inside a glowing crescent shell`                         |
+| `cards/blue.comet`               | `a blue comet streaking over rooftops, a cat's eyes following it`                 |
+| `cards/blue.crescentBarrier`     | `a wall of pale crescent moons ringing three sleeping cats`                       |
+| `cards/blue.lucidDream`          | `a blue cat asleep with open glowing eyes among floating stars`                   |
 | `cards/blue.focus` | `a blue cat staring unblinking at one glowing point of light` |
 | `cards/red.scratch` | `three fiery claw marks across the frame` |
 | `cards/red.dodge` | `an orange tabby leaping sideways with a speed trail` |
