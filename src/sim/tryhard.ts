@@ -120,9 +120,9 @@ function lookahead(state: GameState, content: ContentSet): number {
   const { run, fight } = state;
   if (!run) return 0;
   const cats = run.cats.map((cat, i) => ({ ...cat, hp: fight?.cats[i]?.hp ?? cat.hp }));
-  // shortcut: act 1 only, until Runs have several acts.
+  // The fights of the act the Run is in, which carry its boss.
   const encounters = content.encounters
-    .filter((e) => e.act === 1 && e.kind !== 'fight')
+    .filter((e) => e.act === run.act && e.kind !== 'fight')
     .slice(0, LOOKAHEAD_FIGHTS);
   const total = encounters.reduce((sum, encounter, i) => {
     const start = beginFight(createGame(`look:${i}`), { cats, deck: run.deck }, encounter, content);

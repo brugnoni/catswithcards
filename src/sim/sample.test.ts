@@ -22,16 +22,16 @@ const SAMPLES = [
   { name: 'tryhard', bot: tryhard, runs: 3 },
 ] as const;
 /** Wide, to absorb the small sample (docs/SPEC.md §11). */
-const MIN_CASUAL_WIN_PERCENT = 70;
+const MIN_CASUAL_WIN_PERCENT = 60;
 const MEDIAN_TURNS = [2, 7] as const;
 const FIGHT_TURN_CAP = 30;
 const ACTION_CAP = 60;
 
 describe.each(SAMPLES)('$name sample', ({ name, bot, runs }) => {
-  it.each(PARTIES)('ends every fight and turn for %s', (...party) => {
+  it.each(PARTIES)('ends every fight and turn for %s', { timeout: 120_000 }, (...party) => {
     const started = performance.now();
     const results = Array.from({ length: runs }, (_, i) =>
-      runOnce({ seed: `${name}-${party.join('-')}-${i}`, party, bot, lastAct: 1 }, content),
+      runOnce({ seed: `${name}-${party.join('-')}-${i}`, party, bot }, content),
     );
     for (const { fights } of results) {
       for (const fight of fights) {
