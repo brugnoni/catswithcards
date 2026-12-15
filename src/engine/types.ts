@@ -136,12 +136,22 @@ export interface UnlockDef {
   events: readonly string[];
   /** Ids of the cards it adds. A card in no unlock is there from the start. */
   cards: readonly string[];
+  /** Ids of the relics it adds; a relic in no unlock is there from the start. */
+  relics?: readonly string[];
 }
 
 export type RelicTrigger =
   'startOfFight' | 'startOfTurn' | 'endOfTurn' | 'afterFightWon' | 'passive';
 /** The closed set of passive modifiers a relic with the `passive` trigger may carry. */
-export type PassiveOp = 'extraEnergy' | 'extraDraw' | 'goldGain' | 'removalDiscount';
+export type PassiveOp =
+  | 'extraEnergy'
+  | 'extraDraw'
+  | 'goldGain'
+  | 'removalDiscount'
+  /** Percent off the vendor's cards and relics. */
+  | 'vendorDiscount'
+  /** Cards a won fight's reward offers in addition. */
+  | 'extraChoice';
 
 export interface RelicDef {
   id: string;

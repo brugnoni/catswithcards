@@ -4,6 +4,7 @@ import { nextInt, pick } from '../rng';
 import type { GameState, Run } from '../state';
 import type { ContentSet, EventOp } from '../types';
 import { enterFight } from './run';
+import { offered } from './unlocked';
 import { upgradeCard } from './upgrade';
 
 /** Enters an event node: picks an event not yet seen in this Run, or nothing happens. */
@@ -86,7 +87,9 @@ function applyOp(state: GameState, op: EventOp, content: ContentSet): GameState 
       return { ...upgradeCard(state, index, content), streams };
     }
     case 'gainRelic': {
-      const unowned = content.relics.filter((relic) => !run.relics.includes(relic.id));
+      const unowned = offered(content, run.unlocks).relics.filter(
+        (relic) => !run.relics.includes(relic.id),
+      );
       if (unowned.length === 0) return state;
       const [relic, streams] = pick(state.streams, 'loot', unowned);
       return set({ relics: [...run.relics, relic.id] }, streams);

@@ -108,7 +108,14 @@ export function validate(content: ContentSet, catalog: Readonly<Record<string, s
     'relic',
     content.relics.map((relic) => relic.id),
   );
-  const PASSIVES: readonly string[] = ['extraEnergy', 'extraDraw', 'goldGain', 'removalDiscount'];
+  const PASSIVES: readonly string[] = [
+    'extraEnergy',
+    'extraDraw',
+    'goldGain',
+    'removalDiscount',
+    'vendorDiscount',
+    'extraChoice',
+  ];
   const CARD_OPS: readonly string[] = [
     'damage',
     'block',
@@ -116,6 +123,7 @@ export function validate(content: ContentSet, catalog: Readonly<Record<string, s
     'draw',
     'gainEnergy',
     'applyStatus',
+    'focus',
   ];
   for (const relic of content.relics) {
     const where = `relic ${relic.id}`;
@@ -182,6 +190,9 @@ export function validate(content: ContentSet, catalog: Readonly<Record<string, s
         errors.push(`card ${id} is in two unlocks: ${cardOwner.get(id)}, ${unlock.id}`);
       cardOwner.set(id, unlock.id);
     }
+    for (const id of unlock.relics ?? [])
+      if (!content.relics.some((relic) => relic.id === id))
+        errors.push(`${where}: unknown relic "${id}"`);
   }
 
   for (const color of content.completePools) errors.push(...quotaErrors(color, content.cards));

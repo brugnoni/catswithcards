@@ -15,8 +15,13 @@ const RELICS_FOR_SALE = 3;
 /** Gold (tune). */
 const RELIC_PRICES = { common: 100, uncommon: 150, rare: 250 };
 
-export const price = (card: CardDef) => PRICES[card.rarity];
-export const relicPrice = (relic: RelicDef) => RELIC_PRICES[relic.rarity];
+/** Percent off the vendor's cards and relics (Coupon Book); card removal has its own discount. */
+export const vendorDiscount = (run: Run, content: ContentSet) =>
+  passive(run.relics, content, 'vendorDiscount');
+const off = (amount: number, percent: number) => Math.floor((amount * (100 - percent)) / 100);
+export const price = (card: CardDef, percent = 0) => off(PRICES[card.rarity], percent);
+export const relicPrice = (relic: RelicDef, percent = 0) =>
+  off(RELIC_PRICES[relic.rarity], percent);
 export const removalPrice = (run: Run, content: ContentSet) =>
   Math.max(
     0,
@@ -46,11 +51,12 @@ export function rollStock(
 export function buyCard(run: Run, index: number, content: ContentSet): Run | null {
   const id = run.vendor?.cards[index];
   const card = content.cards.find((c) => c.id === id);
-  if (!run.vendor || !card || price(card) > run.gold) return null;
+  const cost = card && price(card, vendorDiscount(run, content));
+  if (!run.vendor || !card || cost === undefined || cost > run.gold) return null;
   const cards = run.vendor.cards.filter((_, i) => i !== index);
   return {
     ...run,
-    gold: run.gold - price(card),
+    gold: run.gold - cost,
     deck: [...run.deck, card.id],
     vendor: { ...run.vendor, cards },
   };
@@ -59,10 +65,11 @@ export function buyCard(run: Run, index: number, content: ContentSet): Run | nul
 export function buyRelic(run: Run, index: number, content: ContentSet): Run | null {
   const id = run.vendor?.relics[index];
   const relic = content.relics.find((r) => r.id === id);
-  if (!run.vendor || !relic || relicPrice(relic) > run.gold) return null;
+  const cost = relic && relicPrice(relic, vendorDiscount(run, content));
+  if (!run.vendor || !relic || cost === undefined || cost > run.gold) return null;
   return {
     ...run,
-    gold: run.gold - relicPrice(relic),
+    gold: run.gold - cost,
     relics: [...run.relics, relic.id],
     vendor: { ...run.vendor, relics: run.vendor.relics.filter((_, i) => i !== index) },
   };
