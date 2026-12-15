@@ -1,7 +1,7 @@
 // The full balance report: `pnpm balance`. Skipped in `pnpm check`.
 
 import { writeFileSync } from 'node:fs';
-import { describe, it } from 'vitest';
+import { describe, expect, it } from 'vitest';
 import { content } from '../content';
 import type { Color } from '../engine/types';
 import { casual } from './casual';
@@ -28,6 +28,7 @@ describe.skipIf(import.meta.env.MODE !== 'balance' && process.env.BALANCE !== 'f
   'balance report',
   () => {
     it('writes docs/BALANCE_REPORT.md', { timeout: 4 * HOUR }, () => {
+      expect(PARTIES).toHaveLength(25);
       const started = performance.now();
       const samples: Sample[] = [];
       for (const { name, bot, runs } of BOTS) {
