@@ -28,7 +28,8 @@ function intentText(enemy: EnemyState, cats: readonly CatState[], extraDamage: n
 
 /** The intent text, marked as delayed while the enemy is about to skip it. */
 function shownIntent(enemy: EnemyState, cats: readonly CatState[], extraDamage: number, t: T) {
-  const text = intentText(enemy, cats, extraDamage, t);
+  const base = intentText(enemy, cats, extraDamage, t);
+  const text = enemy.intent?.twice ? t('intent.twice', { intent: base }) : base;
   return isSkipping(enemy) ? t('intent.delayed', { intent: text }) : text;
 }
 

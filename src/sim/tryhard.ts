@@ -28,19 +28,21 @@ function evaluate(state: GameState): number {
   for (const enemy of fight.enemies) {
     // A Delayed enemy skips its intent this turn.
     const def = enemy.hp > 0 && !isSkipping(enemy) ? enemy.intent?.def : undefined;
-    if (def?.type === 'attackAll')
-      cats = cats.map((cat) =>
-        cat.hp > 0
-          ? hit(cat, attackAmount(def.amount, enemy.statuses, fight.extraDamage), enemy.statuses)
-          : cat,
-      );
-    else if (def?.type === 'attack') {
-      const target = intentTarget(cats, enemy.intent!);
-      cats = cats.map((cat, i) =>
-        i === target
-          ? hit(cat, attackAmount(def.amount, enemy.statuses, fight.extraDamage), enemy.statuses)
-          : cat,
-      );
+    for (let times = enemy.intent?.twice ? 2 : 1; times > 0; times--) {
+      if (def?.type === 'attackAll')
+        cats = cats.map((cat) =>
+          cat.hp > 0
+            ? hit(cat, attackAmount(def.amount, enemy.statuses, fight.extraDamage), enemy.statuses)
+            : cat,
+        );
+      else if (def?.type === 'attack') {
+        const target = intentTarget(cats, enemy.intent!);
+        cats = cats.map((cat, i) =>
+          i === target
+            ? hit(cat, attackAmount(def.amount, enemy.statuses, fight.extraDamage), enemy.statuses)
+            : cat,
+        );
+      }
     }
   }
   const fallen = cats.filter((cat) => cat.hp <= 0).length;
@@ -134,7 +136,7 @@ function lookahead(state: GameState, content: ContentSet): number {
   const total = encounters.reduce((sum, encounter, i) => {
     const start = beginFight(
       createGame(`look:${i}`),
-      { cats, deck: run.deck, mischief: run.mischief },
+      { cats, deck: run.deck, mischief: run.mischief, act: run.act },
       encounter,
       content,
     );

@@ -44,7 +44,12 @@ export function startFight(
 
 export function beginFight(
   state: GameState,
-  { cats: party, deck, mischief = 0 }: Pick<Run, 'cats' | 'deck'> & { mischief?: number },
+  {
+    cats: party,
+    deck,
+    mischief = 0,
+    act = 1,
+  }: Pick<Run, 'cats' | 'deck'> & Partial<Pick<Run, 'mischief' | 'act'>>,
   encounter: EncounterDef,
   content: ContentSet,
 ): GameState {
@@ -55,7 +60,7 @@ export function beginFight(
     if (!def) throw new Error(`encounter ${encounter.id}: unknown enemy "${id}"`);
     let hp: number;
     [hp, streams] = nextInt(streams, 'ai', def.hp.min, def.hp.max);
-    hp = scaleHp(hp, mischief, encounter.kind);
+    hp = scaleHp(hp, mischief, encounter.kind, act);
     return { id, hp, maxHp: hp, block: 0, statuses: {}, intent: null, phase: '', step: 0 };
   });
   const cats = party.map((cat) => ({ ...cat, block: 0, statuses: {} }));

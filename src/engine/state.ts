@@ -18,6 +18,8 @@ export interface CatState {
 export interface Intent {
   def: IntentDef;
   target: number | null;
+  /** The act 3 boss at Mischief 10 performs this intent twice; a Delay moves it whole. */
+  twice?: boolean;
 }
 
 export interface EnemyState {
