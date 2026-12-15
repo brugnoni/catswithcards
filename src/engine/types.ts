@@ -6,10 +6,15 @@ export type Color = (typeof COLORS)[number];
 export type CardId = string;
 export type EnemyId = string;
 
-export type Status = 'weak' | 'exposed' | 'taunt' | 'poison' | 'regen' | 'enraged';
+export type Status =
+  'weak' | 'exposed' | 'taunt' | 'poison' | 'regen' | 'enraged' | 'grow' | 'scorch';
 
 export type Effect =
-  | { op: 'damage' | 'block' | 'heal' | 'draw' | 'gainEnergy'; amount: number }
+  /** `selfDamage` and `discard` are what the owner pays for Overheat. */
+  | {
+      op: 'damage' | 'block' | 'heal' | 'draw' | 'gainEnergy' | 'selfDamage' | 'discard';
+      amount: number;
+    }
   | { op: 'applyStatus'; status: Status; amount: number };
 
 /** `basic` cards (starting decks, curses) are never offered and do not count toward pool quotas. */

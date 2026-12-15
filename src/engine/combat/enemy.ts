@@ -4,6 +4,7 @@ import { nextInt, pick, type Streams } from '../rng';
 import type { CatState, EnemyState, FightingState, Intent, Statuses } from '../state';
 import type { ContentSet, IntentDef, Pattern } from '../types';
 import { hit } from './damage';
+import { endEnemyTurn } from './keywords';
 
 /** The cat a single-target intent hits now, or undefined when its announced target fell. */
 export function intentTarget(cats: readonly CatState[], intent: Intent): number | undefined {
@@ -143,6 +144,6 @@ function act(state: FightingState, index: number): FightingState {
     }
   }
 
-  const enemies = fight.enemies.map((other, i) => (i === index ? enemy : other));
+  const enemies = fight.enemies.map((other, i) => (i === index ? endEnemyTurn(enemy) : other));
   return { streams, fight: { ...fight, cats, enemies, drawPile } };
 }
