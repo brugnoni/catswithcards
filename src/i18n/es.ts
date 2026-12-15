@@ -558,7 +558,7 @@ export const es: Record<string, string> = {
   'ui.unlocksTab': 'Desbloqueos',
   'ui.achievementsTab': 'Logros',
   'ui.achievementEarned': 'Logro conseguido: {name} (+{fish} Pescaditos)',
-  'ui.achievementsEarned': 'Logros de esta partida',
+  'ui.achievementsEarned': 'Logros de esta partida: +{fish} Pescaditos',
   'ui.notEarned': 'Aún sin conseguir',
   'ui.earned': 'Conseguido',
   'achievement.firstPounce.name': 'Primer zarpazo',

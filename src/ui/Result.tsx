@@ -1,4 +1,4 @@
-import type { Payout } from '../progress/progress';
+import { ACHIEVEMENT_FISH, type Payout } from '../progress/progress';
 import type { T } from './run/DeckView';
 
 interface ResultProps {
@@ -38,7 +38,7 @@ export function Result({ won, t, onAgain, payout, fish, opened, achievements }: 
       <p>{t('ui.fishTotal', { total: fish })}</p>
       {achievements.length > 0 && (
         <>
-          <p>{t('ui.achievementsEarned')}</p>
+          <p>{t('ui.achievementsEarned', { fish: achievements.length * ACHIEVEMENT_FISH })}</p>
           <ul>
             {achievements.map((id) => (
               <li key={id}>{t(`achievement.${id}.name`)}</li>

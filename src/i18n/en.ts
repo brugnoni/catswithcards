@@ -550,7 +550,7 @@ export const en: Record<string, string> = {
   'ui.unlocksTab': 'Unlocks',
   'ui.achievementsTab': 'Achievements',
   'ui.achievementEarned': 'Achievement earned: {name} (+{fish} Fish)',
-  'ui.achievementsEarned': 'Achievements earned this Run',
+  'ui.achievementsEarned': 'Achievements earned this Run: +{fish} Fish',
   'ui.notEarned': 'Not earned yet',
   'ui.earned': 'Earned',
   'achievement.firstPounce.name': 'First Pounce',
