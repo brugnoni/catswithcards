@@ -144,4 +144,10 @@ export const en: Record<string, string> = {
   'intent.debuff': '{status} {amount}',
   'intent.addCurse': 'Coughs up a curse',
   'ui.endTurn': 'End turn [E]',
+  'ui.choose': 'Choose 1 to 3 cats',
+  'ui.start': 'Start',
+  'ui.playAgain': 'Play again',
+  'ui.runWon': 'Your cats rule the backyard!',
+  'ui.runLost': 'Your cats need a nap. You lost.',
+  'ui.language': 'Español',
 };
