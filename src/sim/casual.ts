@@ -4,7 +4,7 @@ import { apply, type Action } from '../engine/apply';
 import { cardDef } from '../engine/run/upgrade';
 import type { Fight, GameState } from '../engine/state';
 import { price, removalPrice } from '../engine/run/vendor';
-import type { CardDef, Color, ContentSet } from '../engine/types';
+import type { CardDef, Color, ContentSet, EventDef, EventOp } from '../engine/types';
 import type { Bot } from './runner';
 
 const END_TURN: Action = { type: 'endTurn' };
@@ -71,6 +71,37 @@ const MIN_SCORE = 2;
 const REST_BELOW = 0.5;
 const NODE_SCORE = { campfire: 3, treasure: 2, event: 1, fight: 2, elite: 1.5, vendor: 1, boss: 0 };
 
+/** Rough worth of what an event outcome does, in HP-like points. */
+function worth(op: EventOp): number {
+  switch (op.op) {
+    case 'gold':
+      return op.amount / 5;
+    case 'heal':
+      return op.amount;
+    case 'damage':
+      return -op.amount;
+    case 'addCard':
+    case 'removeCard':
+      return 4;
+    case 'upgradeRandom':
+      return 5;
+    case 'gainRelic':
+      return 12;
+    case 'startFight':
+      return op.encounter === 'elite' ? -4 : -2;
+  }
+}
+
+/** The event choice with the best average worth by its shown chances. */
+function eventChoice(event: EventDef): number {
+  const average = (choice: EventDef['choices'][number]) =>
+    choice.outcomes.reduce(
+      (sum, { chance, ops }) => sum + (chance / 100) * ops.reduce((n, op) => n + worth(op), 0),
+      0,
+    );
+  return best(indexes(event.choices), (i) => average(event.choices[i]!)) ?? 0;
+}
+
 /** Rarity, plus one for a card that belongs to the party's colors. */
 function score(id: string, party: readonly Color[], content: ContentSet): number {
   const card = cardDef(content, id);
@@ -105,6 +136,9 @@ function runAction(state: GameState, content: ContentSet): Action {
     });
     return { type: 'chooseNode', column: column! };
   }
+
+  const event = content.events.find((e) => e.id === run.event);
+  if (event && !run.eventResult) return { type: 'chooseEventOption', choice: eventChoice(event) };
 
   if (run.relicReward) return { type: 'takeRelic', index: 0 };
 

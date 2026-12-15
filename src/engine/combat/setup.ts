@@ -7,7 +7,7 @@ import { startTurn } from './turn';
 
 /** By party size: HP multiplier and copies per cat of the basic attack, basic block and signature. */
 const PARTY = {
-  1: { hp: 2, attack: 5, block: 4, signature: 3 },
+  1: { hp: 2.4, attack: 5, block: 4, signature: 3 },
   2: { hp: 1.5, attack: 3, block: 2, signature: 1 },
   3: { hp: 1.25, attack: 2, block: 1, signature: 1 },
 } as const;

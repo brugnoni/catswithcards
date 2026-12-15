@@ -84,4 +84,19 @@ describe('casual Run decisions', () => {
     });
     expect(decide(inNode('vendor', { vendor: bought, gold: 10 }))).toEqual({ type: 'finishNode' });
   });
+
+  it('chooses the event option with the best average outcome', () => {
+    const event = { ...inNode('event'), run: { ...inNode('event').run!, event: 'sunbeam' } };
+    // Sunbeam: a sure heal of 10 beats 60 % of 30 gold and 40 % of 6 damage.
+    expect(decide(event)).toEqual({ type: 'chooseEventOption', choice: 0 });
+    const done = { ...event, run: { ...event.run!, eventResult: { choice: 0, outcome: 0 } } };
+    expect(decide(done)).toEqual({ type: 'finishNode' });
+  });
+
+  it('takes an offered relic', () => {
+    expect(decide(inNode('elite', { relicReward: ['woolBlanket'] }))).toEqual({
+      type: 'takeRelic',
+      index: 0,
+    });
+  });
 });

@@ -37,7 +37,7 @@ describe.skipIf(import.meta.env.MODE !== 'balance' && process.env.BALANCE !== 'f
             samples.push({
               bot: name,
               party,
-              result: runOnce({ seed, party, bot, lastAct: 1 }, content),
+              result: runOnce({ seed, party, bot }, content),
             });
           }
         }
