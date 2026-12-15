@@ -47,7 +47,7 @@ _Avoid_: shield, armor
 A named mechanic owned by one color (for example Poison for Black). Other colors reach the same function through other mechanics.
 
 **Status**:
-A counter on a cat or enemy that changes rules for a while (Weak, Exposed, Poison, Regen, Enraged, Taunt, Grow, Scorch).
+A counter on a cat or enemy that changes rules for a while (Weak, Exposed, Poison, Regen, Strength, Enraged, Taunt, Grow, Scorch).
 
 **Act**:
 One map of 8 floors ending in a boss. A Run has 3.
