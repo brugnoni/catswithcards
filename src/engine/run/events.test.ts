@@ -1,0 +1,135 @@
+import { describe, expect, it } from 'vitest';
+import { content as real } from '../../content';
+import { apply } from '../apply';
+import { createGame, type GameState } from '../state';
+import type { ContentSet, EventDef, EventOp } from '../types';
+
+const eventWith = (...outcomes: { chance: number; ops: EventOp[] }[]): EventDef => ({
+  id: 'e',
+  choices: [{ outcomes }],
+});
+const withEvents = (...events: EventDef[]): ContentSet => ({
+  ...real,
+  events,
+  relics: [
+    {
+      id: 'r',
+      rarity: 'common',
+      source: 'elite',
+      trigger: 'passive',
+      effects: [{ op: 'goldGain', amount: 1 }],
+    },
+  ],
+});
+
+/** A Run standing on a single event node, with a bit of everything to change. */
+const atEvent = (content: ContentSet, seed = 's'): GameState => {
+  const begin = apply(
+    createGame(seed),
+    { type: 'startRun', party: ['white', 'red'], seed },
+    content,
+  );
+  const run = { ...begin.run!, map: [[{ kind: 'event' as const, next: [] }]], gold: 40 };
+  return apply({ ...begin, run }, { type: 'chooseNode', column: 0 }, content);
+};
+const choose = (state: GameState, content: ContentSet) =>
+  apply(state, { type: 'chooseEventOption', choice: 0 }, content);
+const run = (state: GameState) => state.run!;
+
+describe('events', () => {
+  it('enters an event node with an unseen event and leaves it after a choice', () => {
+    const content = withEvents(eventWith({ chance: 100, ops: [] }));
+    const state = atEvent(content);
+    expect(run(state)).toMatchObject({ inNode: true, event: 'e', seenEvents: ['e'] });
+    expect(run(choose(state, content))).toMatchObject({ inNode: false, event: null });
+  });
+
+  it('does nothing when every event was seen, and rejects invalid choices', () => {
+    const content = withEvents(eventWith({ chance: 100, ops: [] }));
+    const state = atEvent(content);
+    expect(apply(state, { type: 'chooseEventOption', choice: 5 }, content)).toBe(state);
+    const used = choose(state, content);
+    expect(apply(used, { type: 'chooseEventOption', choice: 0 }, content)).toBe(used);
+    const again = { ...used, run: { ...run(used), position: null, visited: [] } };
+    const second = apply(again, { type: 'chooseNode', column: 0 }, content);
+    expect(run(second)).toMatchObject({ inNode: false, event: null });
+  });
+
+  const outcome = (op: EventOp) => {
+    const content = withEvents(eventWith({ chance: 100, ops: [op] }));
+    const before = atEvent(content);
+    return { before: run(before), after: run(choose(before, content)) };
+  };
+
+  it('gold gains and loses, never below 0', () => {
+    expect(outcome({ op: 'gold', amount: 15 }).after.gold).toBe(55);
+    expect(outcome({ op: 'gold', amount: -15 }).after.gold).toBe(25);
+    expect(outcome({ op: 'gold', amount: -99 }).after.gold).toBe(0);
+  });
+
+  it('damages and heals a cat by color, leaving at least 1 HP', () => {
+    const hurt = outcome({ op: 'damage', cat: 'red', amount: 10 });
+    expect(hurt.after.cats[1]!.hp).toBe(hurt.before.cats[1]!.hp - 10);
+    expect(hurt.after.cats[0]!.hp).toBe(hurt.before.cats[0]!.hp);
+    expect(outcome({ op: 'damage', cat: 'white', amount: 999 }).after.cats[0]!.hp).toBe(1);
+    const hurtThenHeal = withEvents(
+      eventWith({
+        chance: 100,
+        ops: [
+          { op: 'damage', cat: 'white', amount: 20 },
+          { op: 'heal', cat: 'white', amount: 5 },
+        ],
+      }),
+    );
+    const start = atEvent(hurtThenHeal);
+    expect(run(choose(start, hurtThenHeal)).cats[0]!.hp).toBe(run(start).cats[0]!.hp - 15);
+  });
+
+  it('damages one random cat', () => {
+    const { before, after } = outcome({ op: 'damage', cat: 'random', amount: 4 });
+    const lost = after.cats.map((cat, i) => before.cats[i]!.hp - cat.hp);
+    expect(lost.sort()).toEqual([0, 4]);
+  });
+
+  it('adds, removes and upgrades cards', () => {
+    expect(outcome({ op: 'addCard', cardId: 'white.purr' }).after.deck.at(-1)).toBe('white.purr');
+    const removed = outcome({ op: 'removeCard' });
+    expect(removed.after.deck).toHaveLength(removed.before.deck.length - 1);
+    const upgraded = outcome({ op: 'upgradeRandom' });
+    expect(upgraded.after.deck.filter((id) => id.endsWith('+'))).toHaveLength(1);
+  });
+
+  it('gains a relic, or nothing when all are owned', () => {
+    const { after } = outcome({ op: 'gainRelic' });
+    expect(after.relics).toEqual(['r']);
+    const content = withEvents(eventWith({ chance: 100, ops: [{ op: 'gainRelic' }] }));
+    const owned = atEvent(content);
+    const full = { ...owned, run: { ...run(owned), relics: ['r'] } };
+    expect(run(choose(full, content)).relics).toEqual(['r']);
+  });
+
+  it('starts a fight', () => {
+    const content = withEvents(
+      eventWith({ chance: 100, ops: [{ op: 'startFight', encounter: 'fight' }] }),
+    );
+    const fighting = choose(atEvent(content), content);
+    expect(fighting.fight).not.toBeNull();
+    expect(run(fighting).inNode).toBe(true);
+  });
+
+  it('rolls outcomes as often as the shown chances say', () => {
+    const content = withEvents(
+      eventWith(
+        { chance: 60, ops: [{ op: 'gold', amount: 1 }] },
+        { chance: 40, ops: [{ op: 'gold', amount: 2 }] },
+      ),
+    );
+    const SEEDS = 5000;
+    let first = 0;
+    for (let i = 0; i < SEEDS; i++) {
+      const state = atEvent(content, `seed-${i}`);
+      if (run(choose(state, content)).gold === 41) first++;
+    }
+    expect(Math.abs((first / SEEDS) * 100 - 60)).toBeLessThan(2);
+  });
+});

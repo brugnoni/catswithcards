@@ -31,6 +31,7 @@ const content: ContentSet = {
   enemies: [],
   encounters: [],
   relics: [],
+  events: [],
   completePools: [],
 };
 

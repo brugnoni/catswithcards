@@ -130,6 +130,31 @@ export function validate(content: ContentSet, catalog: Readonly<Record<string, s
     }
   }
 
+  unique(
+    'event',
+    content.events.map((event) => event.id),
+  );
+  for (const event of content.events) {
+    const where = `event ${event.id}`;
+    translated(`event.${event.id}.name`);
+    translated(`event.${event.id}.text`);
+    range(where, 'choice count', event.choices.length, 2, 3);
+    event.choices.forEach((choice, i) => {
+      translated(`event.${event.id}.choice.${i}`);
+      const total = choice.outcomes.reduce((sum, outcome) => sum + outcome.chance, 0);
+      if (total !== 100) errors.push(`${where}: choice ${i} chances sum to ${total}, expected 100`);
+      for (const { chance, ops } of choice.outcomes) {
+        range(where, 'chance', chance, 1, 100);
+        for (const op of ops) {
+          if ('amount' in op && (!Number.isInteger(op.amount) || op.amount === 0))
+            errors.push(`${where}: ${op.op} amount is ${op.amount}, expected a nonzero integer`);
+          if (op.op === 'addCard' && !cards.has(op.cardId))
+            errors.push(`${where}: unknown card "${op.cardId}"`);
+        }
+      }
+    });
+  }
+
   for (const color of content.completePools) errors.push(...quotaErrors(color, content.cards));
 
   return errors;

@@ -81,6 +81,20 @@ export interface EncounterDef {
   enemies: readonly EnemyId[];
 }
 
+/** What an event outcome does; a closed set. A negative `gold` amount loses gold. */
+export type EventOp =
+  | { op: 'gold'; amount: number }
+  | { op: 'damage' | 'heal'; amount: number; cat: Color | 'random' }
+  | { op: 'addCard'; cardId: CardId }
+  | { op: 'removeCard' | 'upgradeRandom' | 'gainRelic' }
+  | { op: 'startFight'; encounter: 'fight' | 'elite' };
+
+export interface EventDef {
+  id: string;
+  /** Each outcome's `chance` is a percent, shown to the player; a choice's chances sum to 100. */
+  choices: readonly { outcomes: readonly { chance: number; ops: readonly EventOp[] }[] }[];
+}
+
 export type RelicTrigger =
   'startOfFight' | 'startOfTurn' | 'endOfTurn' | 'afterFightWon' | 'passive';
 /** The closed set of passive modifiers a relic with the `passive` trigger may carry. */
@@ -102,6 +116,7 @@ export interface ContentSet {
   enemies: readonly EnemyDef[];
   encounters: readonly EncounterDef[];
   relics: readonly RelicDef[];
+  events: readonly EventDef[];
   /** Colors whose card pool is finished, so the pool quotas apply. */
   completePools: readonly Color[];
 }

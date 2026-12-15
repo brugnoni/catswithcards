@@ -32,9 +32,10 @@ describe('generateMap', () => {
     expect(kinds(1)).toEqual(new Set(['fight']));
     expect(kinds(4)).toEqual(new Set(['treasure']));
     expect(kinds(7)).toEqual(new Set(['campfire']));
-    for (const number of [2, 3]) expect(kinds(number)).toEqual(new Set(['fight', 'vendor']));
+    for (const number of [2, 3])
+      expect(kinds(number)).toEqual(new Set(['fight', 'vendor', 'event']));
     for (const number of [5, 6])
-      expect(kinds(number)).toEqual(new Set(['fight', 'elite', 'vendor']));
+      expect(kinds(number)).toEqual(new Set(['fight', 'elite', 'vendor', 'event']));
   });
 
   it('only links adjacent columns, without crossing paths', () => {
