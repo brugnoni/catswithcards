@@ -1,5 +1,20 @@
 import type { CardDef, Color, Effect } from '../../engine/types';
-import { block, damage, delay, moonBurst, scry, status, withUpgrade } from './card';
+import {
+  block,
+  damage,
+  delay,
+  discard,
+  draw,
+  fester,
+  heal,
+  moonBurst,
+  moonVeil,
+  recall,
+  sacrifice,
+  scry,
+  status,
+  withUpgrade,
+} from './card';
 
 /** A two-color card (docs/SPEC.md §3): the first color owns it. */
 function multi(
@@ -11,7 +26,9 @@ function multi(
   tags: CardDef['tags'],
   keywords: CardDef['keywords'] = [],
 ): CardDef {
-  const type = effects.some((e) => e.op === 'damage' || e.op === 'moonBurst') ? 'attack' : 'skill';
+  const type = effects.some((e) => e.op === 'damage' || e.op === 'moonBurst' || e.op === 'fester')
+    ? 'attack'
+    : 'skill';
   return withUpgrade({
     id,
     colors,
@@ -99,4 +116,80 @@ export const multicolor = [
     ['damage', 'debuff'],
     ['poison'],
   ),
+
+  // The advanced multicolor pack (docs/SPEC.md §8): the second card of each pair, owned by the other cat.
+  multi(
+    'multi.rallyingRoar',
+    ['red', 'white'],
+    1,
+    'allAllies',
+    [block(3), status('thorns', 2)],
+    ['block'],
+    ['rally'],
+  ),
+  multi(
+    'multi.hedgeWall',
+    ['green', 'white'],
+    1,
+    'none',
+    [block(8), status('taunt', 1), status('bark', 1)],
+    ['block'],
+    ['taunt'],
+  ),
+  multi(
+    'multi.wildBlaze',
+    ['green', 'red'],
+    2,
+    'enemy',
+    [damage(11), status('grow', 1)],
+    ['damage'],
+    ['grow'],
+  ),
+  multi('multi.nightWatch', ['blue', 'white'], 1, 'ally', [block(5), recall(1)], ['block', 'draw']),
+  multi(
+    'multi.martyr',
+    ['black', 'white'],
+    1,
+    'allAllies',
+    [block(6), sacrifice(3)],
+    ['block'],
+    ['rally', 'sacrifice'],
+  ),
+  multi(
+    'multi.darkOmen',
+    ['black', 'blue'],
+    1,
+    'enemy',
+    [status('poison', 3), draw(1), scry(2)],
+    ['debuff', 'draw'],
+    ['poison', 'scry'],
+  ),
+  multi(
+    'multi.steamBurst',
+    ['red', 'blue'],
+    1,
+    'enemy',
+    [moonBurst(3), discard(1)],
+    ['damage'],
+    ['overheat'],
+  ),
+  multi(
+    'multi.deepSpring',
+    ['green', 'blue'],
+    1,
+    'allAllies',
+    [moonVeil(1), status('regen', 2)],
+    ['block', 'heal'],
+    ['regen'],
+  ),
+  multi(
+    'multi.venomousFlame',
+    ['red', 'black'],
+    1,
+    'enemy',
+    [status('scorch', 5), status('poison', 3)],
+    ['debuff'],
+    ['poison'],
+  ),
+  multi('multi.compost', ['green', 'black'], 1, 'enemy', [fester(1), heal(4)], ['damage', 'heal']),
 ];

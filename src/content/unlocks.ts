@@ -67,4 +67,21 @@ export const unlocks: readonly UnlockDef[] = [
       'green.springRain',
     ],
   },
+  {
+    id: 'multicolorPack',
+    price: 80,
+    events: [],
+    cards: [
+      'multi.rallyingRoar',
+      'multi.hedgeWall',
+      'multi.wildBlaze',
+      'multi.nightWatch',
+      'multi.martyr',
+      'multi.darkOmen',
+      'multi.steamBurst',
+      'multi.deepSpring',
+      'multi.venomousFlame',
+      'multi.compost',
+    ],
+  },
 ];
