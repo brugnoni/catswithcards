@@ -9,6 +9,8 @@ import { PartySelect } from './PartySelect';
 import { Settings } from './Settings';
 import { Result } from './Result';
 import { CampfireScreen } from './run/CampfireScreen';
+import { RelicBar } from './run/RelicBar';
+import { TreasureScreen } from './run/TreasureScreen';
 import { EventScreen } from './run/EventScreen';
 import { DeckView } from './run/DeckView';
 import { RewardScreen } from './run/RewardScreen';
@@ -71,6 +73,7 @@ export function App() {
     const node = run.map[run.position!.floor - 1]![run.position!.column]!.kind;
     if (node === 'campfire') return <CampfireScreen run={run} dispatch={dispatch} t={t} />;
     if (node === 'event' && !fight) return <EventScreen run={run} dispatch={dispatch} t={t} />;
+    if (node === 'treasure') return <TreasureScreen run={run} dispatch={dispatch} t={t} />;
     if (node === 'vendor') return <VendorScreen run={run} dispatch={dispatch} t={t} />;
     return fight && <CombatScreen fight={fight} dispatch={dispatch} t={t} />;
   };
@@ -83,6 +86,7 @@ export function App() {
       ) : (
         screen()
       )}
+      {run && !run.outcome && !settings && <RelicBar relics={run.relics} t={t} />}
       {run && !run.outcome && !settings && <DeckView deck={run.deck} t={t} />}
       {!settings && (
         <button className="settings-button" onClick={() => setSettings(true)}>

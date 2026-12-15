@@ -67,6 +67,8 @@ export interface Run {
   reward: readonly CardId[] | null;
   /** Relics offered by the last won elite or boss: one to take, or none. */
   relicReward: readonly string[] | null;
+  /** What the treasure node gave, shown until the node is left. */
+  treasure: { relic: string | null; gold: number } | null;
   map: ActMap;
   /** The stock of the vendor node the Run is in, else null. */
   vendor: { cards: readonly CardId[]; relics: readonly string[]; removed: boolean } | null;

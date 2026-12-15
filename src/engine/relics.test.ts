@@ -91,11 +91,19 @@ describe('treasure', () => {
 
   it('gives a relic that is not owned yet', () => {
     const after = apply(atTreasure(content, []), { type: 'chooseNode', column: 0 }, content);
-    expect(after.run).toMatchObject({ relics: ['only'], gold: 0, inNode: false });
+    expect(after.run).toMatchObject({
+      relics: ['only'],
+      gold: 0,
+      treasure: { relic: 'only', gold: 0 },
+    });
   });
 
   it('falls back to gold when every relic is owned', () => {
     const after = apply(atTreasure(content, ['only']), { type: 'chooseNode', column: 0 }, content);
-    expect(after.run).toMatchObject({ relics: ['only'], gold: 50 });
+    expect(after.run).toMatchObject({
+      relics: ['only'],
+      gold: 50,
+      treasure: { relic: null, gold: 50 },
+    });
   });
 });

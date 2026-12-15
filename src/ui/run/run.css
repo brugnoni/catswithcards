@@ -50,3 +50,36 @@
   background: #fff8ee;
   border: 2px solid #6e5d73;
 }
+
+.relic-bar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin: 0 16px;
+  padding: 0;
+  list-style: none;
+}
+.relic {
+  position: relative;
+  padding: 2px 8px;
+  border: 1px solid #e2c27a;
+  border-radius: 8px;
+  background: #4a3b52;
+  cursor: help;
+}
+.relic [role='tooltip'] {
+  display: none;
+  position: absolute;
+  top: 100%;
+  left: 0;
+  z-index: 2;
+  width: 220px;
+  padding: 6px;
+  border-radius: 6px;
+  color: #1a1423;
+  background: #fff8ee;
+}
+.relic:hover [role='tooltip'],
+.relic:focus [role='tooltip'] {
+  display: block;
+}
