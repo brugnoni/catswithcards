@@ -5,9 +5,9 @@ import { createGame, type GameState } from '../engine/state';
 
 const reducer = (state: GameState, action: Action) => apply(state, action, content);
 
-/** The game state; `first` is applied once to a new game. */
-export function useGame(first: Action) {
-  return useReducer(reducer, first, (action) => reducer(createGame(String(Date.now())), action));
+/** The game state. `startRun` reseeds it, so the first seed is never used. */
+export function useGame() {
+  return useReducer(reducer, 'app', createGame);
 }
 
 export type Command =

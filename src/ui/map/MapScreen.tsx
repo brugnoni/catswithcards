@@ -39,7 +39,9 @@ export function MapScreen({ run, dispatch, t }: Props) {
 
   useEffect(() => {
     const onKey = (event: KeyboardEvent) => {
-      if (selected === undefined) return;
+      // Enter on any other button, such as the language toggle, stays that button's.
+      const other = event.target instanceof HTMLButtonElement && !event.target.matches('.node');
+      if (selected === undefined || (event.key === 'Enter' && other)) return;
       if (event.key === 'ArrowLeft' || event.key === 'ArrowRight') {
         event.preventDefault();
         setPicked(moveSelection(columns, selected, event.key));

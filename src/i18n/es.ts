@@ -144,4 +144,10 @@ export const es: Record<string, string> = {
   'intent.debuff': '{status} {amount}',
   'intent.addCurse': 'Lanza una maldición',
   'ui.endTurn': 'Terminar turno [E]',
+  'ui.choose': 'Elegí de 1 a 3 gatos',
+  'ui.start': 'Empezar',
+  'ui.playAgain': 'Jugar de nuevo',
+  'ui.runWon': '¡Tus gatos dominan el patio!',
+  'ui.runLost': 'Tus gatos necesitan una siesta. Perdiste.',
+  'ui.language': 'English',
 };

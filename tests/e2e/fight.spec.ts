@@ -1,0 +1,34 @@
+import { expect, test } from '@playwright/test';
+
+test('choose a party and win a fight with only the keyboard', async ({ page }) => {
+  await page.goto('./?seed=e2e');
+  // The three cats, then Start.
+  for (const key of ['Space', 'Space', 'Space', 'Enter']) {
+    await page.keyboard.press('Tab');
+    await page.keyboard.press(key);
+  }
+  await expect(page.locator('.node').first()).toBeVisible();
+  await page.keyboard.press('Enter');
+  await expect(page.locator('.hand')).toBeVisible();
+
+  const reward = page.getByRole('heading', { name: 'Reward' });
+  for (let turn = 0; turn < 30 && !(await reward.isVisible()); turn++) {
+    for (let i = 0; i < 4; i++) {
+      await page.keyboard.press('1');
+      await page.keyboard.press('Enter');
+      // Enter on the reward screen would leave it.
+      if (await reward.isVisible()) break;
+    }
+    if (!(await reward.isVisible())) await page.keyboard.press('e');
+  }
+  await expect(reward).toBeVisible();
+});
+
+test('switching to Spanish changes the party screen text', async ({ page }) => {
+  await page.goto('./');
+  await expect(page.getByRole('heading', { name: 'Choose 1 to 3 cats' })).toBeVisible();
+  await page.getByRole('button', { name: 'Español' }).click();
+  await expect(page.getByRole('heading', { name: 'Elegí de 1 a 3 gatos' })).toBeVisible();
+  await expect(page.getByRole('button', { name: 'Empezar' })).toBeVisible();
+  await expect(page.locator('html')).toHaveAttribute('lang', 'es');
+});
