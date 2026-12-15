@@ -3,6 +3,7 @@ import type { FightingState } from '../state';
 import type { CardDef, CardId, ContentSet } from '../types';
 import { announceIntents, resolveEnemyTurn } from './enemy';
 import { settle } from './fall';
+import { endCatTurn } from './keywords';
 
 const ENERGY = 3;
 const DRAW = 5;
@@ -60,7 +61,10 @@ export function endTurn(state: FightingState, content: ContentSet): FightingStat
   const { fight } = state;
   const hand = fight.hand.filter(retained);
   const discardPile = [...fight.discardPile, ...fight.hand.filter((id) => !retained(id))];
-  const acted = settle(resolveEnemyTurn({ ...state, fight: { ...fight, hand, discardPile } }));
+  const cats = fight.cats.map(endCatTurn);
+  const acted = settle(
+    resolveEnemyTurn({ ...state, fight: { ...fight, cats, hand, discardPile } }),
+  );
   if (acted.fight.outcome) return acted;
   const next = startTurn(acted);
 
