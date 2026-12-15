@@ -14,6 +14,7 @@ const END_TURN: Action = { type: 'endTurn' };
 const sum = (card: CardDef, op: 'damage' | 'block', others = 0) =>
   card.effects.reduce((total, e) => {
     if (op === 'damage' && e.op === 'moonBurst') return total + e.amount * others;
+    if (op === 'block' && e.op === 'moonVeil') return total + e.amount * others;
     return e.op === op ? total + e.amount : total;
   }, 0);
 const standing = (units: readonly { hp: number }[]) =>

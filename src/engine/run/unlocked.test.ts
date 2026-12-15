@@ -1,18 +1,21 @@
 import { describe, expect, it } from 'vitest';
 import { content } from '../../content';
 import { createStreams } from '../rng';
+import type { Color } from '../types';
 import { rollCards } from './rewards';
 import { rollStock } from './vendor';
 import { offered } from './unlocked';
 
-const PACK = content.unlocks.find((u) => u.id === 'whitePack')!.cards;
+const PACKS = content.unlocks.filter((u) => u.cards.length > 0);
 
-describe('offered cards', () => {
-  it('keeps the cards of an unlock out until the Run owns it', () => {
+describe.each(PACKS)('offered cards of $id', ({ id: unlock, cards }) => {
+  const color = cards[0]!.split('.')[0] as Color;
+
+  it('keeps the cards out until the Run owns the unlock', () => {
     const ids = (unlocks: string[]) => offered(content, unlocks).cards.map((c) => c.id);
-    for (const id of PACK) {
+    for (const id of cards) {
       expect(ids([])).not.toContain(id);
-      expect(ids(['whitePack'])).toContain(id);
+      expect(ids([unlock])).toContain(id);
     }
   });
 
@@ -22,12 +25,12 @@ describe('offered cards', () => {
       const ids = new Set<string>();
       for (let i = 0; i < 300; i++) {
         const streams = createStreams(`seed${i}`);
-        rollCards(streams, ['white'], 'elite', 3, pool)[0].forEach((id) => ids.add(id));
-        rollStock(streams, ['white'], [], pool)[0].cards.forEach((id) => ids.add(id));
+        rollCards(streams, [color], 'elite', 3, pool)[0].forEach((id) => ids.add(id));
+        rollStock(streams, [color], [], pool)[0].cards.forEach((id) => ids.add(id));
       }
       return ids;
     };
-    for (const id of PACK) expect(seen([])).not.toContain(id);
-    expect(PACK.some((id) => seen(['whitePack']).has(id))).toBe(true);
+    for (const id of cards) expect(seen([])).not.toContain(id);
+    expect(cards.some((id) => seen([unlock]).has(id))).toBe(true);
   });
 });

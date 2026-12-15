@@ -48,6 +48,8 @@ const content: ContentSet = {
     attack('red.blood', [amount('damage', 10), { op: 'sacrifice', amount: 3 }]),
     card('white.once', { keywords: ['exhaust'] }),
     card('white.dear', { cost: 2 }),
+    card('white.veil', { effects: [{ op: 'moonVeil', amount: 2 }] }),
+    card('white.veilAll', { target: 'allAllies', effects: [{ op: 'moonVeil', amount: 2 }] }),
     attack('red.burst', [{ op: 'moonBurst', amount: 2 }]),
     card('white.focus', {
       cost: 0,
@@ -308,6 +310,26 @@ describe('Moon burst', () => {
       cats: patch(cats(start([])), 1, { statuses: { grow: 3 } }),
     });
     expect(enemies(play(grown))[0]?.hp).toBe(40 - 2 - 3);
+  });
+});
+
+describe('Moon veil', () => {
+  it('gives its number of block per other card in hand', () => {
+    const state = start(['white.veil', 'white.one', 'white.one', 'white.zero']);
+    expect(cats(play(state))[0]?.block).toBe(3 * 2);
+    expect(cats(play(start(['white.veil'])))[0]?.block).toBe(0);
+  });
+
+  it('reaches every cat when it is aimed at all of them', () => {
+    const after = play(start(['white.veilAll', 'white.one', 'white.one']));
+    expect(cats(after).map((cat) => cat.block)).toEqual([4, 4]);
+  });
+
+  it('adds Grow once, not per card', () => {
+    const grown = start(['white.veil', 'white.one', 'white.one'], {
+      cats: patch(cats(start([])), 0, { statuses: { grow: 3 } }),
+    });
+    expect(cats(play(grown))[0]?.block).toBe(2 * 2 + 3);
   });
 });
 

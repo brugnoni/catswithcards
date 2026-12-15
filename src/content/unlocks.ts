@@ -19,4 +19,16 @@ export const unlocks: readonly UnlockDef[] = [
       'white.blessing',
     ],
   },
+  {
+    id: 'bluePack',
+    price: 60,
+    events: [],
+    cards: [
+      'blue.lunarTide',
+      'blue.moonShell',
+      'blue.comet',
+      'blue.crescentBarrier',
+      'blue.lucidDream',
+    ],
+  },
 ];
