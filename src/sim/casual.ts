@@ -1,6 +1,8 @@
 // The casual bot: simple, readable play per docs/SPEC.md §11.
 
 import { apply, type Action } from '../engine/apply';
+import { passive } from '../engine/relics';
+import { ENERGY } from '../engine/combat/turn';
 import { cardDef } from '../engine/run/upgrade';
 import type { Fight, GameState } from '../engine/state';
 import { price, removalPrice } from '../engine/run/vendor';
@@ -27,8 +29,20 @@ function incoming(fight: Fight): number[] {
   return damage;
 }
 
+/** Scry: both bots discard curses, then cards that cost more than a turn's energy. */
+export function scryAction(state: GameState, content: ContentSet): Action {
+  const { drawPile, scry } = state.fight!;
+  const energy = ENERGY + passive(state.run?.relics ?? [], content, 'extraEnergy');
+  const discard = drawPile.slice(0, scry ?? 0).flatMap((id, i) => {
+    const card = cardDef(content, id);
+    return card.type === 'curse' || card.cost > energy ? [i] : [];
+  });
+  return { type: 'scry', discard };
+}
+
 function fightAction(state: GameState, content: ContentSet): Action {
   const fight = state.fight!;
+  if (fight.scry) return scryAction(state, content);
   const cards = fight.hand.map((id, handIndex) => ({ handIndex, card: cardDef(content, id) }));
   const alive = standing(fight.enemies).length;
   const lives = (s: GameState) => standing(s.fight!.enemies).length;

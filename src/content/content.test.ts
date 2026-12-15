@@ -26,7 +26,7 @@ describe('content', () => {
     expect(cardDef(content, 'white.paw+').effects).toEqual([{ op: 'damage', amount: 9 }]);
   });
 
-  it('defines 5 cats with the spec HP and offers White, Red and Green', () => {
+  it('defines 5 cats with the spec HP and offers White, Blue, Red and Green', () => {
     expect(Object.fromEntries(cats.map((cat) => [cat.color, cat.baseHp]))).toEqual({
       white: 36,
       blue: 26,
@@ -34,11 +34,12 @@ describe('content', () => {
       red: 38,
       green: 32,
     });
-    expect(content.cats.map((cat) => cat.color)).toEqual(['white', 'red', 'green']);
+    expect(content.cats.map((cat) => cat.color)).toEqual(['white', 'blue', 'red', 'green']);
   });
 
-  it('gives each color 14 cards with a heal and a draw card', () => {
-    for (const { color } of content.cats) {
+  it('gives each finished color 14 cards with a heal and a draw card', () => {
+    // Blue's pool arrives with its own tickets; Black cannot be picked yet.
+    for (const { color } of content.cats.filter((cat) => cat.color !== 'blue')) {
       const cards = content.cards.filter((card) => card.colors[0] === color);
       expect(cards).toHaveLength(14);
       expect(cards.filter((card) => card.rarity === 'rare')).toHaveLength(2);

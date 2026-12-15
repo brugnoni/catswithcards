@@ -91,11 +91,34 @@ export function playCard(
   for (const effect of card.effects) next = resolve(next, effect, reach);
 
   // The card joins the discard pile after its effects, so it cannot draw itself.
-  if (card.keywords.includes('exhaust')) return settle(next);
-  return settle({
-    ...next,
-    fight: { ...next.fight, discardPile: [...next.fight.discardPile, id] },
-  });
+  const done = settle(
+    card.keywords.includes('exhaust')
+      ? next
+      : { ...next, fight: { ...next.fight, discardPile: [...next.fight.discardPile, id] } },
+  );
+  // A finished fight leaves no choice open.
+  return done.fight.outcome ? { ...done, fight: { ...done.fight, scry: null } } : done;
+}
+
+/** Sends the chosen cards among the scried ones to the discard pile; null for an invalid answer. */
+export function answerScry(state: FightingState, discard: readonly number[]): FightingState | null {
+  const { fight } = state;
+  const count = fight.scry ?? 0;
+  const valid =
+    count > 0 &&
+    new Set(discard).size === discard.length &&
+    discard.every((i) => Number.isInteger(i) && i >= 0 && i < count);
+  if (!valid) return null;
+  const sent = fight.drawPile.filter((_, i) => discard.includes(i));
+  return {
+    ...state,
+    fight: {
+      ...fight,
+      scry: null,
+      drawPile: fight.drawPile.filter((_, i) => !discard.includes(i)),
+      discardPile: [...fight.discardPile, ...sent],
+    },
+  };
 }
 
 function resolve(state: FightingState, effect: Effect, reach: Reach): FightingState {
@@ -104,6 +127,17 @@ function resolve(state: FightingState, effect: Effect, reach: Reach): FightingSt
     const count = Math.min(effect.amount, EXTRA_DRAW_CAP - fight.extraDraws);
     const drawn = drawCards(state, count);
     return { ...drawn, fight: { ...drawn.fight, extraDraws: fight.extraDraws + count } };
+  }
+  if (effect.op === 'scry') {
+    // Like a draw, looking at an empty pile first shuffles the discard pile into it.
+    let { streams } = state;
+    let { drawPile, discardPile } = fight;
+    if (drawPile.length === 0) {
+      [drawPile, streams] = shuffle(streams, 'shuffle', discardPile);
+      discardPile = [];
+    }
+    const scry = Math.min(effect.amount, drawPile.length) || null;
+    return { ...state, streams, fight: { ...fight, drawPile, discardPile, scry } };
   }
   if (effect.op === 'gainEnergy') {
     const gain = Math.min(effect.amount, EXTRA_ENERGY_CAP - fight.extraEnergy);

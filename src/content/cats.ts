@@ -1,6 +1,6 @@
 import type { CatDef } from '../engine/types';
 
-/** Blue and Black name cards that arrive with their pools; until then they cannot be picked. */
+/** Black names cards that arrive with its pool; until then it cannot be picked. */
 export const cats: readonly CatDef[] = [
   {
     color: 'white',
@@ -12,9 +12,9 @@ export const cats: readonly CatDef[] = [
   {
     color: 'blue',
     baseHp: 26,
-    basicAttack: 'blue.paw',
-    basicBlock: 'blue.ward',
-    signature: 'blue.moonlight',
+    basicAttack: 'blue.swat',
+    basicBlock: 'blue.veil',
+    signature: 'blue.stargaze',
   },
   {
     color: 'black',

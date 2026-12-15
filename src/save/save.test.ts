@@ -107,6 +107,21 @@ describe('run save', () => {
     expect(loaded!.run!.treasure).toBeNull();
   });
 
+  it('upgrades a version-4 fight with the Scry choice it lacked', () => {
+    const state = inFight();
+    const v4 = { version: 4, state: { ...state, fight: { ...state.fight!, scry: undefined } } };
+    const loaded = loadRun(memory({ [RUN_KEY]: JSON.stringify(v4) }));
+    expect(loaded!.fight!.scry).toBeNull();
+  });
+
+  it('resumes a fight in the middle of a Scry choice', () => {
+    const state = inFight();
+    const open = { ...state, fight: { ...state.fight!, scry: 2 } };
+    const storage = memory();
+    saveRun(storage, open);
+    expect(loadRun(storage)).toEqual(open);
+  });
+
   const fixtures = import.meta.glob<unknown>('./fixtures/*.json', {
     eager: true,
     import: 'default',

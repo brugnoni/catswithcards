@@ -10,6 +10,7 @@ import { keyCommand } from '../useGame';
 import { CatView, type T } from './CatView';
 import { EnemyView } from './EnemyView';
 import { Hand } from './Hand';
+import { ScryDialog } from './ScryDialog';
 import './combat.css';
 
 /** The units the player may pick for a card; empty when the card needs no choice. */
@@ -38,8 +39,10 @@ export function CombatScreen({
   const [pile, setPile] = useState<'drawPile' | 'discardPile' | null>(null);
 
   const hand = fight.hand.map((id) => cardDef(content, id));
+  const scrying = !!fight.scry && !fight.outcome;
   const playable = (card: CardDef) =>
     !fight.outcome &&
+    !scrying &&
     card.type !== 'curse' &&
     card.cost <= fight.energy &&
     canPlay(fight.cats, card);
@@ -80,6 +83,8 @@ export function CombatScreen({
 
   useEffect(() => {
     const onKey = (event: KeyboardEvent) => {
+      // The Scry dialog owns the keyboard until it is answered.
+      if (scrying) return;
       const command = keyCommand(event.key);
       if (!command || event.ctrlKey || event.metaKey || event.altKey) return;
       // Without a selected card, Tab and Enter keep their normal browser meaning.
@@ -167,7 +172,7 @@ export function CombatScreen({
         <button onClick={() => setPile(pile === 'discardPile' ? null : 'discardPile')}>
           {t('ui.discardPile', { count: fight.discardPile.length })}
         </button>
-        <button onClick={endTurn} disabled={!!fight.outcome}>
+        <button onClick={endTurn} disabled={!!fight.outcome || scrying}>
           {t('ui.endTurn')}
         </button>
       </div>
@@ -182,6 +187,14 @@ export function CombatScreen({
               <li key={i}>{name}</li>
             ))}
         </ul>
+      )}
+
+      {scrying && (
+        <ScryDialog
+          cards={fight.drawPile.slice(0, fight.scry!).map((id) => cardDef(content, id))}
+          t={t}
+          onConfirm={(discard) => dispatch({ type: 'scry', discard })}
+        />
       )}
 
       <Hand

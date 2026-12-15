@@ -7,7 +7,7 @@ import { announceIntents, resolveEnemyTurn } from './enemy';
 import { settle } from './fall';
 import { endCatTurn } from './keywords';
 
-const ENERGY = 3;
+export const ENERGY = 3;
 const DRAW = 5;
 const HAND_LIMIT = 10;
 const ENRAGE_TURN = 12;

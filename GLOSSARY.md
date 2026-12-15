@@ -46,6 +46,9 @@ _Avoid_: shield, armor
 **Keyword**:
 A named mechanic owned by one color (for example Poison for Black). Other colors reach the same function through other mechanics.
 
+**Scry**:
+Blue's keyword: the player looks at the top cards of the draw pile and discards any of them. The fight waits for the answer.
+
 **Status**:
 A counter on a cat or enemy that changes rules for a while (Weak, Exposed, Poison, Regen, Strength, Enraged, Taunt, Grow, Scorch).
 

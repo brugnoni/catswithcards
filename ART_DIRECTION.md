@@ -117,6 +117,9 @@ Content tickets add a prompt for each card they create.
 | `cards/white.keepWatch` | `a cream cat watching from a windowsill at dusk` |
 | `cards/white.rally` | `three small cats gathered under a gold banner` |
 | `cards/white.groom` | `two cats grooming each other in warm light` |
+| `cards/blue.swat` | `a pale blue paw batting forward, small silver spark` |
+| `cards/blue.veil` | `a sheer blue veil of moonlight held up by a small cat` |
+| `cards/blue.stargaze` | `a blue cat on a rooftop looking up at a sky full of stars` |
 | `cards/red.scratch` | `three fiery claw marks across the frame` |
 | `cards/red.dodge` | `an orange tabby leaping sideways with a speed trail` |
 | `cards/red.emberSwipe` | `an orange paw swiping with a trail of embers` |

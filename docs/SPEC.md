@@ -29,7 +29,7 @@ A keyword appears only on cards of its color and on multicolor cards that includ
 | Color | Keywords |
 |---|---|
 | White | **Taunt**: single-target intents hit this cat until its next turn. **Rally**: the effect applies to every cat. |
-| Blue | **Scry N**: look at the top N cards of the draw pile, discard any. **Delay**: the target enemy skips its next intent, which moves one turn later. |
+| Blue | **Scry N**: look at the top N cards of the draw pile (shuffling the discard pile in first if the pile is empty), discard any; the rest keep their order. Until the player answers, the fight accepts nothing else, and a save mid-Scry resumes the choice. **Delay**: the target enemy skips its next intent, which moves one turn later. |
 | Black | **Poison N**: at the start of its turn the enemy loses N HP, then Poison drops by 1. **Sacrifice N**: the owner pays N HP; the card cannot be played if the owner has N HP or less. |
 | Red | **Overheat**: a stronger effect, after which the owner takes the listed damage (block absorbs it) or discards the listed number of cards, picked at random. |
 | Green | **Grow N**: the owner's damage and block cards gain N for the rest of the fight. **Regen N**: at the end of the turn the target heals N, then Regen drops by 1. |

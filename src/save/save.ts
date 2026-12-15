@@ -38,6 +38,7 @@ const isFight = (value: unknown) =>
   isArray(value.enemies, isUnit) &&
   [value.drawPile, value.hand, value.discardPile].every((pile) => isArray(pile, isString)) &&
   [value.energy, value.turn, value.actions].every(isNumber) &&
+  orNull(isNumber)(value.scry) &&
   isOutcome(value.outcome);
 const isRun = (value: unknown) =>
   isObject(value) &&
