@@ -2,6 +2,7 @@ import { shuffle } from '../rng';
 import type { FightingState } from '../state';
 import type { CardDef, CardId, ContentSet } from '../types';
 import { announceIntents, resolveEnemyTurn } from './enemy';
+import { settle } from './fall';
 
 const ENERGY = 3;
 const DRAW = 5;
@@ -59,7 +60,9 @@ export function endTurn(state: FightingState, content: ContentSet): FightingStat
   const { fight } = state;
   const hand = fight.hand.filter(retained);
   const discardPile = [...fight.discardPile, ...fight.hand.filter((id) => !retained(id))];
-  const next = startTurn(resolveEnemyTurn({ ...state, fight: { ...fight, hand, discardPile } }));
+  const acted = settle(resolveEnemyTurn({ ...state, fight: { ...fight, hand, discardPile } }));
+  if (acted.fight.outcome) return acted;
+  const next = startTurn(acted);
 
   const enemies =
     next.fight.turn < ENRAGE_TURN
