@@ -1,10 +1,10 @@
 import { block, card, damage, draw, status } from './card';
 
 export const green = [
-  card('green.claw', 'basic', 1, 'enemy', [damage(5)], ['damage']),
-  card('green.bark', 'basic', 1, 'ally', [block(5)], ['block']),
-  card('green.sprout', 'basic', 1, 'none', [status('grow', 1), block(3)], ['block'], ['grow']),
-  card('green.nap', 'common', 1, 'ally', [status('regen', 4)], ['heal'], ['regen']),
+  card('green.claw', 'basic', 1, 'enemy', [damage(4)], ['damage']),
+  card('green.bark', 'basic', 1, 'ally', [block(4)], ['block']),
+  card('green.sprout', 'basic', 1, 'none', [status('grow', 1), block(1)], ['block'], ['grow']),
+  card('green.nap', 'common', 1, 'ally', [status('regen', 3)], ['heal'], ['regen']),
   card(
     'green.entangle',
     'common',
@@ -20,7 +20,7 @@ export const green = [
     'uncommon',
     2,
     'enemy',
-    [damage(10), status('grow', 1)],
+    [damage(8), status('grow', 1)],
     ['damage'],
     ['grow'],
   ),

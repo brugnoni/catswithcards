@@ -47,12 +47,12 @@ const choose = (state: GameState, choice: CampfireChoice) =>
 
 describe('campfire', () => {
   it('rest heals 30 % of max HP, up to the maximum', () => {
-    expect(choose(atCampfire(10), { choice: 'rest' }).run!.cats[0]!.hp).toBe(31);
-    expect(choose(atCampfire(69), { choice: 'rest' }).run!.cats[0]!.hp).toBe(70);
+    expect(choose(atCampfire(10), { choice: 'rest' }).run!.cats[0]!.hp).toBe(26);
+    expect(choose(atCampfire(55), { choice: 'rest' }).run!.cats[0]!.hp).toBe(56);
   });
 
   it('rest revives a fallen cat', () => {
-    expect(choose(atCampfire(0), { choice: 'rest' }).run!.cats[0]!.hp).toBe(21);
+    expect(choose(atCampfire(0), { choice: 'rest' }).run!.cats[0]!.hp).toBe(16);
   });
 
   it('upgrades a card', () => {
