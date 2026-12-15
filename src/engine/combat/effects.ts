@@ -6,6 +6,7 @@ import type { ContentSet, Effect } from '../types';
 import { hit } from './damage';
 import { canPlay, settle } from './fall';
 import { cardDef } from '../run/upgrade';
+import { canDelay } from './enemy';
 import { drawCards } from './turn';
 
 const ACTION_CAP = 60;
@@ -64,6 +65,11 @@ export function playCard(
       ? []
       : pick(fight.cats, card.target === 'allAllies', target, owner);
   if (!targets) return null;
+  // Delay needs an enemy that can take it; a single target must be one.
+  if (card.effects.some((effect) => effect.op === 'delay')) {
+    const open = targets.filter((i) => canDelay(fight.enemies[i]!));
+    if (open.length === 0 || (card.target === 'enemy' && open.length < targets.length)) return null;
+  }
 
   const rally = card.keywords.includes('rally');
   const ownerStanding = (fight.cats[owner]?.hp ?? 0) > 0 ? [owner] : [];
@@ -138,6 +144,14 @@ function resolve(state: FightingState, effect: Effect, reach: Reach): FightingSt
     }
     const scry = Math.min(effect.amount, drawPile.length) || null;
     return { ...state, streams, fight: { ...fight, drawPile, discardPile, scry } };
+  }
+  if (effect.op === 'delay') {
+    const enemies = fight.enemies.map((enemy, i) =>
+      reach.enemies.includes(i) && canDelay(enemy)
+        ? { ...enemy, statuses: { ...enemy.statuses, delay: 1 } }
+        : enemy,
+    );
+    return { ...state, fight: { ...fight, enemies } };
   }
   if (effect.op === 'gainEnergy') {
     const gain = Math.min(effect.amount, EXTRA_ENERGY_CAP - fight.extraEnergy);

@@ -120,6 +120,9 @@ Content tickets add a prompt for each card they create.
 | `cards/blue.swat` | `a pale blue paw batting forward, small silver spark` |
 | `cards/blue.veil` | `a sheer blue veil of moonlight held up by a small cat` |
 | `cards/blue.stargaze` | `a blue cat on a rooftop looking up at a sky full of stars` |
+| `cards/blue.hush` | `a blue cat raising one paw to its lips under a pale moon` |
+| `cards/blue.eclipse` | `a dark blue moon sliding over a silver sun, a small cat watching` |
+| `cards/blue.timeStop` | `a blue cat with a glowing clock face frozen mid-tick among drifting stars` |
 | `cards/red.scratch` | `three fiery claw marks across the frame` |
 | `cards/red.dodge` | `an orange tabby leaping sideways with a speed trail` |
 | `cards/red.emberSwipe` | `an orange paw swiping with a trail of embers` |

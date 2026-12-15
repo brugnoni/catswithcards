@@ -1,5 +1,5 @@
 import { damageBonus, hit } from '../../engine/combat/damage';
-import { intentTarget } from '../../engine/combat/enemy';
+import { intentTarget, isSkipping } from '../../engine/combat/enemy';
 import type { CatState, EnemyState } from '../../engine/state';
 import { Vitals, vitalsLabel, type T } from './CatView';
 import { Sprite } from './Sprite';
@@ -25,6 +25,12 @@ function intentText(enemy: EnemyState, cats: readonly CatState[], t: T) {
     : t('intent.attackAll', { amount });
 }
 
+/** The intent text, marked as delayed while the enemy is about to skip it. */
+function shownIntent(enemy: EnemyState, cats: readonly CatState[], t: T) {
+  const text = intentText(enemy, cats, t);
+  return isSkipping(enemy) ? t('intent.delayed', { intent: text }) : text;
+}
+
 interface Props {
   enemy: EnemyState;
   cats: readonly CatState[];
@@ -38,7 +44,7 @@ export function EnemyView({ enemy, cats, t, chosen, onClick }: Props) {
   const defeated = enemy.hp <= 0;
   const label = defeated
     ? t('ui.defeated')
-    : [vitalsLabel(enemy, t), enemy.intent && intentText(enemy, cats, t)]
+    : [vitalsLabel(enemy, t), enemy.intent && shownIntent(enemy, cats, t)]
         .filter(Boolean)
         .join(', ');
   return (
@@ -48,7 +54,7 @@ export function EnemyView({ enemy, cats, t, chosen, onClick }: Props) {
       onClick={onClick}
       disabled={defeated}
     >
-      <span className="intent">{enemy.intent && !defeated && intentText(enemy, cats, t)}</span>
+      <span className="intent">{enemy.intent && !defeated && shownIntent(enemy, cats, t)}</span>
       <Sprite art={`enemies/${enemy.id}`} label={name} />
       <strong>{name}</strong>
       {defeated ? <span>{t('ui.defeated')}</span> : <Vitals unit={enemy} t={t} />}

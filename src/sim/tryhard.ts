@@ -3,7 +3,7 @@
 import { apply, type Action } from '../engine/apply';
 import { beginFight } from '../engine/combat/setup';
 import { damageBonus, hit } from '../engine/combat/damage';
-import { intentTarget } from '../engine/combat/enemy';
+import { intentTarget, isSkipping } from '../engine/combat/enemy';
 import { cardDef } from '../engine/run/upgrade';
 import { createGame, type CatState, type GameState } from '../engine/state';
 import type { ContentSet } from '../engine/types';
@@ -26,7 +26,8 @@ function evaluate(state: GameState): number {
   if (fight.outcome) return (fight.outcome === 'won' ? 1e6 : -1e6) + sumHp(fight.cats);
   let cats: readonly CatState[] = fight.cats;
   for (const enemy of fight.enemies) {
-    const def = enemy.hp > 0 ? enemy.intent?.def : undefined;
+    // A Delayed enemy skips its intent this turn.
+    const def = enemy.hp > 0 && !isSkipping(enemy) ? enemy.intent?.def : undefined;
     if (def?.type === 'attackAll')
       cats = cats.map((cat) =>
         cat.hp > 0 ? hit(cat, def.amount + damageBonus(enemy.statuses), enemy.statuses) : cat,

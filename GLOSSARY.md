@@ -49,6 +49,9 @@ A named mechanic owned by one color (for example Poison for Black). Other colors
 **Scry**:
 Blue's keyword: the player looks at the top cards of the draw pile and discards any of them. The fight waits for the answer.
 
+**Delay**:
+Blue's keyword: the target enemy skips its next intent, which moves one turn later. An enemy cannot be Delayed again until it has acted once. It is stored as the status Delayed (1: skips its next turn; 2: has skipped and must act).
+
 **Status**:
 A counter on a cat or enemy that changes rules for a while (Weak, Exposed, Poison, Regen, Strength, Enraged, Taunt, Grow, Scorch).
 

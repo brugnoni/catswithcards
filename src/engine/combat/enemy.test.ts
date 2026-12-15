@@ -230,3 +230,103 @@ describe('long fights', () => {
     expect(end(state)).toBe(state);
   });
 });
+
+describe('Delay', () => {
+  const delay = { op: 'delay', amount: 1 } as const;
+  /** White's hand holds a single-target Delay card and a Delay card for all enemies. */
+  const withHush = (pattern: Pattern, enemies = 1) => {
+    const content = contentFor(pattern, enemies);
+    const hush = (id: string, target: 'enemy' | 'allEnemies') => ({
+      ...content.cards[0]!,
+      id,
+      colors: ['white' as const],
+      cost: 0,
+      type: 'skill' as const,
+      target,
+      effects: [delay],
+      keywords: ['delay' as const],
+    });
+    const eclipse = {
+      ...hush('white.eclipse', 'enemy'),
+      effects: [delay, { op: 'applyStatus' as const, status: 'weak' as const, amount: 2 }],
+    };
+    const cards = [
+      ...content.cards,
+      hush('white.hush', 'enemy'),
+      hush('white.stop', 'allEnemies'),
+      eclipse,
+    ];
+    const full = { ...content, cards };
+    const started = apply(
+      createGame('seed'),
+      { type: 'startFight', party: ['white', 'red'], encounterId: 'fight' },
+      full,
+    );
+    const state = {
+      ...started,
+      fight: { ...fight(started), hand: ['white.hush', 'white.hush', 'white.stop'] },
+    };
+    return {
+      state,
+      play: (from: GameState, handIndex: number, target?: number) =>
+        apply(from, { type: 'playCard', handIndex, target }, full),
+      end: (from: GameState) => apply(from, { type: 'endTurn' }, full),
+    };
+  };
+
+  it('skips the intent for a turn and plays the same intent the turn after', () => {
+    const { state, play, end } = withHush(sequence(attack(5), { type: 'block', amount: 7 }));
+    const target = enemy(state).intent?.target as number;
+    const delayed = play(state, 0, 0);
+    expect(enemy(delayed).statuses.delay).toBe(1);
+    const skipped = end(delayed);
+    expect(lost(state, skipped, target)).toBe(0);
+    expect(enemy(skipped).intent).toEqual(enemy(state).intent);
+    const acted = end(skipped);
+    expect(lost(state, acted, target)).toBe(5);
+    expect(enemy(acted).statuses.delay).toBeUndefined();
+    expect(enemy(acted).intent?.def).toEqual({ type: 'block', amount: 7 });
+  });
+
+  it('refuses a second Delay until the enemy has acted once', () => {
+    const { state, play, end } = withHush(sequence(attack(5)));
+    const delayed = play(state, 0, 0);
+    expect(play(delayed, 0, 0)).toBe(delayed);
+    const skipped = end(delayed);
+    const again = { ...skipped, fight: { ...fight(skipped), hand: ['white.hush'] } };
+    expect(play(again, 0, 0)).toBe(again);
+    const acted = end(skipped);
+    const later = { ...acted, fight: { ...fight(acted), hand: ['white.hush'] } };
+    expect(play(later, 0, 0)).not.toBe(later);
+  });
+
+  it('is refused on an enemy without an intent, and Eclipse also applies Weak', () => {
+    const { state, play } = withHush(sequence(attack(5)));
+    const idle = setEnemy(state, { intent: null });
+    expect(play(idle, 0, 0)).toBe(idle);
+    const eclipse = {
+      ...state,
+      fight: { ...fight(state), hand: ['white.eclipse'] },
+    };
+    const after = play(eclipse, 0, 0);
+    expect(enemy(after).statuses).toEqual({ delay: 1, weak: 2 });
+  });
+
+  it('Time Stop skips enemies that cannot take a Delay and is refused when none can', () => {
+    const { state, play } = withHush(sequence(attack(5)), 2);
+    const dead = {
+      ...state,
+      fight: {
+        ...fight(state),
+        enemies: fight(state).enemies.map((e, i) => (i === 1 ? { ...e, hp: 0, intent: null } : e)),
+      },
+    };
+    expect(play(dead, 0, 1)).toBe(dead);
+    const first = play(dead, 0, 0);
+    expect(play(first, 1)).toBe(first);
+
+    const one = play(state, 0, 0);
+    const stopped = play(one, 1);
+    expect(fight(stopped).enemies.map((e) => e.statuses.delay)).toEqual([1, 1]);
+  });
+});
