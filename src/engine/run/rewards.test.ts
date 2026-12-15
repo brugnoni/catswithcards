@@ -3,7 +3,9 @@ import { apply, type Action } from '../apply';
 import { createStreams } from '../rng';
 import { createGame, type GameState, type Run } from '../state';
 import { COLORS, type CardDef, type Color, type ContentSet, type Rarity } from '../types';
+import { content as realContent } from '../../content';
 import { rollReward } from './rewards';
+import { settleRun } from './run';
 
 const card = (id: string, color: Color, rarity: Rarity): CardDef => ({
   id,
@@ -114,5 +116,40 @@ describe('rewards in a Run', () => {
     expect(act(state, { type: 'takeReward', index: 3 })).toBe(state);
     const skipped = act(state, { type: 'finishNode' });
     expect(run(skipped)).toMatchObject({ reward: null, deck: run(state).deck });
+  });
+});
+
+describe('relic rewards', () => {
+  const start = apply(
+    createGame('s'),
+    { type: 'startRun', party: ['white'], seed: 's' },
+    realContent,
+  );
+  /** A won fight at a node of this kind, settled. */
+  const won = (kind: 'elite' | 'boss', owned: string[] = []) => {
+    const run = {
+      ...start.run!,
+      relics: owned,
+      map: [[{ kind, next: [] }]],
+    };
+    const entered = apply({ ...start, run }, { type: 'chooseNode', column: 0 }, realContent);
+    const fight = { ...entered.fight!, outcome: 'won' as const };
+    return settleRun({ ...entered, fight }, realContent).run!;
+  };
+
+  it('offers an elite one unowned relic that drops from elites', () => {
+    const { relicReward } = won('elite');
+    expect(relicReward).toHaveLength(1);
+    expect(realContent.relics.find((r) => r.id === relicReward![0])!.source).toBe('elite');
+    expect(won('elite', ['woolBlanket']).relicReward).not.toContain('woolBlanket');
+  });
+
+  it('offers a boss 3 distinct boss relics, of which the player takes one', () => {
+    const { relicReward } = won('boss');
+    expect(new Set(relicReward).size).toBe(3);
+    const state = { ...start, run: { ...start.run!, relicReward } };
+    const taken = apply(state, { type: 'takeRelic', index: 1 }, realContent).run!;
+    expect(taken).toMatchObject({ relics: [relicReward![1]], relicReward: null });
+    expect(apply(state, { type: 'takeRelic', index: 9 }, realContent)).toBe(state);
   });
 });

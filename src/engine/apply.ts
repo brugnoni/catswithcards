@@ -5,8 +5,8 @@ import { startFight } from './combat/setup';
 import { endTurn } from './combat/turn';
 import { chooseEventOption } from './run/events';
 import { campfire, type CampfireChoice } from './run/campfire';
-import { buyCard, buyRemoval, shop } from './run/vendor';
-import { chooseNode, finishNode, settleRun, startRun, takeReward } from './run/run';
+import { buyCard, buyRelic, buyRemoval, shop } from './run/vendor';
+import { chooseNode, finishNode, settleRun, startRun, takeRelic, takeReward } from './run/run';
 import type { GameState } from './state';
 import type { Color, ContentSet } from './types';
 
@@ -18,6 +18,8 @@ export type Action =
   | { type: 'chooseNode'; column: number }
   | { type: 'finishNode' }
   | { type: 'takeReward'; index: number }
+  | { type: 'takeRelic'; index: number }
+  | { type: 'buyRelic'; index: number }
   | ({ type: 'campfire' } & CampfireChoice)
   | { type: 'chooseEventOption'; choice: number }
   | { type: 'buyCard'; index: number }
@@ -44,6 +46,10 @@ export function apply(state: GameState, action: Action, content: ContentSet): Ga
       return chooseNode(state, action.column, content);
     case 'finishNode':
       return finishNode(state);
+    case 'takeRelic':
+      return takeRelic(state, action.index);
+    case 'buyRelic':
+      return shop(state, (run) => buyRelic(run, action.index, content));
     case 'takeReward':
       return takeReward(state, action.index);
     case 'campfire':

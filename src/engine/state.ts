@@ -65,9 +65,11 @@ export interface Run {
   gold: number;
   /** Cards offered by the last won fight, until one is taken or the node is left. */
   reward: readonly CardId[] | null;
+  /** Relics offered by the last won elite or boss: one to take, or none. */
+  relicReward: readonly string[] | null;
   map: ActMap;
   /** The stock of the vendor node the Run is in, else null. */
-  vendor: { cards: readonly CardId[]; removed: boolean } | null;
+  vendor: { cards: readonly CardId[]; relics: readonly string[]; removed: boolean } | null;
   /** Cards removed at vendors so far; each one raises the price. */
   removals: number;
   /** The last node entered; `floor` counts from 1. Null before the first one. */

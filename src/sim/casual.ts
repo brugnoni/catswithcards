@@ -106,6 +106,8 @@ function runAction(state: GameState, content: ContentSet): Action {
     return { type: 'chooseNode', column: column! };
   }
 
+  if (run.relicReward) return { type: 'takeRelic', index: 0 };
+
   if (run.reward) {
     const index = best(indexes(run.reward), (i) => score(run.reward![i]!, party, content));
     return index !== undefined && score(run.reward[index]!, party, content) >= MIN_SCORE

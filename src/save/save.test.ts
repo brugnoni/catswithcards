@@ -91,6 +91,13 @@ describe('run save', () => {
     expect(loaded!.run!.eventResult).toBeNull();
   });
 
+  it('upgrades a version-2 Run with relic rewards and vendor relics', () => {
+    const old = { ...inFight().run!, vendor: { cards: ['white.paw'], removed: false } };
+    const v2 = { version: 2, state: { ...inFight(), run: old } };
+    const loaded = loadRun(memory({ [RUN_KEY]: JSON.stringify(v2) }));
+    expect(loaded!.run).toMatchObject({ relicReward: null, vendor: { relics: [] } });
+  });
+
   const fixtures = import.meta.glob<unknown>('./fixtures/*.json', {
     eager: true,
     import: 'default',

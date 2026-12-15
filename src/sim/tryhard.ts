@@ -164,6 +164,8 @@ function deckOptions(state: GameState): Action[] {
 /** Picks the deck option whose simulated fights go best; a tie keeps the baseline. */
 function runAction(state: GameState, content: ContentSet): Action {
   const run = state.run!;
+  // Free relics are always taken.
+  if (run.relicReward) return casual.runAction(state, content);
   const options = run.inNode ? deckOptions(state) : [];
   const valid = options.flatMap((action) => {
     const next = apply(state, action, content);
