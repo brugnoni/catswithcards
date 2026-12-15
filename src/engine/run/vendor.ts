@@ -29,7 +29,7 @@ export function rollStock(
   owned: readonly string[],
   content: ContentSet,
 ): [NonNullable<Run['vendor']>, Streams] {
-  let [cards, next] = rollCards(streams, party, 'fight', COLOR_CARDS, content);
+  let [cards, next] = rollCards(streams, party, 'fight', COLOR_CARDS, content, false);
   let colorless: CardId[] = content.cards
     .filter((c) => c.colors.length === 0 && c.type !== 'curse' && c.rarity !== 'basic')
     .map((c) => c.id);

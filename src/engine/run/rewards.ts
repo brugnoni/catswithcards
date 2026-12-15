@@ -23,39 +23,69 @@ export function rollReward(
   return [{ gold, cards }, next];
 }
 
-/** Distinct cards from the party's colors, colors weighted equally, with the node type's rarity odds. */
+/** Per-slot odds in percent of a multicolor and of a colorless card (tune). */
+const MIX = { multicolor: 8, colorless: 8, soloColorless: 15 } as const;
+
+/**
+ * Distinct cards, one per slot. A slot is a multicolor card (both colors in the party) or a colorless one
+ * at the odds above, else a card of one of the party's colors, colors weighted equally. Rarity follows the
+ * node type's odds. `colorless: false` leaves colorless slots to the caller (the vendor sells them apart).
+ */
 export function rollCards(
   streams: Streams,
   party: readonly Color[],
   kind: EncounterDef['kind'],
   count: number,
   content: ContentSet,
+  colorless = true,
 ): [CardId[], Streams] {
   const { common, uncommon } = REWARDS[kind];
   const cards: CardId[] = [];
-  const offerable = (color: Color) =>
+  const offerable = (test: (card: CardDef) => boolean) =>
     content.cards.filter(
       (card) =>
-        // A multicolor card joins the pool of its first color when the party has all its colors.
-        card.colors[0] === color &&
-        card.colors.every((c) => party.includes(c)) &&
+        test(card) &&
+        card.type !== 'curse' &&
         card.rarity !== 'basic' &&
+        card.colors.every((c) => party.includes(c)) &&
         !cards.includes(card.id),
     );
+  const ofColor = (color: Color) =>
+    offerable((card) => card.colors.length === 1 && card.colors[0] === color);
+  const multicolor = () => offerable((card) => card.colors.length === 2);
+  const colorlessPool = () => (colorless ? offerable((card) => card.colors.length === 0) : []);
   for (let i = 0; i < count; i++) {
-    const colors = party.filter((color) => offerable(color).length > 0);
-    if (colors.length === 0) break;
-    let color: Color;
-    [color, streams] = pick(streams, 'loot', colors);
+    let slot: number;
+    [slot, streams] = nextInt(streams, 'loot', 1, 100);
+    const solo = party.length === 1;
+    const special = solo
+      ? slot <= MIX.soloColorless
+        ? colorlessPool()
+        : []
+      : slot <= MIX.multicolor
+        ? multicolor()
+        : slot <= MIX.multicolor + MIX.colorless
+          ? colorlessPool()
+          : [];
     let roll: number;
     [roll, streams] = nextInt(streams, 'loot', 1, 100);
     const rarity: Rarity =
       roll <= common ? 'common' : roll <= common + uncommon ? 'uncommon' : 'rare';
-    // An unfinished pool may lack the rolled rarity.
-    const pool = offerable(color);
-    const matching = pool.filter((card) => card.rarity === rarity);
+    // A multicolor or colorless pool may lack the rolled rarity; only a boss, which pays rare only, will not stretch.
+    let pool = special.filter((card) => card.rarity === rarity);
+    if (pool.length === 0 && kind !== 'boss') pool = special;
+    if (pool.length === 0) {
+      const colors = party.filter((color) => ofColor(color).length > 0);
+      if (colors.length === 0) break;
+      let color: Color;
+      [color, streams] = pick(streams, 'loot', colors);
+      pool = ofColor(color);
+      // An unfinished pool may lack the rolled rarity.
+      const matching = pool.filter((card) => card.rarity === rarity);
+      if (matching.length > 0) pool = matching;
+    }
     let card: CardDef;
-    [card, streams] = pick(streams, 'loot', matching.length > 0 ? matching : pool);
+    [card, streams] = pick(streams, 'loot', pool);
     cards.push(card.id);
   }
   return [cards, streams];

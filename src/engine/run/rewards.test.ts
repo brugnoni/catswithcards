@@ -5,6 +5,7 @@ import { createGame, type GameState, type Run } from '../state';
 import { COLORS, type CardDef, type Color, type ContentSet, type Rarity } from '../types';
 import { content as realContent } from '../../content';
 import { rollReward } from './rewards';
+import { rollStock } from './vendor';
 import { settleRun } from './run';
 
 const card = (id: string, color: Color, rarity: Rarity): CardDef => ({
@@ -151,5 +152,49 @@ describe('relic rewards', () => {
     const taken = apply(state, { type: 'takeRelic', index: 1 }, realContent).run!;
     expect(taken).toMatchObject({ relics: [relicReward![1]], relicReward: null });
     expect(apply(state, { type: 'takeRelic', index: 9 }, realContent)).toBe(state);
+  });
+});
+
+describe('colorless and multicolor reward odds', () => {
+  const slots = (party: Color[]) => {
+    const ids = Array.from(
+      { length: 3000 },
+      (_, i) => rollReward(createStreams(`odds${i}`), party, 'fight', realContent)[0].cards,
+    ).flat();
+    const share = (test: (colors: number) => boolean) =>
+      (100 *
+        ids.filter((id) => test(realContent.cards.find((c) => c.id === id)!.colors.length))
+          .length) /
+      ids.length;
+    return { colorless: share((n) => n === 0), multicolor: share((n) => n === 2) };
+  };
+
+  it.each([
+    [['white'], 15, 0],
+    [['white', 'red'], 8, 8],
+    [['white', 'red', 'green'], 8, 8],
+  ] as const)('party %j: ~%i %% colorless, ~%i %% multicolor', (party, colorless, multicolor) => {
+    const result = slots([...party]);
+    expect(Math.abs(result.colorless - colorless)).toBeLessThan(2.5);
+    expect(Math.abs(result.multicolor - multicolor)).toBeLessThan(2.5);
+  });
+
+  it('never stretches a boss reward to a non-rare colorless or multicolor card', () => {
+    for (let i = 0; i < 300; i++) {
+      const [{ cards }] = rollReward(createStreams(`b${i}`), ['white', 'red'], 'boss', realContent);
+      for (const id of cards) {
+        const def = realContent.cards.find((c) => c.id === id)!;
+        if (def.colors.length !== 1) expect(def.rarity, id).toBe('rare');
+      }
+    }
+  });
+
+  it('keeps the vendor at 5 cards of the party colors and 2 colorless', () => {
+    for (let i = 0; i < 100; i++) {
+      const [stock] = rollStock(createStreams(`v${i}`), ['white', 'red'], [], realContent);
+      const colors = stock.cards.map((id) => realContent.cards.find((c) => c.id === id)!.colors);
+      expect(colors.filter((c) => c.length === 0)).toHaveLength(2);
+      expect(colors.filter((c) => c.length > 0)).toHaveLength(5);
+    }
   });
 });
