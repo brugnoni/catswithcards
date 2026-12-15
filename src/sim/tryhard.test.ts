@@ -81,6 +81,18 @@ describe('tryhard fight search', () => {
     expect(fightAction(state, fake)).toMatchObject({ type: 'playCard', handIndex: 1 });
   });
 
+  it('does not block against a Delayed enemy that will skip its attack', () => {
+    const state = setup(['paw', 'guard'], { energy: 1, hp: 4, enemyHp: 20 });
+    const delayed = {
+      ...state,
+      fight: {
+        ...state.fight,
+        enemies: state.fight.enemies.map((e) => ({ ...e, statuses: { delay: 1 } })),
+      },
+    };
+    expect(fightAction(delayed, fake)).toMatchObject({ type: 'playCard', handIndex: 0 });
+  });
+
   it('ends the turn when no play improves the state', () => {
     expect(fightAction(setup(['paw'], { energy: 0 }), fake)).toEqual({ type: 'endTurn' });
   });

@@ -1,5 +1,5 @@
 import { damageBonus, hit } from '../../engine/combat/damage';
-import { intentTarget } from '../../engine/combat/enemy';
+import { intentTarget, isSkipping } from '../../engine/combat/enemy';
 import type { CatState, EnemyState } from '../../engine/state';
 import { Vitals, vitalsLabel, type T } from './CatView';
 import { Sprite } from './Sprite';
@@ -28,7 +28,7 @@ function intentText(enemy: EnemyState, cats: readonly CatState[], t: T) {
 /** The intent text, marked as delayed while the enemy is about to skip it. */
 function shownIntent(enemy: EnemyState, cats: readonly CatState[], t: T) {
   const text = intentText(enemy, cats, t);
-  return enemy.statuses.delay === 1 ? t('intent.delayed', { intent: text }) : text;
+  return isSkipping(enemy) ? t('intent.delayed', { intent: text }) : text;
 }
 
 interface Props {

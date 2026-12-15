@@ -246,7 +246,16 @@ describe('Delay', () => {
       effects: [delay],
       keywords: ['delay' as const],
     });
-    const cards = [...content.cards, hush('white.hush', 'enemy'), hush('white.stop', 'allEnemies')];
+    const eclipse = {
+      ...hush('white.eclipse', 'enemy'),
+      effects: [delay, { op: 'applyStatus' as const, status: 'weak' as const, amount: 2 }],
+    };
+    const cards = [
+      ...content.cards,
+      hush('white.hush', 'enemy'),
+      hush('white.stop', 'allEnemies'),
+      eclipse,
+    ];
     const full = { ...content, cards };
     const started = apply(
       createGame('seed'),
@@ -289,6 +298,18 @@ describe('Delay', () => {
     const acted = end(skipped);
     const later = { ...acted, fight: { ...fight(acted), hand: ['white.hush'] } };
     expect(play(later, 0, 0)).not.toBe(later);
+  });
+
+  it('is refused on an enemy without an intent, and Eclipse also applies Weak', () => {
+    const { state, play } = withHush(sequence(attack(5)));
+    const idle = setEnemy(state, { intent: null });
+    expect(play(idle, 0, 0)).toBe(idle);
+    const eclipse = {
+      ...state,
+      fight: { ...fight(state), hand: ['white.eclipse'] },
+    };
+    const after = play(eclipse, 0, 0);
+    expect(enemy(after).statuses).toEqual({ delay: 1, weak: 2 });
   });
 
   it('Time Stop skips enemies that cannot take a Delay and is refused when none can', () => {
