@@ -3,9 +3,9 @@ import { content } from '../content';
 import { apply } from '../engine/apply';
 import { createGame, type GameState, type Run } from '../engine/state';
 import type { Profile } from '../save/save';
-import { buyUnlock, payout, payRun } from './progress';
+import { buyUnlock, openedLevel, payout, payRun } from './progress';
 
-const profile: Profile = { settings: {}, fish: 7, unlocks: [] };
+const profile: Profile = { settings: {}, fish: 7, unlocks: [], openLevel: 0, lastLevel: 0 };
 const base = apply(createGame('p'), { type: 'startRun', party: ['white'], seed: 'p' }, content);
 const game = (run: Partial<Run>): GameState => ({ ...base, run: { ...base.run!, ...run } });
 
@@ -24,6 +24,8 @@ describe('payRun', () => {
       fish: 7 + 64,
       finishedRun: true,
       unlocks: [],
+      openLevel: 1,
+      lastLevel: 0,
     });
   });
 
@@ -44,6 +46,27 @@ describe('payRun', () => {
 
   it('pays nothing without a Run', () => {
     expect(payRun(profile, createGame('p')).fish).toBe(7);
+  });
+});
+
+describe('Mischief levels', () => {
+  const won = (mischief: number) => game({ outcome: 'won', mischief });
+
+  it('a win at the highest open level opens the next one', () => {
+    expect(payRun(profile, won(0)).openLevel).toBe(1);
+    expect(payRun({ ...profile, openLevel: 3 }, won(3)).openLevel).toBe(4);
+  });
+
+  it('a win below the highest level, a loss or an abandoned Run opens nothing', () => {
+    const open = { ...profile, openLevel: 3 };
+    expect(openedLevel(open, won(2))).toBeNull();
+    expect(openedLevel(open, game({ outcome: 'lost', mischief: 3 }))).toBeNull();
+    expect(payRun(open, game({ mischief: 3 })).openLevel).toBe(3);
+  });
+
+  it('the top level opens nothing more', () => {
+    const top = { ...profile, openLevel: 5 };
+    expect(payRun(top, won(5)).openLevel).toBe(5);
   });
 });
 

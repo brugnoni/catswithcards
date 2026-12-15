@@ -1,3 +1,4 @@
+import { extraElite } from '../mischief';
 import { nextFloat, nextInt, type Streams } from '../rng';
 
 export type NodeKind = 'fight' | 'elite' | 'vendor' | 'campfire' | 'treasure' | 'event' | 'boss';
@@ -27,7 +28,7 @@ const FLOOR_KINDS: readonly Partial<Record<NodeKind, number>>[] = [
   { campfire: 1 },
 ];
 
-export function generateMap(streams: Streams): [ActMap, Streams] {
+export function generateMap(streams: Streams, mischief = 0): [ActMap, Streams] {
   const chance = (probability: number) => {
     let value: number;
     [value, streams] = nextFloat(streams, 'map');
@@ -58,5 +59,17 @@ export function generateMap(streams: Streams): [ActMap, Streams] {
     return next.map((to) => ({ kind: kind(weights), next: to }));
   });
 
+  if (extraElite(mischief)) {
+    // One node of floors 5 and 6 becomes an elite, when one of them is not an elite yet.
+    const room = [4, 5].flatMap((floor) =>
+      floors[floor]!.flatMap((node, column) => (node.kind === 'elite' ? [] : [{ floor, column }])),
+    );
+    if (room.length > 0) {
+      let at: number;
+      [at, streams] = nextInt(streams, 'map', 0, room.length - 1);
+      const { floor, column } = room[at]!;
+      floors[floor]![column] = { ...floors[floor]![column]!, kind: 'elite' };
+    }
+  }
   return [[...floors, [{ kind: 'boss', next: [] }]], streams];
 }
