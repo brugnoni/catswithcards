@@ -1,13 +1,16 @@
 // The whole game state as plain immutable data. Only apply() produces a new one.
 
 import { createStreams, type Streams } from './rng';
-import type { CardId, Color, EnemyId } from './types';
+import type { CardId, Color, EnemyId, Status } from './types';
+
+export type Statuses = Partial<Record<Status, number>>;
 
 export interface CatState {
   color: Color;
   hp: number;
   maxHp: number;
   block: number;
+  statuses: Statuses;
 }
 
 export interface EnemyState {
@@ -15,6 +18,7 @@ export interface EnemyState {
   hp: number;
   maxHp: number;
   block: number;
+  statuses: Statuses;
 }
 
 export interface Fight {
@@ -26,6 +30,10 @@ export interface Fight {
   discardPile: readonly CardId[];
   energy: number;
   turn: number;
+  /** Counted against the per-turn caps. */
+  actions: number;
+  extraEnergy: number;
+  extraDraws: number;
   outcome: 'won' | 'lost' | null;
 }
 

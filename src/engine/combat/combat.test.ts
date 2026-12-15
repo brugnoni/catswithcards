@@ -62,7 +62,7 @@ describe('startFight', () => {
       'white.block': 4,
       'white.signature': 3,
     });
-    expect(f.cats).toEqual([{ color: 'white', hp: 85, maxHp: 85, block: 0 }]);
+    expect(f.cats).toEqual([{ color: 'white', hp: 85, maxHp: 85, block: 0, statuses: {} }]);
   });
 
   it('builds the deck and HP for 2 cats', () => {

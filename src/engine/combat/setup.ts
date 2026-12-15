@@ -34,11 +34,11 @@ export function startFight(
     if (!def) throw new Error(`encounter ${encounterId}: unknown enemy "${id}"`);
     let hp: number;
     [hp, streams] = nextInt(streams, 'ai', def.hp.min, def.hp.max);
-    return { id, hp, maxHp: hp, block: 0 };
+    return { id, hp, maxHp: hp, block: 0, statuses: {} };
   });
   const cats = defs.map(({ color, baseHp }) => {
     const maxHp = Math.floor(baseHp * size.hp);
-    return { color, hp: maxHp, maxHp, block: 0 };
+    return { color, hp: maxHp, maxHp, block: 0, statuses: {} };
   });
 
   return startTurn({
@@ -51,6 +51,9 @@ export function startFight(
       discardPile: [],
       energy: 0,
       turn: 0,
+      actions: 0,
+      extraEnergy: 0,
+      extraDraws: 0,
       outcome: null,
     },
   });
