@@ -77,6 +77,26 @@ describe('casual fight play', () => {
   });
 });
 
+describe('casual bot and Recall', () => {
+  it('plays a Recall card when the discard pile has cards, and not when it is empty', () => {
+    const start = apply(
+      createGame('s'),
+      { type: 'startFight', party: ['white'], encounterId: 'act1.crowAndRat' },
+      content,
+    );
+    const fight = (discardPile: string[]) => ({
+      ...start,
+      fight: { ...start.fight!, hand: ['white.callToArms'], discardPile },
+    });
+    expect(casual.fightAction(fight(['white.paw']), content)).toEqual({
+      type: 'playCard',
+      handIndex: 0,
+      target: undefined,
+    });
+    expect(casual.fightAction(fight([]), content)).toEqual({ type: 'endTurn' });
+  });
+});
+
 describe('bots answering Scry', () => {
   const blue = apply(
     createGame('s'),

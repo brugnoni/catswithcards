@@ -7,7 +7,7 @@ import { hit } from './damage';
 import { canPlay, settle } from './fall';
 import { cardDef } from '../run/upgrade';
 import { canDelay } from './enemy';
-import { drawCards } from './turn';
+import { drawCards, HAND_LIMIT } from './turn';
 
 const ACTION_CAP = 60;
 const EXTRA_ENERGY_CAP = 2;
@@ -150,6 +150,26 @@ function resolve(state: FightingState, effect: Effect, reach: Reach): FightingSt
     return {
       ...drawn,
       fight: { ...drawn.fight, scry: scry > 0 ? scry : null, extraDraws: fight.extraDraws + count },
+    };
+  }
+  if (effect.op === 'recall') {
+    // The played card joins the discard pile after its effects, so it cannot recall itself.
+    const count = Math.min(
+      effect.amount,
+      EXTRA_DRAW_CAP - fight.extraDraws,
+      fight.discardPile.length,
+      HAND_LIMIT - fight.hand.length,
+    );
+    if (count <= 0) return state;
+    const kept = fight.discardPile.length - count;
+    return {
+      ...state,
+      fight: {
+        ...fight,
+        hand: [...fight.hand, ...fight.discardPile.slice(kept)],
+        discardPile: fight.discardPile.slice(0, kept),
+        extraDraws: fight.extraDraws + count,
+      },
     };
   }
   if (effect.op === 'scry') {

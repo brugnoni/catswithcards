@@ -8,6 +8,7 @@ import { enterEvent } from './events';
 import { fireRelics, passive } from '../relics';
 import { rollRelics, rollReward } from './rewards';
 import { rollStock } from './vendor';
+import { offered } from './unlocked';
 import type { GameState, Run } from '../state';
 import type { Color, ContentSet, EncounterDef } from '../types';
 
@@ -82,7 +83,12 @@ export function chooseNode(state: GameState, column: number, content: ContentSet
   };
   if (node.kind === 'vendor') {
     const party = run.cats.map((cat) => cat.color);
-    const [vendor, streams] = rollStock(state.streams, party, run.relics, content);
+    const [vendor, streams] = rollStock(
+      state.streams,
+      party,
+      run.relics,
+      offered(content, run.unlocks),
+    );
     return { ...entered, streams, run: { ...entered.run, vendor } };
   }
   if (node.kind === 'treasure') {
@@ -179,7 +185,12 @@ export function settleRun(settled: GameState, content: ContentSet): GameState {
   if (!kind) return state;
   const party = run.cats.map((cat) => cat.color);
   const bonus = passive(run.relics, content, 'goldGain');
-  const [{ gold, cards }, streams] = rollReward(state.streams, party, kind, content);
+  const [{ gold, cards }, streams] = rollReward(
+    state.streams,
+    party,
+    kind,
+    offered(content, run.unlocks),
+  );
   const source = kind === 'elite' || kind === 'boss' ? kind : null;
   const [relicReward, afterRelics] = source
     ? rollRelics(streams, run.relics, source, source === 'boss' ? 3 : 1, content)

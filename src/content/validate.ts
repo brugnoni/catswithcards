@@ -164,6 +164,7 @@ export function validate(content: ContentSet, catalog: Readonly<Record<string, s
     content.unlocks.map((unlock) => unlock.id),
   );
   const owner = new Map<string, string>();
+  const cardOwner = new Map<string, string>();
   for (const unlock of content.unlocks) {
     const where = `unlock ${unlock.id}`;
     translated(`unlock.${unlock.id}.name`);
@@ -174,6 +175,12 @@ export function validate(content: ContentSet, catalog: Readonly<Record<string, s
       else if (owner.has(id))
         errors.push(`event ${id} is in two unlocks: ${owner.get(id)}, ${unlock.id}`);
       owner.set(id, unlock.id);
+    }
+    for (const id of unlock.cards) {
+      if (!cards.has(id)) errors.push(`${where}: unknown card "${id}"`);
+      else if (cardOwner.has(id))
+        errors.push(`card ${id} is in two unlocks: ${cardOwner.get(id)}, ${unlock.id}`);
+      cardOwner.set(id, unlock.id);
     }
   }
 

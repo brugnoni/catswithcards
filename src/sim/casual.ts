@@ -74,7 +74,12 @@ function fightAction(state: GameState, content: ContentSet): Action {
       );
   const blockers = exposed < 0 ? [] : ranked('block');
   const attackers = ranked('damage');
-  for (const { handIndex, card } of [...blockers, ...attackers]) {
+  // Recall is worth playing whenever the discard pile has something to bring back.
+  const recallers =
+    fight.discardPile.length === 0
+      ? []
+      : cards.filter(({ card }) => card.effects.some((e) => e.op === 'recall'));
+  for (const { handIndex, card } of [...blockers, ...attackers, ...recallers]) {
     // An ally card is aimed at the cat in danger; the rest use the default target.
     const target =
       blockers.some((b) => b.handIndex === handIndex) && card.target === 'ally'

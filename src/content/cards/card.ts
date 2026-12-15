@@ -48,6 +48,7 @@ export function withUpgrade(def: CardDef): CardDef {
   return { ...def, upgrade: { effects: cheaper } };
 }
 
+export const recall = (amount: number): Effect => ({ op: 'recall', amount });
 export const damage = (amount: number): Effect => ({ op: 'damage', amount });
 export const block = (amount: number): Effect => ({ op: 'block', amount });
 export const heal = (amount: number): Effect => ({ op: 'heal', amount });
