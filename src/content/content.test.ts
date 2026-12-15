@@ -76,3 +76,15 @@ describe('content', () => {
     });
   });
 });
+
+describe('events', () => {
+  it('has about 8 events, each with a choice that cannot hurt', () => {
+    expect(content.events).toHaveLength(8);
+    const harmless = (op: { op: string; amount?: number }) =>
+      op.op !== 'damage' && op.op !== 'startFight' && !(op.op === 'gold' && op.amount! < 0);
+    for (const event of content.events)
+      expect(
+        event.choices.some((choice) => choice.outcomes.every(({ ops }) => ops.every(harmless))),
+      ).toBe(true);
+  });
+});
