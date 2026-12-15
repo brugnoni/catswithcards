@@ -65,13 +65,21 @@ Only these colors. Mapping an image to the palette is the last step before savin
 | `cats/green` | `a calico chibi cat herbalist facing right, leaf-green apron, small satchel of herbs, sprout on its head, full body` |
 | `cats/sphynx` | `a hairless pink-grey sphynx chibi cat facing right, brass goggles and a tool belt with small gadgets, curious pose, full body` |
 
-### Act 1 enemies (v0.1)
+### Act 1 enemies
 
 | Asset | Prompt |
 |---|---|
 | `enemies/beetle` | `a round shiny garden beetle facing left, teal shell, grumpy face, small enemy` |
 | `enemies/crow` | `a scruffy crow facing left, puffed feathers, mischievous grin, small enemy` |
 | `enemies/rat` | `a plump grey rat facing left, patched ear, holding a bottle cap as a shield, small enemy` |
+| `enemies/snail` | `a slow round snail facing left, swirly brown shell, sleepy eyes, small enemy` |
+| `enemies/wasp` | `a chubby wasp facing left, striped body, tiny angry eyebrows, small enemy` |
+| `enemies/pigeon` | `a plump city pigeon facing left, puffed chest, smug face, small enemy` |
+| `enemies/raccoon` | `a bandit raccoon facing left, holding a bin lid, elite enemy, 64x64` |
+| `enemies/hedgehog` | `a big grumpy hedgehog facing left, bristling spines, elite enemy, 64x64` |
+| `enemies/gardenHose` | `a coiled green garden hose rearing like a snake, facing left, elite enemy, 64x64` |
+| `enemies/lawnmower` | `a red lawnmower with a grinning grille facing left, boss, 96x96` |
+| `enemies/strayDog` | `a scruffy large stray dog facing left, torn ear, playful but fierce, boss, 96x96` |
 
 ### Interface
 
@@ -126,3 +134,23 @@ Content tickets add a prompt for each card they create.
 | `cards/green.thicket` | `a dense round hedge with two cat ears peeking out` |
 | `cards/green.pounce` | `a calico cat mid-leap over tall grass` |
 | `cards/curse.hairball` | `a brown-grey hairball with a grumpy little face` |
+| `cards/white.tailSwat` | `a fluffy cream tail swishing fast with a small spark` |
+| `cards/white.shieldBash` | `a cream cat bumping forward with a round gold shield` |
+| `cards/white.vigil` | `a cream cat sitting awake beside a small candle` |
+| `cards/white.bulwark` | `a tall golden wall of stacked cushions` |
+| `cards/white.nineShields` | `nine small gold shields floating in a circle` |
+| `cards/white.judgement` | `a huge glowing golden paw descending from a cloud` |
+| `cards/red.doubleSlash` | `two crossed fiery claw arcs` |
+| `cards/red.flamePounce` | `an orange tabby leaping down wrapped in flame` |
+| `cards/red.firestorm` | `swirling friendly flames filling a garden` |
+| `cards/red.kindling` | `a small pile of twigs catching a bright flame` |
+| `cards/red.blazingClaws` | `two orange paws with white-hot claws` |
+| `cards/red.inferno` | `a tall pillar of fire shaped like a cat` |
+| `cards/green.swipe` | `a calico paw swiping through flying leaves` |
+| `cards/green.moss` | `a soft round cushion of green moss` |
+| `cards/green.bramble` | `a tangle of thorny bramble spreading along the ground` |
+| `cards/green.deepRoots` | `thick roots reaching down through layered soil` |
+| `cards/green.ancientOak` | `a wide old oak with three cats resting under it` |
+| `cards/green.apexHunter` | `a calico cat eyes glowing in tall grass` |
+| `cards/colorless.yarnBall` | `a bright red yarn ball flying with a trailing thread` |
+| `cards/colorless.cardboardBox` | `a cardboard box with two cat ears peeking out` |
