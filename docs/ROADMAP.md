@@ -24,7 +24,7 @@ Blue and Black cats with Scry, Delay and Sacrifice; 20 offered cards per color (
 
 ## v0.6: meta progression (outline)
 
-Fish earnings; unlock screen and the unlock tree, whose 5 unlockable cards per color must cover the function-minimum gaps of the 20-card start pools (White 2 draw; Blue 1 heal; Black 2 block and 1 draw; Red 1 block, 1 heal and 1 draw; Green 1 draw; see `docs/SPEC.md` §2 and [#139](https://github.com/brugnoni/catswithcards/issues/139)); the 7 compositions outside the casual band in `docs/BALANCE_REPORT.md` ([#143](https://github.com/brugnoni/catswithcards/issues/143)); Mischief levels 1–10; 25 achievements with a local toast; cosmetics (hats, card backs, collar); save export and import.
+Fish earnings; unlock screen and the unlock tree, whose 5 unlockable cards per color must cover the function-minimum gaps of the 20-card start pools (White 2 draw; Blue 1 heal; Black 2 block and 1 draw; Red 1 block, 1 heal and 1 draw; Green 1 draw; see `docs/SPEC.md` §2); the 7 compositions outside the casual band in `docs/BALANCE_REPORT.md` ([#143](https://github.com/brugnoni/catswithcards/issues/143)); Mischief levels 1–10; 25 achievements with a local toast; cosmetics (hats, card backs, collar); save export and import.
 
 ## v0.7: polish (outline)
 

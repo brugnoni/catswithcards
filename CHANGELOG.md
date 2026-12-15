@@ -37,7 +37,9 @@ The format follows Keep a Changelog.
 - Event screen (#102)
 - About 12 relics and their sources: elite, boss, vendor (#104)
 - Bots, CI sample and balance report over three-act Runs (#105)
+- Release v0.3: playtest script and changelog (#103)
 - Relic bar and relic rewards on screen (#106)
+- Release v0.4: playtest script and changelog (#107)
 
 ## [0.3.0] - 2026-12-15
 
