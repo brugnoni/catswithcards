@@ -28,10 +28,11 @@ describe('content', () => {
     expect(content.cats.map((cat) => cat.color)).toEqual(['white', 'red', 'green']);
   });
 
-  it('gives each color 8 cards with a heal and a draw card', () => {
+  it('gives each color 14 cards with a heal and a draw card', () => {
     for (const { color } of content.cats) {
       const cards = content.cards.filter((card) => card.colors[0] === color);
-      expect(cards).toHaveLength(8);
+      expect(cards).toHaveLength(14);
+      expect(cards.filter((card) => card.rarity === 'rare')).toHaveLength(2);
       expect(cards.flatMap((card) => card.tags)).toEqual(expect.arrayContaining(['heal', 'draw']));
     }
   });
@@ -45,5 +46,13 @@ describe('content', () => {
       );
       expect(state.fight).not.toBeNull();
     }
+  });
+
+  it('has 6 common enemies, 3 elites and 2 bosses in act 1', () => {
+    const enemiesOf = (kind: string) =>
+      new Set(content.encounters.filter((e) => e.kind === kind).flatMap((e) => e.enemies));
+    expect([enemiesOf('fight').size, enemiesOf('elite').size, enemiesOf('boss').size]).toEqual([
+      6, 3, 2,
+    ]);
   });
 });
