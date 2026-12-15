@@ -222,6 +222,8 @@ export const es: Record<string, string> = {
   'ui.abandon': '¿Abandonar la partida guardada y empezar otra?',
   'ui.abandonYes': 'Abandonar y empezar',
   'ui.cancel': 'Cancelar',
+  'ui.settings': 'Ajustes',
+  'ui.close': 'Cerrar',
   'ui.start': 'Empezar',
   'ui.playAgain': 'Jugar de nuevo',
   'ui.runWon': '¡Tus gatos dominan el patio!',

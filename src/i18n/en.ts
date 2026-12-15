@@ -221,6 +221,8 @@ export const en: Record<string, string> = {
   'ui.abandon': 'Abandon the saved Run and start a new one?',
   'ui.abandonYes': 'Abandon and start',
   'ui.cancel': 'Cancel',
+  'ui.settings': 'Settings',
+  'ui.close': 'Close',
   'ui.start': 'Start',
   'ui.playAgain': 'Play again',
   'ui.runWon': 'Your cats rule the backyard!',

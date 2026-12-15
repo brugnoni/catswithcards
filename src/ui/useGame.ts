@@ -14,7 +14,7 @@ export const initialGame = (storage: SaveStorage | null): GameState =>
   (storage && loadRun(storage)) || createGame('app');
 
 /** Private browsing or a blocked setting can make `localStorage` throw: play without saving. */
-function browserStorage(): SaveStorage | null {
+export function browserStorage(): SaveStorage | null {
   try {
     return window.localStorage;
   } catch {

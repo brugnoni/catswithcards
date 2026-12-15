@@ -10,7 +10,7 @@ interface Props {
 export function LanguageToggle({ lang, t, onChange }: Props) {
   const other: Lang = lang === 'en' ? 'es' : 'en';
   return (
-    <button className="language" lang={other} onClick={() => onChange(other)}>
+    <button lang={other} onClick={() => onChange(other)}>
       {t('ui.language')}
     </button>
   );
