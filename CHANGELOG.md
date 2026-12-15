@@ -2,6 +2,21 @@
 
 The format follows Keep a Changelog.
 
+## [0.3.0] - 2026-12-15
+
+- Plan v0.3 as bots and balance, v0.4 as three acts (#81)
+- Combat screen: defeated enemies and intent targets (#82)
+- Headless Run runner and the casual bot (#83)
+- Separate the enemy buff from Enraged (#84)
+- Casual bot Run decisions: path, rewards, campfire, vendor (#85)
+- Accessible names and owner colors in combat (#86)
+- Upgraded versions for every White, Red, Green and colorless card (#87)
+- Tryhard bot: fight search (#88)
+- CI balance sample and exploit tests (#89)
+- Tryhard bot: rewards, upgrades and removals by lookahead (#90)
+- pnpm balance writes docs/BALANCE_REPORT.md (#91)
+- First balance tuning pass on act 1 (#93)
+
 ## [0.2.0] - 2026-12-15
 
 - End-to-end test of a full act (#54)
