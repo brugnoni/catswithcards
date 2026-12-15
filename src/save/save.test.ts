@@ -122,6 +122,16 @@ describe('run save', () => {
     expect(loadRun(storage)).toEqual(open);
   });
 
+  it('rejects a saved Scry choice that does not fit the draw pile', () => {
+    const state = inFight();
+    for (const scry of [0, -1, 1.5, state.fight!.drawPile.length + 1]) {
+      const bad = { ...state, fight: { ...state.fight!, scry } };
+      const storage = memory();
+      storage.setItem(RUN_KEY, JSON.stringify({ version: SAVE_VERSION, state: bad }));
+      expect(loadRun(storage)).toBeNull();
+    }
+  });
+
   const fixtures = import.meta.glob<unknown>('./fixtures/*.json', {
     eager: true,
     import: 'default',

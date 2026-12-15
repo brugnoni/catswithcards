@@ -38,7 +38,13 @@ const isFight = (value: unknown) =>
   isArray(value.enemies, isUnit) &&
   [value.drawPile, value.hand, value.discardPile].every((pile) => isArray(pile, isString)) &&
   [value.energy, value.turn, value.actions].every(isNumber) &&
-  orNull(isNumber)(value.scry) &&
+  // A Scry choice covers 1 or more cards that are in the draw pile.
+  orNull(
+    (n) =>
+      Number.isInteger(n) &&
+      (n as number) >= 1 &&
+      (n as number) <= (value.drawPile as unknown[]).length,
+  )(value.scry) &&
   isOutcome(value.outcome);
 const isRun = (value: unknown) =>
   isObject(value) &&

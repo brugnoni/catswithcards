@@ -6,7 +6,9 @@ import type { T } from './CatView';
 
 /** Marks or unmarks one card. */
 export const toggle = (marked: readonly number[], index: number): number[] =>
-  marked.includes(index) ? marked.filter((i) => i !== index) : [...marked, index].sort();
+  marked.includes(index)
+    ? marked.filter((i) => i !== index)
+    : [...marked, index].sort((a, b) => a - b);
 
 export type ScryCommand = { type: 'toggle'; index: number } | { type: 'confirm' };
 

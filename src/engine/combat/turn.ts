@@ -7,7 +7,7 @@ import { announceIntents, resolveEnemyTurn } from './enemy';
 import { settle } from './fall';
 import { endCatTurn } from './keywords';
 
-export const ENERGY = 3;
+const ENERGY = 3;
 const DRAW = 5;
 const HAND_LIMIT = 10;
 const ENRAGE_TURN = 12;
@@ -32,6 +32,10 @@ export function drawCards(state: FightingState, count: number): FightingState {
   return { ...state, streams, fight: { ...state.fight, drawPile, hand, discardPile } };
 }
 
+/** The energy a cat party gets each turn. */
+export const turnEnergy = (state: FightingState, content: ContentSet): number =>
+  ENERGY + passive(state.run?.relics ?? [], content, 'extraEnergy');
+
 export function startTurn(state: FightingState, content: ContentSet): FightingState {
   const { fight } = state;
   const relics = state.run?.relics ?? [];
@@ -42,7 +46,7 @@ export function startTurn(state: FightingState, content: ContentSet): FightingSt
       fight: {
         ...fight,
         cats,
-        energy: ENERGY + passive(relics, content, 'extraEnergy'),
+        energy: turnEnergy(state, content),
         turn: fight.turn + 1,
         actions: 0,
         extraEnergy: 0,
