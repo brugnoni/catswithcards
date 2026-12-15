@@ -1,6 +1,8 @@
 import { describe, expect, it } from 'vitest';
 import { apply } from '../engine/apply';
 import { cardDef } from '../engine/run/upgrade';
+import { rollCards } from '../engine/run/rewards';
+import { createStreams } from '../engine/rng';
 import { createGame } from '../engine/state';
 import type { Color } from '../engine/types';
 import { en } from '../i18n/en';
@@ -54,6 +56,21 @@ describe('content', () => {
       ]);
       expect(cards.flatMap((card) => card.tags)).toEqual(expect.arrayContaining(['heal', 'draw']));
     }
+  });
+
+  it('offers Black cards only to parties with the Black cat', () => {
+    const offered = (party: Color[]) => {
+      let streams = createStreams('pool');
+      const ids = new Set<string>();
+      for (let i = 0; i < 200; i++) {
+        const [cards, next] = rollCards(streams, party, 'fight', 3, content);
+        streams = next;
+        cards.forEach((id) => ids.add(id));
+      }
+      return [...ids];
+    };
+    expect(offered(['black', 'red']).some((id) => id.startsWith('black.'))).toBe(true);
+    expect(offered(['white', 'red']).some((id) => id.startsWith('black.'))).toBe(false);
   });
 
   it('starts a Run for every composition with Black', () => {
