@@ -18,6 +18,7 @@ export const returningPlayer = (page: Page) =>
             lastLevel: 0,
             achievements: [],
             wonWith: [],
+            seenEvents: [],
           },
         }),
       );

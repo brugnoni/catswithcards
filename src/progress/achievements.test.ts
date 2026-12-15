@@ -17,6 +17,7 @@ const profile: Profile = {
   lastLevel: 0,
   achievements: [],
   wonWith: [],
+  seenEvents: [],
 };
 const start = (party: Color[]) =>
   apply(createGame('a'), { type: 'startRun', party, seed: 'a' }, content);
@@ -31,7 +32,7 @@ const wonFight = (state: GameState): GameState => ({
 });
 /** The Run ends in a win: the state before it, and the state after. */
 const winning = (party: Color[]) => {
-  const before = withRun(start(party), { act: 3 });
+  const before = withRun(start(party), { act: 3, playMs: 30 * 60_000 });
   return [before, withRun(before, { outcome: 'won' })] as const;
 };
 const earned = (before: GameState, after: GameState, given: Partial<Profile> = {}) =>
@@ -131,13 +132,156 @@ describe('earn', () => {
 });
 
 describe('the list', () => {
-  it('has 12 achievements with unique ids, each named and explained in both languages', () => {
-    expect(ACHIEVEMENTS).toHaveLength(12);
-    expect(new Set(ACHIEVEMENTS.map((a) => a.id)).size).toBe(12);
+  it('has 25 achievements with unique ids, each named and explained in both languages', () => {
+    expect(ACHIEVEMENTS).toHaveLength(25);
+    expect(new Set(ACHIEVEMENTS.map((a) => a.id)).size).toBe(25);
     for (const { id } of ACHIEVEMENTS)
       for (const catalog of [en, es]) {
         expect(catalog).toHaveProperty([`achievement.${id}.name`]);
         expect(catalog).toHaveProperty([`achievement.${id}.condition`]);
       }
+  });
+});
+
+describe('achievements 13 to 25', () => {
+  const fight = (state: GameState, over: Partial<NonNullable<GameState['fight']>>): GameState => ({
+    ...state,
+    fight: { ...state.fight!, ...over },
+  });
+  const atBoss = (state: GameState) =>
+    withRun(state, { map: [[{ kind: 'boss', next: [] }]], position: { floor: 1, column: 0 } });
+  const cards = (count: number) => Array.from({ length: count }, () => 'white.paw');
+  const wins = (over: Partial<Run>) => {
+    const [before, after] = winning(['white']);
+    return earned(withRun(before, over), withRun(after, over));
+  };
+
+  it('Nine Lives: 3 falls, not 2', () => {
+    expect(wins({ falls: 3 })).toContain('nineLives');
+    expect(wins({ falls: 2 })).not.toContain('nineLives');
+  });
+
+  it('Untouchable: a boss fight won with no HP lost, block aside', () => {
+    const before = atBoss(inFight(start(['white'])));
+    const won = (lostHp: boolean) => fight(wonFight(before), { lostHp });
+    expect(earned(before, won(false))).toContain('untouchable');
+    expect(earned(before, won(true))).not.toContain('untouchable');
+    const plain = inFight(start(['white']));
+    expect(earned(plain, fight(wonFight(plain), { lostHp: false }))).not.toContain('untouchable');
+  });
+
+  it('Fat Purse: 500 gold, not 499', () => {
+    const state = start(['white']);
+    expect(earned(state, withRun(state, { gold: 500 }))).toContain('fatPurse');
+    expect(earned(state, withRun(state, { gold: 499 }))).not.toContain('fatPurse');
+  });
+
+  it('Minimalist: 10 cards, not 11; Hoarder: 40 cards, not 39', () => {
+    expect(wins({ deck: cards(10) })).toContain('minimalist');
+    expect(wins({ deck: cards(11) })).not.toContain('minimalist');
+    expect(wins({ deck: cards(40) })).toContain('hoarder');
+    expect(wins({ deck: cards(39) })).not.toContain('hoarder');
+  });
+
+  it('Overkill: 60 damage with one card, not 59', () => {
+    const before = inFight(start(['white']));
+    expect(earned(before, fight(before, { bestHit: 60 }))).toContain('overkill');
+    expect(earned(before, fight(before, { bestHit: 59 }))).not.toContain('overkill');
+  });
+
+  it('Toxic: 50 Poison on one enemy, not 49. Fortress: 60 block on one cat, not 59', () => {
+    const before = inFight(start(['white']));
+    const poisoned = (poison: number) =>
+      fight(before, {
+        enemies: before.fight!.enemies.map((e, i) =>
+          i === 0 ? { ...e, statuses: { poison } } : e,
+        ),
+      });
+    expect(earned(before, poisoned(50))).toContain('toxic');
+    expect(earned(before, poisoned(49))).not.toContain('toxic');
+    const blocked = (block: number) =>
+      fight(before, { cats: before.fight!.cats.map((c) => ({ ...c, block })) });
+    expect(earned(before, blocked(60))).toContain('fortress');
+    expect(earned(before, blocked(59))).not.toContain('fortress');
+  });
+
+  it('Zoomies: under 25 minutes of play, not exactly 25', () => {
+    expect(wins({ playMs: 25 * 60_000 - 1 })).toContain('zoomies');
+    expect(wins({ playMs: 25 * 60_000 })).not.toContain('zoomies');
+  });
+
+  it('Explorer: every event over many Runs, not one short', () => {
+    const ids = content.events.map((e) => e.id);
+    const state = start(['white']);
+    expect(earned(state, state, { seenEvents: ids })).toContain('explorer');
+    expect(earned(state, state, { seenEvents: ids.slice(1) })).not.toContain('explorer');
+    // The events of the Run in progress count too.
+    const met = withRun(state, { seenEvents: ids.slice(1) });
+    expect(earned(state, met, { seenEvents: [ids[0]!] })).toContain('explorer');
+    expect(earn(profile, state, met).seenEvents).toEqual(ids.slice(1));
+  });
+
+  it('Relic Hunter: 10 relics, not 9', () => {
+    const state = start(['white']);
+    const relics = (n: number) =>
+      withRun(state, { relics: content.relics.slice(0, n).map((r) => r.id) });
+    expect(earned(state, relics(10))).toContain('relicHunter');
+    expect(earned(state, relics(9))).not.toContain('relicHunter');
+  });
+
+  it('Troublemaker: a win on Mischief 5 or more; Agent of Chaos: on 10', () => {
+    expect(wins({ mischief: 4 })).not.toContain('troublemaker');
+    expect(wins({ mischief: 5 })).toContain('troublemaker');
+    expect(wins({ mischief: 5 })).not.toContain('agentOfChaos');
+    expect(wins({ mischief: 10 })).toEqual(
+      expect.arrayContaining(['troublemaker', 'agentOfChaos']),
+    );
+  });
+});
+
+describe('what the engine records for them', () => {
+  const cat = (color: Color) => content.cats.find((c) => c.color === color)!;
+  const fightOf = (party: Color[]) => inFight(start(party));
+  const play = (state: GameState, hand: string[]) =>
+    apply(
+      { ...state, fight: { ...state.fight!, hand } },
+      { type: 'playCard', handIndex: 0, target: 0 },
+      content,
+    );
+
+  it('counts the damage of one card over its targets, block and overkill included', () => {
+    const state = fightOf(['white']);
+    const weak = state.fight!.enemies.map((e, i) => (i === 0 ? { ...e, hp: 1, block: 5 } : e));
+    const hit = play({ ...state, fight: { ...state.fight!, enemies: weak } }, [
+      cat('white').basicAttack,
+    ]);
+    expect(hit.fight!.bestHit).toBeGreaterThan(1);
+    expect(hit.fight!.bestHit).toBe(hit.fight!.cardDamage);
+  });
+
+  it('remembers HP lost to Sacrifice, but not a card that costs none', () => {
+    const state = fightOf(['black']);
+    expect(play(state, ['black.ambush']).fight!.lostHp).toBe(true);
+    expect(play(state, [cat('black').basicAttack]).fight!.lostHp).toBe(false);
+  });
+
+  it('counts a cat that fell in a won fight once, not one already down', () => {
+    const state = fightOf(['white', 'red']);
+    const { fight } = state;
+    const winning = (down: number) => ({
+      ...state,
+      run: {
+        ...state.run!,
+        cats: state.run!.cats.map((c, i) => (i === 0 ? { ...c, hp: down } : c)),
+      },
+      fight: {
+        ...fight!,
+        hand: [cat('red').basicAttack],
+        cats: fight!.cats.map((c, i) => (i === 0 ? { ...c, hp: 0 } : c)),
+        enemies: fight!.enemies.map((e, i) => ({ ...e, hp: i === 0 ? 1 : 0 })),
+      },
+    });
+    expect(play(winning(10), [cat('red').basicAttack]).run!.falls).toBe(1);
+    expect(play(winning(0), [cat('red').basicAttack]).run!.falls).toBe(0);
   });
 });

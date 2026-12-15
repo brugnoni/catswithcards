@@ -57,6 +57,9 @@ export function startRun(
     bosses: 0,
     unlocks,
     mischief,
+    falls: 0,
+    playMs: 0,
+    earned: [],
     inNode: false,
     outcome: null,
   };

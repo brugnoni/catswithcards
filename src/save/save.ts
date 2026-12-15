@@ -27,6 +27,8 @@ export interface Profile {
   achievements: string[];
   /** The colors any won Run had in its party, for Rainbow. */
   wonWith: Color[];
+  /** Ids of the events any Run met, for Explorer. */
+  seenEvents: string[];
 }
 
 const isObject = (value: unknown): value is Record<string, unknown> =>
@@ -55,6 +57,8 @@ const isFight = (value: unknown) =>
   [value.drawPile, value.hand, value.discardPile].every((pile) => isArray(pile, isString)) &&
   [value.energy, value.turn, value.actions, value.extraDamage].every(isNumber) &&
   typeof value.revive === 'boolean' &&
+  typeof value.lostHp === 'boolean' &&
+  [value.cardDamage, value.bestHit].every(isNumber) &&
   // A Scry choice covers 1 or more cards that are in the draw pile.
   orNull(
     (n) =>
@@ -65,10 +69,18 @@ const isFight = (value: unknown) =>
   isOutcome(value.outcome);
 const isRun = (value: unknown) =>
   isObject(value) &&
-  [value.act, value.gold, value.removals, value.elites, value.bosses, value.mischief].every(
-    isNumber,
-  ) &&
+  [
+    value.act,
+    value.gold,
+    value.removals,
+    value.elites,
+    value.bosses,
+    value.mischief,
+    value.falls,
+    value.playMs,
+  ].every(isNumber) &&
   isArray(value.unlocks, isString) &&
+  isArray(value.earned, isString) &&
   isArray(value.cats, (cat) => isObject(cat) && isNumber(cat.hp) && isNumber(cat.maxHp)) &&
   [value.deck, value.relics, value.seenEvents].every((list) => isArray(list, isString)) &&
   isArray(value.map, (floor) =>
@@ -95,6 +107,7 @@ const isProfile = (value: unknown): value is Profile =>
   isArray(value.unlocks, isString) &&
   isArray(value.achievements, isString) &&
   isArray(value.wonWith, (color) => COLORS.includes(color as Color)) &&
+  isArray(value.seenEvents, isString) &&
   [undefined, true, false].includes(value.finishedRun as boolean | undefined) &&
   [undefined, 'en', 'es'].includes(value.settings.language as string | undefined);
 

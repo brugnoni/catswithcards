@@ -25,5 +25,15 @@ export function settle(state: FightingState): FightingState {
     outcome === 'won' && fight.revive
       ? cleared.map((cat) => (cat.hp > 0 ? cat : { ...cat, hp: 1 }))
       : cleared;
-  return { ...state, fight: { ...fight, cats, outcome } };
+  // Cats that stood when the fight began and fell in it, counted once as it is won (Nine Lives).
+  const run = state.run;
+  const fell =
+    outcome === 'won' && !fight.outcome && run
+      ? cleared.filter((cat, i) => cat.hp <= 0 && (run.cats[i]?.hp ?? 0) > 0).length
+      : 0;
+  return {
+    ...state,
+    run: fell > 0 ? { ...run!, falls: run!.falls + fell } : state.run,
+    fight: { ...fight, cats, outcome },
+  };
 }

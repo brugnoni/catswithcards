@@ -58,6 +58,7 @@ export function App() {
         lastLevel: 0,
         achievements: [],
         wonWith: [],
+        seenEvents: [],
       },
   );
   const [profile, setProfile] = useState(loaded);
@@ -80,13 +81,12 @@ export function App() {
   }, [lang]);
   const [game, dispatch] = useGame(storage);
   const { run, fight } = game;
-  // The Run object that was paid. A Run is replaced, never mutated, so identity says "this one".
-  const paid = useRef<Run | null>(null);
+  // The map of the Run that was paid: it is made once per act and never changes, so it says "this Run".
+  const paid = useRef<Run['map'] | null>(null);
   /** The Mischief level the finished Run opened, for the end screen. */
   const [opened, setOpened] = useState<number | null>(null);
   const [level, setLevel] = useState(() => Math.min(profile.lastLevel, profile.openLevel));
-  /** Achievements earned in this Run, for the end screen; and the ones whose notice is still to show. */
-  const [earned, setEarned] = useState<string[]>([]);
+  /** The achievements whose notice is still to show; the Run keeps the ones it earned. */
   const [notices, setNotices] = useState<string[]>([]);
   const dismiss = useCallback(() => setNotices((queue) => queue.slice(1)), []);
   // An achievement pays when it is earned, so this reads each step of the game, before the Run's own payment.
@@ -97,15 +97,15 @@ export function App() {
     if (before === game) return;
     const ids = newAchievements(profile, before, game);
     if (ids.length > 0) {
-      setEarned((list) => [...list, ...ids]);
+      dispatch({ type: 'earned', ids });
       setNotices((queue) => [...queue, ...ids]);
     }
     setProfile((prev) => earn(prev, before, game));
-  }, [game, profile]);
+  }, [game, profile, dispatch]);
   // Layout effect: the end screen never paints the Fish total from before the payment.
   useLayoutEffect(() => {
-    if (!run?.outcome || paid.current === run) return;
-    paid.current = run;
+    if (!run?.outcome || paid.current === run.map) return;
+    paid.current = run.map;
     setOpened(openedLevel(profile, game));
     setProfile((prev) => payRun(prev, game));
   }, [run, game, profile]);
@@ -135,7 +135,6 @@ export function App() {
       dispatch({ type: 'abandon' });
     }
     setProfile((prev) => ({ ...prev, lastLevel: level }));
-    setEarned([]);
     dispatch({
       type: 'startRun',
       party: chosen,
@@ -187,7 +186,7 @@ export function App() {
           payout={payout(game)}
           fish={profile.fish}
           opened={opened}
-          achievements={earned}
+          achievements={[...(run?.earned ?? [])]}
         />
       );
     if (!run.inNode) return <MapScreen run={run} dispatch={dispatch} t={t} />;
