@@ -66,6 +66,7 @@ export function App() {
   const [party, setParty] = useState<Color[]>(() => (finishedRun ? [] : ['white']));
   const [suggesting, setSuggesting] = useState(!finishedRun);
   const [again, setAgain] = useState(false);
+  const [confirming, setConfirming] = useState(false);
   /** A saved Run waits behind the party screen until the player continues or starts over. */
   const [menu, setMenu] = useState(() => !!run && !run.outcome);
 
@@ -76,6 +77,7 @@ export function App() {
     setSuggesting(false);
     setAgain(false);
     setMenu(false);
+    setConfirming(false);
   };
 
   const screen = () => {
@@ -86,11 +88,20 @@ export function App() {
           onStart={start}
           party={party}
           suggesting={suggesting}
+          confirming={confirming}
+          onConfirming={setConfirming}
           onChange={(next) => {
             setParty(next);
             setSuggesting(false);
           }}
-          onContinue={run && !run.outcome ? () => setMenu(false) : undefined}
+          onContinue={
+            run && !run.outcome
+              ? () => {
+                  setMenu(false);
+                  setConfirming(false);
+                }
+              : undefined
+          }
         />
       );
     if (run.outcome)
