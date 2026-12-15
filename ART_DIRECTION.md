@@ -227,3 +227,13 @@ Content tickets add a prompt for each card they create.
 | `cards/green.wildGrowth` | `a calico cat bursting through tangled vines` |
 | `cards/colorless.yarnBall` | `a bright red yarn ball flying with a trailing thread` |
 | `cards/colorless.cardboardBox` | `a cardboard box with two cat ears peeking out` |
+| `cards/colorless.catnip` | `a cat rolling blissfully in a patch of catnip leaves` |
+| `cards/colorless.laserPointer` | `a red laser dot on the floor with a dizzy beetle chasing it` |
+| `cards/colorless.scratchingPost` | `a tall sisal scratching post with claw marks` |
+| `cards/colorless.featherToy` | `a feather on a stick mid-swing with a few loose feathers flying` |
+| `cards/colorless.warmBlanket` | `a folded warm blanket with a sleeping cat curled on top` |
+| `cards/colorless.treat` | `a small fish-shaped treat glowing on a saucer` |
+| `cards/colorless.zoomies` | `a blur of a cat racing across a hallway at night, speed lines` |
+| `cards/colorless.hiss` | `a cat with an arched back and bristling fur hissing` |
+| `cards/colorless.bigStretch` | `a cat in a long full-body stretch in a sunbeam` |
+| `cards/colorless.ninthLife` | `a golden glowing ninth heart-shaped light rising over a cat` |

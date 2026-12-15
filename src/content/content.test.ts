@@ -58,6 +58,18 @@ describe('content', () => {
     }
   });
 
+  it('offers 12 colorless cards and none costs HP', () => {
+    const offered = content.cards.filter(
+      (card) => card.colors.length === 0 && card.type !== 'curse',
+    );
+    expect(offered).toHaveLength(12);
+    for (const card of offered)
+      expect(
+        card.effects.some((e) => e.op === 'selfDamage' || e.op === 'sacrifice'),
+        card.id,
+      ).toBe(false);
+  });
+
   it('offers Black cards only to parties with the Black cat', () => {
     const offered = (party: Color[]) => {
       let streams = createStreams('pool');
