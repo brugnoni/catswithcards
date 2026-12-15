@@ -4,7 +4,15 @@ import type { Run } from '../../engine/state';
 import type { createT } from '../../i18n/t';
 import './map.css';
 
-const ICONS = { fight: '⚔️', elite: '💀', vendor: '🛒', campfire: '🔥', boss: '👑' };
+const ICONS = {
+  fight: '⚔️',
+  elite: '💀',
+  vendor: '🛒',
+  campfire: '🔥',
+  treasure: '🎁',
+  event: '❓',
+  boss: '👑',
+};
 
 /** Columns of the next floor the party can walk to. */
 export function reachable({ map, position }: Pick<Run, 'map' | 'position'>): readonly number[] {
@@ -56,6 +64,7 @@ export function MapScreen({ run, dispatch, t }: Props) {
 
   return (
     <main className="map">
+      <h2>{t('ui.act', { act: run.act })}</h2>
       <p className="party">
         {run.cats.map((cat) => (
           <span key={cat.color}>

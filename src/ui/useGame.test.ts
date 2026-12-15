@@ -1,5 +1,9 @@
 import { describe, expect, it } from 'vitest';
-import { keyCommand } from './useGame';
+import { content } from '../content';
+import { apply } from '../engine/apply';
+import { createGame } from '../engine/state';
+import { saveRun } from '../save/save';
+import { initialGame, keyCommand } from './useGame';
 
 describe('keyCommand', () => {
   it('maps 1 to 0 to the hand cards in order', () => {
@@ -22,5 +26,25 @@ describe('keyCommand', () => {
 
   it('ignores other keys', () => {
     for (const key of ['x', 'Shift', 'F1', 'toString', ' ']) expect(keyCommand(key)).toBeNull();
+  });
+});
+
+describe('initialGame', () => {
+  it('resumes a saved Run and otherwise starts fresh', () => {
+    const items: Record<string, string> = {};
+    const storage = {
+      getItem: (key: string) => items[key] ?? null,
+      setItem: (key: string, value: string) => void (items[key] = value),
+      removeItem: (key: string) => void delete items[key],
+    };
+    expect(initialGame(storage).run).toBeNull();
+    expect(initialGame(null).run).toBeNull();
+    const state = apply(
+      createGame('s'),
+      { type: 'startRun', party: ['white'], seed: 's' },
+      content,
+    );
+    saveRun(storage, state);
+    expect(initialGame(storage)).toEqual(state);
   });
 });

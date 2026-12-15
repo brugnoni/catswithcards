@@ -30,6 +30,8 @@ const content: ContentSet = {
   cards: [card],
   enemies: [],
   encounters: [],
+  relics: [],
+  events: [],
   completePools: [],
 };
 

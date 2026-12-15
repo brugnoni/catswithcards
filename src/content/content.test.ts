@@ -57,11 +57,34 @@ describe('content', () => {
     }
   });
 
-  it('has 6 common enemies, 3 elites and 2 bosses in act 1', () => {
+  describe.each([1, 2, 3])('act %i', (act) => {
+    const encounters = content.encounters.filter((e) => e.act === act);
     const enemiesOf = (kind: string) =>
-      new Set(content.encounters.filter((e) => e.kind === kind).flatMap((e) => e.enemies));
-    expect([enemiesOf('fight').size, enemiesOf('elite').size, enemiesOf('boss').size]).toEqual([
-      6, 3, 2,
-    ]);
+      new Set(encounters.filter((e) => e.kind === kind).flatMap((e) => e.enemies));
+
+    it('has 6 common enemies, 3 elites and 2 bosses', () => {
+      expect([enemiesOf('fight').size, enemiesOf('elite').size, enemiesOf('boss').size]).toEqual([
+        6, 3, 2,
+      ]);
+    });
+
+    it('uses every intent type', () => {
+      const ids = new Set(encounters.flatMap((e) => e.enemies));
+      const types = JSON.stringify(content.enemies.filter((e) => ids.has(e.id)));
+      for (const type of ['attack', 'attackAll', 'block', 'buffSelf', 'debuff', 'addCurse'])
+        expect(types).toContain(`"type":"${type}"`);
+    });
+  });
+});
+
+describe('events', () => {
+  it('has about 8 events, each with a choice that cannot hurt', () => {
+    expect(content.events).toHaveLength(8);
+    const harmless = (op: { op: string; amount?: number }) =>
+      op.op !== 'damage' && op.op !== 'startFight' && !(op.op === 'gold' && op.amount! < 0);
+    for (const event of content.events)
+      expect(
+        event.choices.some((choice) => choice.outcomes.every(({ ops }) => ops.every(harmless))),
+      ).toBe(true);
   });
 });

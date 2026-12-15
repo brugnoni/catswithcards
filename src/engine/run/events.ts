@@ -1,0 +1,87 @@
+// Event nodes: a short scene with choices whose outcomes are rolled with the `loot` stream.
+
+import { nextInt, pick } from '../rng';
+import type { GameState, Run } from '../state';
+import type { ContentSet, EventOp } from '../types';
+import { enterFight, finishNode } from './run';
+import { upgradeCard } from './upgrade';
+
+/** Enters an event node: picks an event not yet seen in this Run, or nothing happens. */
+export function enterEvent(state: GameState, content: ContentSet): GameState {
+  const run = state.run!;
+  const unseen = content.events.filter((event) => !run.seenEvents.includes(event.id));
+  if (unseen.length === 0) return { ...state, run: { ...run, inNode: false } };
+  const [event, streams] = pick(state.streams, 'loot', unseen);
+  return {
+    ...state,
+    streams,
+    run: { ...run, event: event.id, seenEvents: [...run.seenEvents, event.id] },
+  };
+}
+
+/** Rolls the outcome of a choice by its shown chances, applies its ops and leaves the node. */
+export function chooseEventOption(
+  state: GameState,
+  choice: number,
+  content: ContentSet,
+): GameState {
+  const { run } = state;
+  const option = content.events.find((event) => event.id === run?.event)?.choices[choice];
+  if (!run || run.outcome || state.fight || !option) return state;
+
+  const [rolled, streams] = nextInt(state.streams, 'loot', 1, 100);
+  let roll = rolled;
+  const outcome = option.outcomes.find(({ chance }) => (roll -= chance) <= 0);
+  let next: GameState = { ...state, streams, run: { ...run, event: null } };
+  for (const op of outcome?.ops ?? []) next = applyOp(next, op, content);
+  return next.fight ? next : finishNode(next);
+}
+
+function applyOp(state: GameState, op: EventOp, content: ContentSet): GameState {
+  const run = state.run!;
+  const set = (change: Partial<Run>, streams = state.streams): GameState => ({
+    ...state,
+    streams,
+    run: { ...run, ...change },
+  });
+  switch (op.op) {
+    case 'gold':
+      return set({ gold: Math.max(0, run.gold + op.amount) });
+    case 'damage':
+    case 'heal': {
+      let { streams } = state;
+      let index = run.cats.findIndex((cat) => cat.color === op.cat);
+      if (op.cat === 'random') [index, streams] = nextInt(streams, 'loot', 0, run.cats.length - 1);
+      const sign = op.op === 'heal' ? 1 : -1;
+      const cats = run.cats.map((cat, i) =>
+        i !== index
+          ? cat
+          : { ...cat, hp: Math.min(cat.maxHp, Math.max(1, cat.hp + sign * op.amount)) },
+      );
+      return set({ cats }, streams);
+    }
+    case 'addCard':
+      return set({ deck: [...run.deck, op.cardId] });
+    case 'removeCard': {
+      if (run.deck.length === 0) return state;
+      const [index, streams] = nextInt(state.streams, 'loot', 0, run.deck.length - 1);
+      return set({ deck: run.deck.filter((_, i) => i !== index) }, streams);
+    }
+    case 'upgradeRandom': {
+      const open = run.deck.flatMap((id, i) =>
+        upgradeCard(state, i, content) !== state ? [i] : [],
+      );
+      if (open.length === 0) return state;
+      const [index, streams] = pick(state.streams, 'loot', open);
+      return { ...upgradeCard(state, index, content), streams };
+    }
+    case 'gainRelic': {
+      const unowned = content.relics.filter((relic) => !run.relics.includes(relic.id));
+      if (unowned.length === 0) return state;
+      const [relic, streams] = pick(state.streams, 'loot', unowned);
+      return set({ relics: [...run.relics, relic.id] }, streams);
+    }
+    case 'startFight':
+      return enterFight(state, op.encounter, content);
+  }
+}

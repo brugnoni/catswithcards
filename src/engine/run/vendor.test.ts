@@ -67,11 +67,11 @@ describe('vendor', () => {
 
   it('removes one card per visit, at a price that grows by 25', () => {
     const state = atVendor();
-    expect(removalPrice(run(state))).toBe(75);
+    expect(removalPrice(run(state), real)).toBe(75);
     const after = act(state, { type: 'buyRemoval', deckIndex: 0 });
     expect(run(after).gold).toBe(925);
     expect(run(after).deck).toEqual(run(state).deck.slice(1));
-    expect(removalPrice(run(after))).toBe(100);
+    expect(removalPrice(run(after), real)).toBe(100);
     expect(act(after, { type: 'buyRemoval', deckIndex: 0 })).toBe(after);
   });
 });

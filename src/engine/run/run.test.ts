@@ -34,6 +34,8 @@ const content: ContentSet = {
     },
   ],
   encounters: kinds.map((kind): EncounterDef => ({ id: kind, act: 1, kind, enemies: ['rat'] })),
+  relics: [],
+  events: [],
   completePools: [],
 };
 
@@ -70,13 +72,18 @@ describe('run', () => {
     expect(run(start('b')).map).not.toEqual(run(state).map);
   });
 
-  it('goes through fights, a campfire and the boss to a won Run, keeping HP', () => {
-    let state = start();
+  /** Plays the Run's current act through to its boss; returns the kinds visited. */
+  const playAct = (from: GameState) => {
+    let state = from;
     const visited: string[] = [];
-    while (!run(state).outcome) {
+    let treasure = 0;
+    const current = run(state).act;
+    while (!run(state).outcome && run(state).act === current) {
+      const gold = run(state).gold;
       state = choose(state);
       const { position, map } = run(state);
       visited.push(map[position!.floor - 1]![position!.column]!.kind);
+      if (visited.at(-1) === 'treasure') treasure = run(state).gold - gold;
       if (state.fight) {
         expect(finish(state)).toBe(state);
         const hp = run(state).cats[0]!.hp;
@@ -88,12 +95,30 @@ describe('run', () => {
       state = finish(state);
       expect(state.fight).toBeNull();
     }
+    return { state, visited, treasure };
+  };
+
+  it('goes through fights, a treasure, a campfire and the boss into act 2, keeping HP and deck', () => {
+    const begin = start();
+    const { state, visited, treasure } = playAct(begin);
     expect(visited).toHaveLength(8);
+    expect(visited[3]).toBe('treasure');
     expect(visited).toContain('campfire');
     expect(visited.at(-1)).toBe('boss');
-    expect(run(state).outcome).toBe('won');
     const fights = visited.filter((kind) => ['fight', 'elite', 'boss'].includes(kind)).length;
+    expect(run(state)).toMatchObject({ act: 2, outcome: null, position: null, visited: [] });
     expect(run(state).cats[0]?.hp).toBe(60 - 5 * fights);
+    expect(run(state).deck).toEqual(run(begin).deck);
+    expect(treasure).toBe(50);
+    expect(run(state).map).not.toEqual(run(begin).map);
+    expect(run(state).map).toHaveLength(8);
+  });
+
+  it('wins the Run when the act-3 boss is left', () => {
+    const begin = start();
+    const last = { ...begin, run: { ...run(begin), act: 3 } };
+    const { state } = playAct(last);
+    expect(run(state)).toMatchObject({ act: 3, outcome: 'won' });
     expect(choose(state)).toBe(state);
   });
 

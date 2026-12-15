@@ -49,7 +49,11 @@ function route(map: Run['map'], floor = 0, column?: number): number[] | undefine
     if (!rest) continue;
     const path = [next, ...rest];
     const kinds = path.map((c, i) => map[floor + i]![c]!.kind);
-    if (floor > 0 || (['vendor', 'elite'] as NodeKind[]).every((kind) => kinds.includes(kind)))
+    if (
+      floor > 0 ||
+      ((['vendor', 'elite'] as NodeKind[]).every((kind) => kinds.includes(kind)) &&
+        !kinds.includes('event'))
+    )
       return path;
   }
   return undefined;
@@ -71,6 +75,7 @@ function plan(seed: string): Action[] | undefined {
     const run = state.run!;
     if (run.outcome) return undefined;
     const kind = run.map[run.position!.floor - 1]![column]!.kind;
+    if (kind === 'treasure') continue;
     if (kind === 'campfire') {
       act({ type: 'campfire', choice: 'rest' });
       continue;
@@ -83,7 +88,7 @@ function plan(seed: string): Action[] | undefined {
     if (index !== undefined && index >= 0) act({ type: 'buyCard', index });
     act({ type: 'finishNode' });
   }
-  return state.run!.outcome === 'won' ? actions : undefined;
+  return state.run!.act === 2 && !state.run!.outcome ? actions : undefined;
 }
 
 function winningPlan() {
@@ -138,5 +143,6 @@ test('a whole act: fights, rewards, campfire, vendor, elite and boss', async ({ 
     state = step(state, action);
   }
 
-  await expect(page.getByRole('status')).toHaveText('Your cats rule the backyard!');
+  // The act-1 boss leads to act 2.
+  await expect(page.getByRole('heading', { name: 'Act 2' })).toBeVisible();
 });

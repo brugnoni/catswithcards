@@ -69,7 +69,7 @@ const RARITY_SCORE = { basic: 0, common: 1, uncommon: 2, rare: 3 };
 /** Offered cards scoring below this are skipped or not bought. */
 const MIN_SCORE = 2;
 const REST_BELOW = 0.5;
-const NODE_SCORE = { campfire: 3, fight: 2, elite: 1.5, vendor: 1, boss: 0 };
+const NODE_SCORE = { campfire: 3, treasure: 2, event: 1, fight: 2, elite: 1.5, vendor: 1, boss: 0 };
 
 /** Rarity, plus one for a card that belongs to the party's colors. */
 function score(id: string, party: readonly Color[], content: ContentSet): number {
@@ -132,7 +132,7 @@ function runAction(state: GameState, content: ContentSet): Action {
     if (buy !== undefined && score(run.vendor.cards[buy]!, party, content) >= MIN_SCORE)
       return { type: 'buyCard', index: buy };
     const basic = run.deck.findIndex((id) => cardDef(content, id).rarity === 'basic');
-    if (!run.vendor.removed && basic >= 0 && removalPrice(run) <= run.gold)
+    if (!run.vendor.removed && basic >= 0 && removalPrice(run, content) <= run.gold)
       return { type: 'buyRemoval', deckIndex: basic };
   }
   return { type: 'finishNode' };

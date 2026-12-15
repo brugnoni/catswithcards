@@ -1,0 +1,102 @@
+import type { EventDef } from '../engine/types';
+
+export const events: readonly EventDef[] = [
+  {
+    id: 'sunbeam',
+    choices: [
+      { outcomes: [{ chance: 100, ops: [{ op: 'heal', cat: 'random', amount: 10 }] }] },
+      {
+        outcomes: [
+          { chance: 60, ops: [{ op: 'gold', amount: 30 }] },
+          { chance: 40, ops: [{ op: 'damage', cat: 'random', amount: 6 }] },
+        ],
+      },
+    ],
+  },
+  {
+    id: 'cardboardBox',
+    choices: [
+      {
+        outcomes: [
+          { chance: 50, ops: [{ op: 'gainRelic' }] },
+          { chance: 50, ops: [{ op: 'damage', cat: 'random', amount: 8 }] },
+        ],
+      },
+      { outcomes: [{ chance: 100, ops: [{ op: 'gold', amount: 15 }] }] },
+      { outcomes: [{ chance: 100, ops: [] }] },
+    ],
+  },
+  {
+    id: 'koiPond',
+    choices: [
+      {
+        outcomes: [
+          { chance: 70, ops: [{ op: 'addCard', cardId: 'colorless.yarnBall' }] },
+          { chance: 30, ops: [{ op: 'damage', cat: 'random', amount: 5 }] },
+        ],
+      },
+      { outcomes: [{ chance: 100, ops: [{ op: 'heal', cat: 'random', amount: 8 }] }] },
+    ],
+  },
+  {
+    id: 'yarnHeap',
+    choices: [
+      { outcomes: [{ chance: 100, ops: [{ op: 'addCard', cardId: 'colorless.yarnBall' }] }] },
+      { outcomes: [{ chance: 100, ops: [{ op: 'heal', cat: 'random', amount: 5 }] }] },
+      { outcomes: [{ chance: 100, ops: [] }] },
+    ],
+  },
+  {
+    id: 'shinyCoin',
+    choices: [
+      {
+        outcomes: [
+          { chance: 40, ops: [{ op: 'gold', amount: 60 }] },
+          { chance: 60, ops: [] },
+        ],
+      },
+      { outcomes: [{ chance: 100, ops: [] }] },
+    ],
+  },
+  {
+    id: 'hissingShadow',
+    choices: [
+      { outcomes: [{ chance: 100, ops: [{ op: 'startFight', encounter: 'fight' }] }] },
+      {
+        outcomes: [
+          { chance: 70, ops: [] },
+          { chance: 30, ops: [{ op: 'damage', cat: 'random', amount: 6 }] },
+        ],
+      },
+      { outcomes: [{ chance: 100, ops: [] }] },
+    ],
+  },
+  {
+    id: 'groomingBrush',
+    choices: [
+      {
+        outcomes: [
+          {
+            chance: 100,
+            ops: [{ op: 'upgradeRandom' }, { op: 'damage', cat: 'random', amount: 4 }],
+          },
+        ],
+      },
+      { outcomes: [{ chance: 100, ops: [{ op: 'heal', cat: 'random', amount: 8 }] }] },
+      { outcomes: [{ chance: 100, ops: [] }] },
+    ],
+  },
+  {
+    id: 'tradingMouse',
+    choices: [
+      { outcomes: [{ chance: 100, ops: [{ op: 'removeCard' }, { op: 'gold', amount: 25 }] }] },
+      {
+        outcomes: [
+          { chance: 50, ops: [{ op: 'gold', amount: 40 }] },
+          { chance: 50, ops: [{ op: 'gold', amount: -20 }] },
+        ],
+      },
+      { outcomes: [{ chance: 100, ops: [] }] },
+    ],
+  },
+];

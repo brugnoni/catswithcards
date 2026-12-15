@@ -1,0 +1,123 @@
+import { describe, expect, it } from 'vitest';
+import { content } from '../content';
+import { apply } from '../engine/apply';
+import { createGame, type GameState } from '../engine/state';
+import { migrate, SAVE_VERSION, type Envelope } from './migrations';
+import {
+  loadProfile,
+  loadRun,
+  PROFILE_KEY,
+  RUN_KEY,
+  saveProfile,
+  saveRun,
+  type SaveStorage,
+} from './save';
+
+const memory = (items: Record<string, string> = {}): SaveStorage & { items: typeof items } => ({
+  items,
+  getItem: (key) => items[key] ?? null,
+  setItem: (key, value) => void (items[key] = value),
+  removeItem: (key) => void delete items[key],
+});
+
+const inFight = (): GameState => {
+  const run = apply(
+    createGame('s'),
+    { type: 'startRun', party: ['white', 'green'], seed: 's' },
+    content,
+  );
+  return apply(run, { type: 'chooseNode', column: 0 }, content);
+};
+
+describe('run save', () => {
+  it('round-trips the state, streams included, so play resumes the same', () => {
+    const state = inFight();
+    const storage = memory();
+    saveRun(storage, state);
+    const loaded = loadRun(storage)!;
+    expect(loaded).toEqual(state);
+    const action = { type: 'endTurn' } as const;
+    expect(apply(loaded, action, content)).toEqual(apply(state, action, content));
+  });
+
+  it('clears the save when the Run is over or absent', () => {
+    const storage = memory();
+    const state = inFight();
+    saveRun(storage, state);
+    saveRun(storage, { ...state, run: { ...state.run!, outcome: 'lost' } });
+    expect(storage.items[RUN_KEY]).toBeUndefined();
+    saveRun(storage, state);
+    saveRun(storage, createGame('x'));
+    expect(loadRun(storage)).toBeNull();
+  });
+
+  it('returns null for missing data, corrupt JSON and wrong shapes', () => {
+    const good = JSON.parse(JSON.stringify({ version: SAVE_VERSION, state: inFight() }));
+    const cases: unknown[] = [
+      { ...good, state: { ...good.state, streams: {} } },
+      { ...good, state: { ...good.state, run: { ...good.state.run, deck: 'no' } } },
+      { ...good, state: { ...good.state, run: null } },
+      { ...good, version: SAVE_VERSION + 1 },
+      { ...good, version: 0 },
+      { state: good.state },
+      [],
+      null,
+      7,
+    ];
+    expect(loadRun(memory())).toBeNull();
+    expect(loadRun(memory({ [RUN_KEY]: '{not json' }))).toBeNull();
+    for (const data of cases)
+      expect(loadRun(memory({ [RUN_KEY]: JSON.stringify(data) }))).toBeNull();
+  });
+
+  it('never throws, even when the storage does', () => {
+    const broken: SaveStorage = {
+      getItem: () => {
+        throw new Error('denied');
+      },
+      setItem: () => {},
+      removeItem: () => {},
+    };
+    expect(loadRun(broken)).toBeNull();
+    expect(loadProfile(broken)).toBeNull();
+  });
+
+  const fixtures = import.meta.glob<unknown>('./fixtures/*.json', {
+    eager: true,
+    import: 'default',
+  });
+  it.each(Object.entries(fixtures))('loads the fixture %s', (_name, data) => {
+    expect(loadRun(memory({ [RUN_KEY]: JSON.stringify(data) }))).not.toBeNull();
+  });
+});
+
+describe('profile save', () => {
+  it('round-trips the settings and rejects other shapes', () => {
+    const storage = memory();
+    saveProfile(storage, { settings: { language: 'es' } });
+    expect(loadProfile(storage)).toEqual({ settings: { language: 'es' } });
+    for (const profile of [{ settings: { language: 'fr' } }, { settings: 3 }, null])
+      expect(
+        loadProfile(memory({ [PROFILE_KEY]: JSON.stringify({ version: 1, profile }) })),
+      ).toBeNull();
+  });
+});
+
+describe('migrate', () => {
+  it('keeps a current save and rejects unknown versions', () => {
+    const save = { version: SAVE_VERSION, x: 1 };
+    expect(migrate(save)).toEqual(save);
+    expect(migrate({ version: SAVE_VERSION + 1 })).toBeNull();
+    expect(migrate({ version: 1.5 })).toBeNull();
+  });
+
+  it('upgrades step by step and fails when a step is missing', () => {
+    const steps = {
+      1: (save: Envelope) => ({ ...save, a: true }),
+      2: (save: Envelope) => ({ ...save, b: true }),
+    };
+    expect(migrate({ version: 1 }, 3, steps)).toEqual({ version: 3, a: true, b: true });
+    expect(migrate({ version: 2 }, 3, steps)).toEqual({ version: 3, b: true });
+    expect(migrate({ version: 1 }, 3, { 1: steps[1] })).toBeNull();
+  });
+});

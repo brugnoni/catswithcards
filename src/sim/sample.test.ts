@@ -31,7 +31,7 @@ describe.each(SAMPLES)('$name sample', ({ name, bot, runs }) => {
   it.each(PARTIES)('ends every fight and turn for %s', (...party) => {
     const started = performance.now();
     const results = Array.from({ length: runs }, (_, i) =>
-      runOnce({ seed: `${name}-${party.join('-')}-${i}`, party, bot }, content),
+      runOnce({ seed: `${name}-${party.join('-')}-${i}`, party, bot, lastAct: 1 }, content),
     );
     for (const { fights } of results) {
       for (const fight of fights) {

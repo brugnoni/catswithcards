@@ -112,7 +112,7 @@ export const act1Enemies: readonly EnemyDef[] = [
   },
   {
     id: 'lawnmower',
-    hp: { min: 95, max: 105 },
+    hp: { min: 100, max: 110 },
     pattern: {
       kind: 'threshold',
       belowHpPercent: 50,
@@ -120,7 +120,7 @@ export const act1Enemies: readonly EnemyDef[] = [
         kind: 'sequence',
         intents: [
           { type: 'buffSelf', amount: 1 },
-          { type: 'attack', amount: 16 },
+          { type: 'attack', amount: 18 },
           { type: 'attackAll', amount: 4 },
           { type: 'block', amount: 10 },
         ],
@@ -129,7 +129,7 @@ export const act1Enemies: readonly EnemyDef[] = [
         kind: 'sequence',
         intents: [
           { type: 'attackAll', amount: 5 },
-          { type: 'attack', amount: 18 },
+          { type: 'attack', amount: 20 },
           { type: 'buffSelf', amount: 2 },
         ],
       },
@@ -137,11 +137,11 @@ export const act1Enemies: readonly EnemyDef[] = [
   },
   {
     id: 'strayDog',
-    hp: { min: 90, max: 100 },
+    hp: { min: 95, max: 105 },
     pattern: {
       kind: 'sequence',
       intents: [
-        { type: 'attack', amount: 17 },
+        { type: 'attack', amount: 19 },
         { type: 'debuff', status: 'exposed', amount: 2 },
         { type: 'attackAll', amount: 4 },
         { type: 'block', amount: 12 },
