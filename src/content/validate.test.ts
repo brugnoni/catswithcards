@@ -222,6 +222,20 @@ describe('validate', () => {
       expect(check([unlock('u', ['a'], 0)])).toEqual(['unlock u: price is 0, expected 1 to 999']);
     });
 
+    it('rejects an event whose every choice costs gold', () => {
+      const paid = {
+        id: 'p',
+        choices: [
+          { cost: 5, outcomes: [{ chance: 100, ops: [] }] },
+          { cost: 5, outcomes: [{ chance: 100, ops: [] }] },
+        ],
+      };
+      const set = content({ events: [paid] });
+      expect(validate(set, catalogFor(set))).toEqual([
+        'event p: needs a choice that costs nothing',
+      ]);
+    });
+
     it('reports a missing name', () => {
       const set = content({ events: two, unlocks: [unlock('u', ['a'])] });
       expect(validate(set, catalogFor(set))).toEqual(['missing translation key "unlock.u.name"']);

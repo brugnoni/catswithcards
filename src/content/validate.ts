@@ -139,6 +139,9 @@ export function validate(content: ContentSet, catalog: Readonly<Record<string, s
     translated(`event.${event.id}.name`);
     translated(`event.${event.id}.text`);
     range(where, 'choice count', event.choices.length, 2, 3);
+    // Otherwise a Run with no gold would be stuck at the event.
+    if (event.choices.every((choice) => choice.cost))
+      errors.push(`${where}: needs a choice that costs nothing`);
     event.choices.forEach((choice, i) => {
       translated(`event.${event.id}.choice.${i}`);
       if (choice.cost !== undefined) range(where, `choice ${i} cost`, choice.cost, 1);
