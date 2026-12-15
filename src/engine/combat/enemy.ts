@@ -3,7 +3,7 @@
 import { nextInt, pick, type Streams } from '../rng';
 import type { CatState, EnemyState, FightingState, Intent, Statuses } from '../state';
 import type { ContentSet, IntentDef, Pattern } from '../types';
-import { hit } from './damage';
+import { damageBonus, hit } from './damage';
 import { endEnemyTurn } from './keywords';
 
 /** The cat a single-target intent hits now, or undefined when its announced target fell. */
@@ -110,13 +110,16 @@ function act(state: FightingState, index: number): FightingState {
   if (!intent) enemy = { ...enemy, intent: null };
   else {
     const { def } = intent;
-    const bonus = enemy.statuses.enraged ?? 0;
+    const bonus = damageBonus(enemy.statuses);
     switch (def.type) {
       case 'block':
         enemy = { ...enemy, block: def.amount };
         break;
       case 'buffSelf':
-        enemy = { ...enemy, statuses: { ...enemy.statuses, enraged: bonus + def.amount } };
+        enemy = {
+          ...enemy,
+          statuses: { ...enemy.statuses, strength: (enemy.statuses.strength ?? 0) + def.amount },
+        };
         break;
       case 'attackAll':
         cats = cats.map((cat) => (cat.hp > 0 ? hit(cat, def.amount + bonus, enemy.statuses) : cat));

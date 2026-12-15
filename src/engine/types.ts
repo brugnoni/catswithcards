@@ -7,7 +7,7 @@ export type CardId = string;
 export type EnemyId = string;
 
 export type Status =
-  'weak' | 'exposed' | 'taunt' | 'poison' | 'regen' | 'enraged' | 'grow' | 'scorch';
+  'weak' | 'exposed' | 'taunt' | 'poison' | 'regen' | 'enraged' | 'strength' | 'grow' | 'scorch';
 
 export type Effect =
   /** `selfDamage` and `discard` are what the owner pays for Overheat. */

@@ -1,4 +1,4 @@
-import { hit } from '../../engine/combat/damage';
+import { damageBonus, hit } from '../../engine/combat/damage';
 import { intentTarget } from '../../engine/combat/enemy';
 import type { CatState, EnemyState } from '../../engine/state';
 import { Vitals, type T } from './CatView';
@@ -19,7 +19,7 @@ function intentText(enemy: EnemyState, cats: readonly CatState[], t: T) {
     return t(`intent.${def.type}`, { amount: def.amount });
   const target = def.type === 'attack' ? cats[intentTarget(cats, enemy.intent!) ?? -1] : undefined;
   const probe = { ...enemy, hp: 999, block: 0, statuses: target?.statuses ?? {} };
-  const amount = 999 - hit(probe, def.amount + (enemy.statuses.enraged ?? 0), enemy.statuses).hp;
+  const amount = 999 - hit(probe, def.amount + damageBonus(enemy.statuses), enemy.statuses).hp;
   return target
     ? t('intent.attack', { amount, cat: t(`cat.${target.color}.name`) })
     : t('intent.attackAll', { amount });

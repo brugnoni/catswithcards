@@ -143,6 +143,19 @@ describe('enemy turn', () => {
     expect(enemy(after).intent?.target).toBe(1 - target);
   });
 
+  it('adds Strength and Enraged together to attack damage', () => {
+    const { state, end } = setup(sequence(attack(5)));
+    const buffed = {
+      ...state,
+      fight: {
+        ...fight(state),
+        enemies: fight(state).enemies.map((e) => ({ ...e, statuses: { strength: 3, enraged: 2 } })),
+      },
+    } as typeof state;
+    const target = enemy(buffed).intent?.target as number;
+    expect(lost(buffed, end(buffed), target)).toBe(10);
+  });
+
   it('attacks all standing cats, block first', () => {
     const { state, end } = setup(sequence({ type: 'attackAll', amount: 6 }));
     const after = end(setCat(state, 0, { block: 4 }));
@@ -154,7 +167,8 @@ describe('enemy turn', () => {
     let state = first;
     state = end(state);
     const target = enemy(state).intent?.target as number;
-    expect(enemy(state).statuses.enraged).toBe(3);
+    expect(enemy(state).statuses.strength).toBe(3);
+    expect(enemy(state).statuses.enraged).toBeUndefined();
     expect(lost(state, end(state), target)).toBe(8);
   });
 
