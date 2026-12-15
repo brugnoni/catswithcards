@@ -1,4 +1,5 @@
 import { expect, test } from '@playwright/test';
+import { returningPlayer } from './returningPlayer';
 import { content } from '../../src/content';
 import { apply, type Action } from '../../src/engine/apply';
 import type { NodeKind } from '../../src/engine/map/generate';
@@ -102,6 +103,7 @@ test('a whole act: fights, rewards, campfire, vendor, elite and boss', async ({ 
   test.setTimeout(60_000);
   const { seed, actions } = winningPlan();
 
+  await returningPlayer(page);
   await page.goto(`./?seed=${seed}`);
   for (const color of PARTY)
     await page.getByRole('button', { name: new RegExp(`${color} cat`, 'i') }).click();
