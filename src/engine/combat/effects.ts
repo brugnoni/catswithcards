@@ -51,9 +51,9 @@ export function playCard(
   if (card.type === 'curse' || card.cost > fight.energy) return null;
 
   // shortcut: a multicolor card is owned by its first color, until HP costs let the player pick.
-  const owner = Math.max(
-    0,
-    fight.cats.findIndex((cat) => cat.color === card.colors[0]),
+  // A colorless card goes to the first standing cat.
+  const owner = fight.cats.findIndex((cat) =>
+    card.colors.length > 0 ? cat.color === card.colors[0] : cat.hp > 0,
   );
   const onEnemies = card.target === 'enemy' || card.target === 'allEnemies';
   const targets = onEnemies
