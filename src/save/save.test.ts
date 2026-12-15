@@ -146,6 +146,18 @@ describe('profile save', () => {
     const storage = memory();
     saveProfile(storage, { settings: { language: 'es' } });
     expect(loadProfile(storage)).toEqual({ settings: { language: 'es' } });
+    saveProfile(storage, { settings: {}, finishedRun: true });
+    expect(loadProfile(storage)).toEqual({ settings: {}, finishedRun: true });
+    expect(
+      loadProfile(
+        memory({
+          [PROFILE_KEY]: JSON.stringify({
+            version: SAVE_VERSION,
+            profile: { settings: {}, finishedRun: 'yes' },
+          }),
+        }),
+      ),
+    ).toBeNull();
     for (const profile of [{ settings: { language: 'fr' } }, { settings: 3 }, null])
       expect(
         loadProfile(memory({ [PROFILE_KEY]: JSON.stringify({ version: 1, profile }) })),
