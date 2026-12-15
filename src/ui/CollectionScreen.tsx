@@ -23,17 +23,21 @@ export function CollectionScreen({ profile, t, onBuy, onClose }: Props) {
           return (
             <li key={unlock.id}>
               <h3>{t(`unlock.${unlock.id}.name`)}</h3>
-              <p>{unlock.events.map((id) => t(`event.${id}.name`)).join(', ')}</p>
-              <ul>
-                {unlock.cards.map((id) => {
-                  const card = content.cards.find((c) => c.id === id)!;
-                  return (
-                    <li key={id}>
-                      <strong>{t(`card.${id}.name`)}</strong> ({card.cost}): {cardText(t, card)}
-                    </li>
-                  );
-                })}
-              </ul>
+              {unlock.events.length > 0 && (
+                <p>{unlock.events.map((id) => t(`event.${id}.name`)).join(', ')}</p>
+              )}
+              {unlock.cards.length > 0 && (
+                <ul>
+                  {unlock.cards.map((id) => {
+                    const card = content.cards.find((c) => c.id === id)!;
+                    return (
+                      <li key={id}>
+                        <strong>{t(`card.${id}.name`)}</strong> ({card.cost}): {cardText(t, card)}
+                      </li>
+                    );
+                  })}
+                </ul>
+              )}
               {owned ? (
                 <p>{t('ui.owned')}</p>
               ) : (
