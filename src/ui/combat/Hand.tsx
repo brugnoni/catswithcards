@@ -7,12 +7,14 @@ import { cardText } from '../cardText';
 interface Props {
   cards: readonly CardDef[];
   playable: (card: CardDef) => boolean;
+  /** What the card costs now (Focus). */
+  costOf: (card: CardDef) => number;
   selected: number | null;
   onClick: (index: number) => void;
   t: T;
 }
 
-export function Hand({ cards, playable, selected, t, onClick }: Props) {
+export function Hand({ cards, playable, costOf, selected, t, onClick }: Props) {
   return (
     <div className="hand">
       {cards.map((card, i) => {
@@ -22,12 +24,12 @@ export function Hand({ cards, playable, selected, t, onClick }: Props) {
           <button
             key={i}
             className={`card ${card.colors[0] ?? (card.type === 'curse' ? 'curse' : 'colorless')} ${i === selected ? 'chosen' : ''}`}
-            aria-label={`${name}, ${t('ui.cost', { cost: card.cost })}. ${cardText(t, card)}`}
+            aria-label={`${name}, ${t('ui.cost', { cost: costOf(card) })}. ${cardText(t, card)}`}
             aria-disabled={!playable(card)}
             aria-pressed={i === selected}
             onClick={() => onClick(i)}
           >
-            <span className="cost">{card.cost}</span>
+            <span className="cost">{costOf(card)}</span>
             <Sprite
               art={`cards/${base}`}
               label={name}

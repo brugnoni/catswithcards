@@ -47,6 +47,15 @@ const content: ContentSet = {
     attack('red.blood', [amount('damage', 10), { op: 'sacrifice', amount: 3 }]),
     card('white.once', { keywords: ['exhaust'] }),
     card('white.dear', { cost: 2 }),
+    attack('red.burst', [{ op: 'moonBurst', amount: 2 }]),
+    card('white.focus', {
+      cost: 0,
+      target: 'none',
+      effects: [{ op: 'focus', amount: 1 }],
+      keywords: ['exhaust'],
+    }),
+    card('white.one', { cost: 1 }),
+    card('white.zero', { cost: 0 }),
     card('white.peek', { target: 'none', effects: [{ op: 'scry', amount: 2 }] }),
     card('white.curious', {
       target: 'none',
@@ -250,5 +259,32 @@ describe('Scry', () => {
       expect(apply(open, { type: 'scry', discard }, content)).toBe(open);
     const closed = piled();
     expect(apply(closed, { type: 'scry', discard: [] }, content)).toBe(closed);
+  });
+});
+
+describe('Moon burst', () => {
+  it('deals its number per other card in hand', () => {
+    const state = start(['red.burst', 'white.one', 'white.one', 'white.zero']);
+    expect(enemies(play(state))[0]?.hp).toBe(40 - 3 * 2);
+    expect(enemies(play(start(['red.burst'])))[0]?.hp).toBe(40);
+  });
+});
+
+describe('Focus', () => {
+  const focused = (hand: string[]) => play(start(['white.focus', ...hand]));
+
+  it('makes the next card cost 1 less, never below 0, and only once', () => {
+    const after = focused(['white.one', 'white.one']);
+    const first = play(after);
+    expect(fight(first).energy).toBe(3);
+    expect(fight(play(first)).energy).toBe(2);
+    expect(fight(play(focused(['white.zero', 'white.one']))).energy).toBe(3);
+  });
+
+  it('lets a 2-cost card through with 1 energy and ends with the turn', () => {
+    const state = start(['white.focus', 'white.dear'], { energy: 1 });
+    expect(fight(play(play(state))).energy).toBe(0);
+    const ended = apply(play(state), { type: 'endTurn' }, content);
+    expect(cats(ended).every((cat) => cat.statuses.focus === undefined)).toBe(true);
   });
 });

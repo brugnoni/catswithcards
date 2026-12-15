@@ -10,8 +10,12 @@ import type { Bot } from './runner';
 
 const END_TURN: Action = { type: 'endTurn' };
 
-const sum = (card: CardDef, op: 'damage' | 'block') =>
-  card.effects.reduce((total, e) => (e.op === op ? total + e.amount : total), 0);
+/** `others` is how many other cards the hand holds, which Moon burst counts as damage. */
+const sum = (card: CardDef, op: 'damage' | 'block', others = 0) =>
+  card.effects.reduce((total, e) => {
+    if (op === 'damage' && e.op === 'moonBurst') return total + e.amount * others;
+    return e.op === op ? total + e.amount : total;
+  }, 0);
 const standing = (units: readonly { hp: number }[]) =>
   units.flatMap((unit, i) => (unit.hp > 0 ? [i] : []));
 const perEnergy = (card: CardDef, amount: number) => amount / Math.max(card.cost, 0.5);
@@ -48,7 +52,7 @@ function fightAction(state: GameState, content: ContentSet): Action {
 
   const lethal: Action[] = [];
   for (const { handIndex, card } of cards) {
-    if (sum(card, 'damage') === 0) continue;
+    if (sum(card, 'damage', fight.hand.length - 1) === 0) continue;
     const targets = card.target === 'enemy' ? standing(fight.enemies) : [undefined];
     for (const target of targets) {
       const action: Action = { type: 'playCard', handIndex, target };
@@ -60,10 +64,14 @@ function fightAction(state: GameState, content: ContentSet): Action {
 
   const need = incoming(fight);
   const exposed = fight.cats.findIndex((cat, i) => cat.hp > 0 && need[i]! > cat.block);
+  const others = fight.hand.length - 1;
   const ranked = (op: 'damage' | 'block') =>
     cards
-      .filter(({ card }) => sum(card, op) > 0)
-      .sort((a, b) => perEnergy(b.card, sum(b.card, op)) - perEnergy(a.card, sum(a.card, op)));
+      .filter(({ card }) => sum(card, op, others) > 0)
+      .sort(
+        (a, b) =>
+          perEnergy(b.card, sum(b.card, op, others)) - perEnergy(a.card, sum(a.card, op, others)),
+      );
   const blockers = exposed < 0 ? [] : ranked('block');
   const attackers = ranked('damage');
   for (const { handIndex, card } of [...blockers, ...attackers]) {

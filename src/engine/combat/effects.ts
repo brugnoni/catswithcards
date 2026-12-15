@@ -1,8 +1,8 @@
 // What playing a card does: targets, effect ops and the per-turn caps.
 
-import type { CatState, EnemyState, FightingState, Statuses } from '../state';
+import type { CatState, EnemyState, Fight, FightingState, Statuses } from '../state';
 import { shuffle } from '../rng';
-import type { ContentSet, Effect } from '../types';
+import type { CardDef, ContentSet, Effect } from '../types';
 import { hit } from './damage';
 import { canPlay, settle } from './fall';
 import { cardDef } from '../run/upgrade';
@@ -36,6 +36,12 @@ interface Reach {
   self: readonly number[];
 }
 
+/** What a card costs now: Focus takes 1 off the next card, down to 0. */
+export function costOf(fight: Fight, card: CardDef): number {
+  const focus = fight.cats.reduce((sum, cat) => sum + (cat.statuses.focus ?? 0), 0);
+  return Math.max(0, card.cost - focus);
+}
+
 /**
  * `target` is an index into the enemies or the cats, as the card's target says. Without it an
  * `ally` card goes to its owner and an `enemy` card to the first standing enemy.
@@ -50,7 +56,7 @@ export function playCard(
   const id = fight.hand[handIndex];
   if (id === undefined || fight.actions >= ACTION_CAP) return null;
   const card = cardDef(content, id);
-  if (card.type === 'curse' || card.cost > fight.energy) return null;
+  if (card.type === 'curse' || costOf(fight, card) > fight.energy) return null;
   if (!canPlay(fight.cats, card)) return null;
 
   // shortcut: a multicolor card is owned by its first color, until HP costs let the player pick.
@@ -90,7 +96,9 @@ export function playCard(
     fight: {
       ...fight,
       actions: fight.actions + 1,
-      energy: fight.energy - card.cost,
+      energy: fight.energy - costOf(fight, card),
+      // Focus lasts for one card.
+      cats: fight.cats.map((cat) => ({ ...cat, statuses: withoutFocus(cat.statuses) })),
       hand: fight.hand.filter((_, i) => i !== handIndex),
     },
   };
@@ -127,12 +135,19 @@ export function answerScry(state: FightingState, discard: readonly number[]): Fi
   };
 }
 
+function withoutFocus(statuses: Statuses): Statuses {
+  const { focus, ...rest } = statuses;
+  return focus === undefined ? statuses : rest;
+}
+
 function resolve(state: FightingState, effect: Effect, reach: Reach): FightingState {
   const { fight } = state;
   if (effect.op === 'draw') {
     const count = Math.min(effect.amount, EXTRA_DRAW_CAP - fight.extraDraws);
     const drawn = drawCards(state, count);
-    return { ...drawn, fight: { ...drawn.fight, extraDraws: fight.extraDraws + count } };
+    // A draw after a Scry shrinks the pile the choice looks at.
+    const scry = Math.min(fight.scry ?? 0, drawn.fight.drawPile.length) || null;
+    return { ...drawn, fight: { ...drawn.fight, scry, extraDraws: fight.extraDraws + count } };
   }
   if (effect.op === 'scry') {
     // Like a draw, looking at an empty pile first shuffles the discard pile into it.
@@ -144,6 +159,12 @@ function resolve(state: FightingState, effect: Effect, reach: Reach): FightingSt
     }
     const scry = Math.min(effect.amount, drawPile.length) || null;
     return { ...state, streams, fight: { ...fight, drawPile, discardPile, scry } };
+  }
+  if (effect.op === 'focus') {
+    const cats = fight.cats.map((cat, i) =>
+      i === reach.owner ? { ...cat, statuses: { ...cat.statuses, focus: 1 } } : cat,
+    );
+    return { ...state, fight: { ...fight, cats } };
   }
   if (effect.op === 'delay') {
     const enemies = fight.enemies.map((enemy, i) =>
@@ -196,6 +217,11 @@ function resolve(state: FightingState, effect: Effect, reach: Reach): FightingSt
   switch (effect.op) {
     case 'damage':
       return onEnemies((enemy) => hit(enemy, grown, attacker));
+    case 'moonBurst': {
+      // The played card has left the hand already, so every card in it is an "other" card.
+      const burst = amount * fight.hand.length + (attacker.grow ?? 0);
+      return onEnemies((enemy) => hit(enemy, burst, attacker));
+    }
     case 'selfDamage':
       return onCats([reach.owner], (cat) => hit(cat, amount, {}));
     case 'sacrifice':

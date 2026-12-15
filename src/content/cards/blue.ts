@@ -1,4 +1,4 @@
-import { block, card, damage, delay, draw, scry, status } from './card';
+import { block, card, damage, delay, draw, heal, moonBurst, scry, status } from './card';
 
 export const blue = [
   card('blue.swat', 'basic', 1, 'enemy', [damage(5)], ['damage']),
@@ -7,4 +7,26 @@ export const blue = [
   card('blue.hush', 'common', 1, 'enemy', [delay()], ['debuff'], ['delay', 'exhaust']),
   card('blue.eclipse', 'uncommon', 2, 'enemy', [delay(), status('weak', 2)], ['debuff'], ['delay']),
   card('blue.timeStop', 'rare', 2, 'allEnemies', [delay()], ['debuff'], ['delay', 'exhaust']),
+  card('blue.ripple', 'common', 1, 'enemy', [damage(4), scry(1)], ['damage'], ['scry']),
+  card('blue.moonbeam', 'common', 1, 'enemy', [moonBurst(2)], ['damage']),
+  card('blue.mistVeil', 'common', 1, 'ally', [block(7)], ['block']),
+  card('blue.tideReading', 'common', 1, 'none', [draw(2), scry(2)], ['draw'], ['scry']),
+  card('blue.lull', 'common', 1, 'enemy', [status('weak', 2), draw(1)], ['debuff', 'draw']),
+  card('blue.moonlight', 'common', 1, 'ally', [heal(4), scry(2)], ['heal'], ['scry']),
+  card('blue.evade', 'common', 1, 'ally', [block(5), draw(1)], ['block', 'draw']),
+  card('blue.undertow', 'common', 1, 'enemy', [damage(5), status('weak', 1)], ['damage', 'debuff']),
+  card('blue.reflection', 'common', 1, 'ally', [block(4)], ['block'], ['retain']),
+  card(
+    'blue.tidalWave',
+    'uncommon',
+    2,
+    'allEnemies',
+    [damage(6), status('weak', 1)],
+    ['damage', 'debuff'],
+  ),
+  card('blue.starChart', 'uncommon', 1, 'none', [draw(3)], ['draw']),
+  card('blue.mindBlast', 'uncommon', 2, 'enemy', [moonBurst(3)], ['damage']),
+  card('blue.mirrorVeil', 'uncommon', 2, 'ally', [block(10), scry(2)], ['block'], ['scry']),
+  card('blue.prepare', 'uncommon', 1, 'none', [scry(4), draw(1)], ['draw'], ['scry']),
+  card('blue.fullMoon', 'rare', 2, 'enemy', [moonBurst(4)], ['damage']),
 ];
