@@ -52,6 +52,12 @@ describe('campfire', () => {
     expect(choose(atCampfire(60), { choice: 'rest' }).run!.cats[0]!.hp).toBe(67);
   });
 
+  it('rest heals 20 % from Mischief 5', () => {
+    const state = atCampfire(10);
+    const level5 = { ...state, run: { ...state.run!, mischief: 5 } };
+    expect(choose(level5, { choice: 'rest' }).run!.cats[0]!.hp).toBe(23);
+  });
+
   it('rest revives a fallen cat', () => {
     expect(choose(atCampfire(0), { choice: 'rest' }).run!.cats[0]!.hp).toBe(20);
   });

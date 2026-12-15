@@ -1,5 +1,6 @@
 // The Run and the profile in `localStorage`. Loading never throws: bad data is null.
 
+import { MAX_MISCHIEF } from '../engine/mischief';
 import type { GameState } from '../engine/state';
 import { migrate, SAVE_VERSION } from './migrations';
 
@@ -17,6 +18,10 @@ export interface Profile {
   fish: number;
   /** Ids of the unlocks bought; each joins the pools from the next Run on. */
   unlocks: string[];
+  /** The highest Mischief level a win has opened; 0 hides the selector. */
+  openLevel: number;
+  /** The level chosen for the last Run. */
+  lastLevel: number;
 }
 
 const isObject = (value: unknown): value is Record<string, unknown> =>
@@ -43,7 +48,8 @@ const isFight = (value: unknown) =>
   isArray(value.cats, isUnit) &&
   isArray(value.enemies, isUnit) &&
   [value.drawPile, value.hand, value.discardPile].every((pile) => isArray(pile, isString)) &&
-  [value.energy, value.turn, value.actions].every(isNumber) &&
+  [value.energy, value.turn, value.actions, value.extraDamage].every(isNumber) &&
+  typeof value.revive === 'boolean' &&
   // A Scry choice covers 1 or more cards that are in the draw pile.
   orNull(
     (n) =>
@@ -54,7 +60,9 @@ const isFight = (value: unknown) =>
   isOutcome(value.outcome);
 const isRun = (value: unknown) =>
   isObject(value) &&
-  [value.act, value.gold, value.removals, value.elites, value.bosses].every(isNumber) &&
+  [value.act, value.gold, value.removals, value.elites, value.bosses, value.mischief].every(
+    isNumber,
+  ) &&
   isArray(value.unlocks, isString) &&
   isArray(value.cats, (cat) => isObject(cat) && isNumber(cat.hp) && isNumber(cat.maxHp)) &&
   [value.deck, value.relics, value.seenEvents].every((list) => isArray(list, isString)) &&
@@ -74,6 +82,11 @@ const isProfile = (value: unknown): value is Profile =>
   isObject(value.settings) &&
   isNumber(value.fish) &&
   (value.fish as number) >= 0 &&
+  [value.openLevel, value.lastLevel].every(
+    (level) =>
+      Number.isInteger(level) && (level as number) >= 0 && (level as number) <= MAX_MISCHIEF,
+  ) &&
+  (value.lastLevel as number) <= (value.openLevel as number) &&
   isArray(value.unlocks, isString) &&
   [undefined, true, false].includes(value.finishedRun as boolean | undefined) &&
   [undefined, 'en', 'es'].includes(value.settings.language as string | undefined);

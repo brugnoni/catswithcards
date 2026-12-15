@@ -131,6 +131,8 @@ describe('run save', () => {
       finishedRun: true,
       fish: 0,
       unlocks: [],
+      openLevel: 0,
+      lastLevel: 0,
     });
   });
 
@@ -143,6 +145,27 @@ describe('run save', () => {
       settings: {},
       fish: 9,
       unlocks: [],
+      openLevel: 0,
+      lastLevel: 0,
+    });
+  });
+
+  it('upgrades a version-7 Run with the level and fight fields it lacked', () => {
+    const state = inFight();
+    const run = { ...state.run!, mischief: undefined };
+    const fight = { ...state.fight!, extraDamage: undefined, revive: undefined };
+    const loaded = loadRun(
+      memory({ [RUN_KEY]: JSON.stringify({ version: 7, state: { ...state, run, fight } }) }),
+    )!;
+    expect(loaded.run!.mischief).toBe(0);
+    expect(loaded.fight).toMatchObject({ extraDamage: 0, revive: true });
+  });
+
+  it('upgrades a version-7 profile with the levels it lacked', () => {
+    const v7 = { version: 7, profile: { settings: {}, fish: 2, unlocks: [] } };
+    expect(loadProfile(memory({ [PROFILE_KEY]: JSON.stringify(v7) }))).toMatchObject({
+      openLevel: 0,
+      lastLevel: 0,
     });
   });
 
@@ -183,16 +206,49 @@ describe('run save', () => {
 describe('profile save', () => {
   it('round-trips the settings and rejects other shapes', () => {
     const storage = memory();
-    saveProfile(storage, { settings: { language: 'es' }, fish: 3, unlocks: [] });
-    expect(loadProfile(storage)).toEqual({ settings: { language: 'es' }, fish: 3, unlocks: [] });
-    saveProfile(storage, { settings: {}, finishedRun: true, fish: 0, unlocks: [] });
-    expect(loadProfile(storage)).toEqual({ settings: {}, finishedRun: true, fish: 0, unlocks: [] });
+    saveProfile(storage, {
+      settings: { language: 'es' },
+      fish: 3,
+      unlocks: [],
+      openLevel: 0,
+      lastLevel: 0,
+    });
+    expect(loadProfile(storage)).toEqual({
+      settings: { language: 'es' },
+      fish: 3,
+      unlocks: [],
+      openLevel: 0,
+      lastLevel: 0,
+    });
+    saveProfile(storage, {
+      settings: {},
+      finishedRun: true,
+      fish: 0,
+      unlocks: [],
+      openLevel: 0,
+      lastLevel: 0,
+    });
+    expect(loadProfile(storage)).toEqual({
+      settings: {},
+      finishedRun: true,
+      fish: 0,
+      unlocks: [],
+      openLevel: 0,
+      lastLevel: 0,
+    });
     expect(
       loadProfile(
         memory({
           [PROFILE_KEY]: JSON.stringify({
             version: SAVE_VERSION,
-            profile: { settings: {}, finishedRun: 'yes', fish: 0, unlocks: [] },
+            profile: {
+              settings: {},
+              finishedRun: 'yes',
+              fish: 0,
+              unlocks: [],
+              openLevel: 0,
+              lastLevel: 0,
+            },
           }),
         }),
       ),
@@ -228,6 +284,8 @@ describe('export and import', () => {
     settings: { language: 'es' as const },
     fish: 12,
     unlocks: ['friendlyNeighbors'],
+    openLevel: 2,
+    lastLevel: 1,
   };
 
   it('gives the same save after export, clearing and import', () => {
@@ -249,7 +307,13 @@ describe('export and import', () => {
 
   it('imports a file from an older version', () => {
     const old = JSON.stringify({ version: 5, profile: { settings: {} } });
-    expect(parseSave(old)?.profile).toEqual({ settings: {}, fish: 0, unlocks: [] });
+    expect(parseSave(old)?.profile).toEqual({
+      settings: {},
+      fish: 0,
+      unlocks: [],
+      openLevel: 0,
+      lastLevel: 0,
+    });
   });
 
   it('keeps unlock ids this game does not know', () => {

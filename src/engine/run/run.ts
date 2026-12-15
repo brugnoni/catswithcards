@@ -1,6 +1,7 @@
 // The Run: from party choice through the map's nodes to the boss.
 
 import { beginFight, startingParty } from '../combat/setup';
+import { MAX_MISCHIEF } from '../mischief';
 import { generateMap, type NodeKind } from '../map/generate';
 import { createStreams, pick } from '../rng';
 import { enterEvent } from './events';
@@ -28,10 +29,12 @@ export function startRun(
   seed: string,
   content: ContentSet,
   unlocks: readonly string[] = content.unlocks.map((unlock) => unlock.id),
+  mischief = 0,
 ): GameState {
   const start = startingParty(party, content);
   if (active(state.run) || !start) return state;
-  const [map, streams] = generateMap(createStreams(seed));
+  if (!Number.isInteger(mischief) || mischief < 0 || mischief > MAX_MISCHIEF) return state;
+  const [map, streams] = generateMap(createStreams(seed), mischief);
   const run: Run = {
     ...start,
     act: 1,
@@ -51,6 +54,7 @@ export function startRun(
     elites: 0,
     bosses: 0,
     unlocks,
+    mischief,
     inNode: false,
     outcome: null,
   };
@@ -140,7 +144,7 @@ export function finishNode(state: GameState): GameState {
   if (!boss) return { ...state, fight: null, run: left };
   if (run.act >= ACTS) return { ...state, fight: null, run: { ...left, outcome: 'won' } };
   // The next act starts: HP, deck and gold carry over.
-  const [map, streams] = generateMap(state.streams);
+  const [map, streams] = generateMap(state.streams, run.mischief);
   const next = { ...left, act: run.act + 1, map, position: null, visited: [] };
   return { ...state, streams, fight: null, run: next };
 }

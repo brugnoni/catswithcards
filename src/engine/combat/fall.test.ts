@@ -102,6 +102,14 @@ describe('end of fight', () => {
     expect(end(after)).toBe(after);
   });
 
+  it('leaves fallen cats down when the fight does not revive them (Mischief 3)', () => {
+    const state = withFight(withCats(start(), {}, { hp: 0 }), {
+      hand: ['white.attack'],
+      revive: false,
+    });
+    expect(fight(play(state)).cats[1]?.hp).toBe(0);
+  });
+
   it('loses when every cat has fallen', () => {
     const after = end(withCats(start(), { hp: 1 }, { hp: 1 }));
     expect(fight(after)).toMatchObject({ outcome: 'lost', turn: 1 });

@@ -151,6 +151,7 @@ export function CombatScreen({
               key={i}
               enemy={enemy}
               cats={fight.cats}
+              extraDamage={fight.extraDamage}
               t={t}
               chosen={selected?.target === 'enemy' && selection?.target === i}
               onClick={() => {

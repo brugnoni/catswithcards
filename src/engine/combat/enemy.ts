@@ -3,7 +3,7 @@
 import { nextInt, pick, type Streams } from '../rng';
 import type { CatState, EnemyState, FightingState, Intent, Statuses } from '../state';
 import type { ContentSet, IntentDef, Pattern } from '../types';
-import { damageBonus, hit } from './damage';
+import { attackAmount, hit } from './damage';
 import { endEnemyTurn } from './keywords';
 
 /** The cat a single-target intent hits now, or undefined when its announced target fell. */
@@ -127,7 +127,7 @@ function act(state: FightingState, index: number): FightingState {
   if (!intent) enemy = skipped ? enemy : { ...enemy, intent: null };
   else {
     const { def } = intent;
-    const bonus = damageBonus(enemy.statuses);
+    const strike = (amount: number) => attackAmount(amount, enemy.statuses, fight.extraDamage);
     switch (def.type) {
       case 'block':
         enemy = { ...enemy, block: def.amount };
@@ -139,7 +139,7 @@ function act(state: FightingState, index: number): FightingState {
         };
         break;
       case 'attackAll':
-        cats = cats.map((cat) => (cat.hp > 0 ? hit(cat, def.amount + bonus, enemy.statuses) : cat));
+        cats = cats.map((cat) => (cat.hp > 0 ? hit(cat, strike(def.amount), enemy.statuses) : cat));
         break;
       case 'attack':
       case 'debuff': {
@@ -149,7 +149,7 @@ function act(state: FightingState, index: number): FightingState {
           [target, streams] = pick(streams, 'ai', standing);
         cats = cats.map((cat, i) => {
           if (i !== target) return cat;
-          if (def.type !== 'debuff') return hit(cat, def.amount + bonus, enemy.statuses);
+          if (def.type !== 'debuff') return hit(cat, strike(def.amount), enemy.statuses);
           const { status, amount } = def;
           const turns = (cat.statuses[status] ?? 0) + amount;
           return { ...cat, statuses: { ...cat.statuses, [status]: turns } };
