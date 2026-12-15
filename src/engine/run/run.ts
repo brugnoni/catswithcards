@@ -33,6 +33,7 @@ export function startRun(
     vendor: null,
     removals: 0,
     position: null,
+    visited: [],
     inNode: false,
     outcome: null,
   };
@@ -49,7 +50,15 @@ export function chooseNode(state: GameState, column: number, content: ContentSet
   const linked = !position || map[position.floor - 1]?.[position.column]?.next.includes(column);
   if (!node || !linked) return state;
 
-  const entered = { ...state, run: { ...run, position: { floor, column }, inNode: true } };
+  const entered = {
+    ...state,
+    run: {
+      ...run,
+      position: { floor, column },
+      visited: [...run.visited, column],
+      inNode: true,
+    },
+  };
   if (node.kind === 'vendor') {
     const party = run.cats.map((cat) => cat.color);
     const [vendor, streams] = rollStock(state.streams, party, content);

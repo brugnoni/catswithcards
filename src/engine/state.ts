@@ -63,6 +63,8 @@ export interface Run {
   /** The last node entered; `floor` counts from 1. Null before the first one. */
   position: { floor: number; column: number } | null;
   inNode: boolean;
+  /** The column entered on each floor so far, for the map. */
+  visited: readonly number[];
   outcome: 'won' | 'lost' | null;
 }
 
