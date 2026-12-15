@@ -34,7 +34,18 @@ export function startTurn(state: FightingState): FightingState {
   const { fight } = state;
   const cats = fight.cats.map((cat) => ({ ...cat, block: 0 }));
   return drawCards(
-    { ...state, fight: { ...fight, cats, energy: ENERGY, turn: fight.turn + 1 } },
+    {
+      ...state,
+      fight: {
+        ...fight,
+        cats,
+        energy: ENERGY,
+        turn: fight.turn + 1,
+        actions: 0,
+        extraEnergy: 0,
+        extraDraws: 0,
+      },
+    },
     DRAW,
   );
 }
