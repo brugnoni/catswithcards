@@ -3,6 +3,7 @@ import { content } from '../../content';
 import { baseId, cardDef } from '../../engine/run/upgrade';
 import type { CardId } from '../../engine/types';
 import type { createT } from '../../i18n/t';
+import { cardText } from '../cardText';
 import './run.css';
 
 export type T = ReturnType<typeof createT>;
@@ -29,7 +30,7 @@ export function Cards({ ids, t, onPick, enabled, note }: CardsProps) {
               {t(`card.${base}.name`)}
               {base === id ? '' : '+'} ({card.cost})
             </strong>
-            <small>{t(`card.${base}.desc`)}</small>
+            <small>{cardText(t, card)}</small>
             {note && <span>{note(id)}</span>}
           </>
         );

@@ -1,0 +1,29 @@
+import { describe, expect, it } from 'vitest';
+import { content } from '../content';
+import { cardDef } from '../engine/run/upgrade';
+import { createT } from '../i18n/t';
+import { cardText } from './cardText';
+
+describe.each(['en', 'es'] as const)('cardText in %s', (lang) => {
+  const t = createT(lang);
+
+  it('fills every placeholder of every card', () => {
+    for (const card of content.cards) expect(cardText(t, card)).not.toMatch(/\{\d+\}/);
+  });
+
+  it('shows the upgraded numbers on an upgraded card', () => {
+    for (const card of content.cards.filter((c) => c.upgrade?.effects)) {
+      const upgraded = cardDef(content, `${card.id}+`);
+      expect(cardText(t, upgraded), card.id).not.toBe(cardText(t, card));
+    }
+  });
+
+  it('keeps the base text', () => {
+    expect(cardText(t, cardDef(content, 'white.tailSwat'))).toBe(
+      lang === 'en' ? 'Deal 3 damage.' : 'Hace 3 de daño.',
+    );
+    expect(cardText(t, cardDef(content, 'white.tailSwat+'))).toBe(
+      lang === 'en' ? 'Deal 5 damage.' : 'Hace 5 de daño.',
+    );
+  });
+});

@@ -2,6 +2,7 @@ import type { CardDef } from '../../engine/types';
 import { baseId } from '../../engine/run/upgrade';
 import type { T } from './CatView';
 import { Sprite } from './Sprite';
+import { cardText } from '../cardText';
 
 interface Props {
   cards: readonly CardDef[];
@@ -21,7 +22,7 @@ export function Hand({ cards, playable, selected, t, onClick }: Props) {
           <button
             key={i}
             className={`card ${card.colors[0] ?? (card.type === 'curse' ? 'curse' : 'colorless')} ${i === selected ? 'chosen' : ''}`}
-            aria-label={`${name}, ${t('ui.cost', { cost: card.cost })}. ${t(`card.${base}.desc`)}`}
+            aria-label={`${name}, ${t('ui.cost', { cost: card.cost })}. ${cardText(t, card)}`}
             aria-disabled={!playable(card)}
             aria-pressed={i === selected}
             onClick={() => onClick(i)}
@@ -34,7 +35,7 @@ export function Hand({ cards, playable, selected, t, onClick }: Props) {
               tone={card.colors[0] ?? 'colorless'}
             />
             <strong>{name}</strong>
-            <small>{t(`card.${base}.desc`)}</small>
+            <small>{cardText(t, card)}</small>
           </button>
         );
       })}
