@@ -40,7 +40,7 @@ Shared statuses, any color: **Weak** (deals 25 % less damage), **Exposed** (take
 
 ### Pool quotas
 
-Each color's pool has 25 cards at v1.0 (20 at start, 5 unlockable): 12 common, 9 uncommon, 4 rare. Every card carries function tags. A content test fails when a color's pool has fewer than 4 damage, 3 block, 2 heal and 3 draw-and-deck cards.
+Each color's pool has 25 cards at v1.0 (20 at start, 5 unlockable): 12 common, 9 uncommon, 4 rare. Every card carries function tags. A content test fails when a color's complete 25-card pool has fewer than 4 damage, 3 block, 2 heal and 3 draw-and-deck cards. The minimums do not apply to the 20-card start pool of v0.5, which misses some of them (user decision on #121, 2026-12-15); the 5 unlockable cards per color cover the gaps: White 2 draw; Blue 1 heal; Black 2 block and 1 draw; Red 1 block, 1 heal and 1 draw; Green 1 draw. The test is turned on (`completePools`) once the pools hold 25 cards.
 
 ## 3. Party
 
