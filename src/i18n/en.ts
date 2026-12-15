@@ -192,6 +192,7 @@ export const en: Record<string, string> = {
   'card.green.bloom.desc': 'Every cat gains Regen {0}.',
   'card.green.wildGrowth.name': 'Wild Growth',
   'card.green.wildGrowth.desc': 'Deal {0} damage. Grow {1}.',
+  'card.extraDraw': 'Draw {0}.',
   'card.curse.hairball.name': 'Hairball',
   'card.curse.hairball.desc': 'Cannot be played.',
   'ui.cost': 'Cost {cost}',

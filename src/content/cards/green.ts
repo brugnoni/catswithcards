@@ -82,19 +82,15 @@ export const green = [
   card('green.vine', 'common', 1, 'enemy', [damage(5), status('weak', 1)], ['damage', 'debuff']),
   card('green.herbalTea', 'common', 1, 'ally', [heal(2), status('regen', 4)], ['heal'], ['regen']),
   card('green.burrow', 'common', 1, 'ally', [block(8)], ['block']),
-  {
-    // No number withUpgrade raises, so its upgrade is explicit (docs/SPEC.md §5): 2 energy.
-    ...card(
-      'green.sunlight',
-      'common',
-      0,
-      'none',
-      [{ op: 'gainEnergy', amount: 1 }],
-      ['energy'],
-      ['exhaust'],
-    ),
-    upgrade: { effects: [{ op: 'gainEnergy' as const, amount: 2 }] },
-  },
+  card(
+    'green.sunlight',
+    'common',
+    0,
+    'none',
+    [{ op: 'gainEnergy', amount: 1 }],
+    ['energy'],
+    ['exhaust'],
+  ),
   card('green.rake', 'common', 1, 'allEnemies', [damage(4)], ['damage']),
   card('green.bloom', 'uncommon', 2, 'allAllies', [status('regen', 4)], ['heal'], ['regen']),
   card(
