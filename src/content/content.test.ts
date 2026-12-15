@@ -1,0 +1,49 @@
+import { describe, expect, it } from 'vitest';
+import { apply } from '../engine/apply';
+import { createGame } from '../engine/state';
+import { en } from '../i18n/en';
+import { es } from '../i18n/es';
+import { cats } from './cats';
+import { content } from './index';
+import { validate } from './validate';
+
+describe('content', () => {
+  it.each([
+    ['en', en],
+    ['es', es],
+  ])('is valid and fully translated in %s', (_, catalog) => {
+    expect(validate(content, catalog)).toEqual([]);
+    for (const card of content.cards) expect(catalog).toHaveProperty([`card.${card.id}.desc`]);
+    for (const cat of cats) expect(catalog).toHaveProperty([`cat.${cat.color}.name`]);
+  });
+
+  it('defines 5 cats with the spec HP and offers White, Red and Green', () => {
+    expect(Object.fromEntries(cats.map((cat) => [cat.color, cat.baseHp]))).toEqual({
+      white: 34,
+      blue: 26,
+      black: 28,
+      red: 28,
+      green: 32,
+    });
+    expect(content.cats.map((cat) => cat.color)).toEqual(['white', 'red', 'green']);
+  });
+
+  it('gives each color 8 cards with a heal and a draw card', () => {
+    for (const { color } of content.cats) {
+      const cards = content.cards.filter((card) => card.colors[0] === color);
+      expect(cards).toHaveLength(8);
+      expect(cards.flatMap((card) => card.tags)).toEqual(expect.arrayContaining(['heal', 'draw']));
+    }
+  });
+
+  it('starts every encounter with every color', () => {
+    for (const { id } of content.encounters) {
+      const state = apply(
+        createGame('seed'),
+        { type: 'startFight', party: ['white', 'red', 'green'], encounterId: id },
+        content,
+      );
+      expect(state.fight).not.toBeNull();
+    }
+  });
+});

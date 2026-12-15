@@ -95,4 +95,34 @@ Only these colors. Mapping an image to the palette is the last step before savin
 | `backgrounds/act2` | `wide moonlit rooftops of a small town, chimneys, a laundry line, soft stars, calm` |
 | `backgrounds/act3` | `the inside of a dusty old house, tall bookshelves, a grandfather clock, warm lamp light, slightly mysterious` |
 
-Card art prompts are added by the content tickets that create each card.
+### Cards
+
+Content tickets add a prompt for each card they create.
+
+| Asset | Prompt |
+|---|---|
+| `cards/white.paw` | `a cream paw tapping forward, small gold sparkle` |
+| `cards/white.guard` | `a gold-trimmed round shield held up by cream paws` |
+| `cards/white.standGuard` | `a cream cat knight planted firmly behind a tall shield` |
+| `cards/white.purr` | `a curled cream cat purring with soft golden waves` |
+| `cards/white.condemn` | `a glowing golden paw print marking a shadow` |
+| `cards/white.keepWatch` | `a cream cat watching from a windowsill at dusk` |
+| `cards/white.rally` | `three small cats gathered under a gold banner` |
+| `cards/white.groom` | `two cats grooming each other in warm light` |
+| `cards/red.scratch` | `three fiery claw marks across the frame` |
+| `cards/red.dodge` | `an orange tabby leaping sideways with a speed trail` |
+| `cards/red.emberSwipe` | `an orange paw swiping with a trail of embers` |
+| `cards/red.wildfire` | `a low wave of friendly flames sweeping a garden path` |
+| `cards/red.scorch` | `a small singed beetle shell with rising smoke` |
+| `cards/red.thornCoat` | `an orange tabby with bristling fur shaped like thorns` |
+| `cards/red.restless` | `a tabby chasing its own tail in a whirl` |
+| `cards/red.cauterize` | `a tiny warm flame sealing a bandage on a paw` |
+| `cards/green.claw` | `a calico paw with claws out among leaves` |
+| `cards/green.bark` | `a small shield made of tree bark and moss` |
+| `cards/green.sprout` | `a tiny sprout unfurling from dark soil` |
+| `cards/green.nap` | `a calico cat asleep in a sunny patch of grass` |
+| `cards/green.entangle` | `curling vines wrapping around a small shadow` |
+| `cards/green.forage` | `a paw picking herbs into a small satchel` |
+| `cards/green.thicket` | `a dense round hedge with two cat ears peeking out` |
+| `cards/green.pounce` | `a calico cat mid-leap over tall grass` |
+| `cards/curse.hairball` | `a brown-grey hairball with a grumpy little face` |
