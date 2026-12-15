@@ -8,8 +8,13 @@ import { Sprite } from './Sprite';
 function intentText(enemy: EnemyState, cats: readonly CatState[], t: T) {
   const def = enemy.intent!.def;
   if (def.type === 'addCurse') return t('intent.addCurse');
-  if (def.type === 'debuff')
-    return t('intent.debuff', { status: t(`status.${def.status}`), amount: def.amount });
+  if (def.type === 'debuff') {
+    const status = t(`status.${def.status}`);
+    const target = cats[intentTarget(cats, enemy.intent!) ?? -1];
+    return target
+      ? t('intent.debuffTo', { status, amount: def.amount, cat: t(`cat.${target.color}.name`) })
+      : t('intent.debuff', { status, amount: def.amount });
+  }
   if (def.type !== 'attack' && def.type !== 'attackAll')
     return t(`intent.${def.type}`, { amount: def.amount });
   const target = def.type === 'attack' ? cats[intentTarget(cats, enemy.intent!) ?? -1] : undefined;
@@ -30,12 +35,17 @@ interface Props {
 
 export function EnemyView({ enemy, cats, t, chosen, onClick }: Props) {
   const name = t(`enemy.${enemy.id}.name`);
+  const defeated = enemy.hp <= 0;
   return (
-    <button className={`unit ${chosen ? 'chosen' : ''}`} onClick={onClick} disabled={enemy.hp <= 0}>
-      <span className="intent">{enemy.intent && enemy.hp > 0 && intentText(enemy, cats, t)}</span>
+    <button
+      className={`unit ${chosen ? 'chosen' : ''} ${defeated ? 'asleep' : ''}`}
+      onClick={onClick}
+      disabled={defeated}
+    >
+      <span className="intent">{enemy.intent && !defeated && intentText(enemy, cats, t)}</span>
       <Sprite art={`enemies/${enemy.id}`} label={name} />
       <strong>{name}</strong>
-      <Vitals unit={enemy} t={t} />
+      {defeated ? <span>{t('ui.defeated')}</span> : <Vitals unit={enemy} t={t} />}
     </button>
   );
 }
