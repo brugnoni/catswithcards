@@ -184,6 +184,9 @@ function resolve(state: FightingState, effect: Effect, reach: Reach): FightingSt
       return onEnemies((enemy) => hit(enemy, grown, attacker));
     case 'selfDamage':
       return onCats([reach.owner], (cat) => hit(cat, amount, {}));
+    case 'sacrifice':
+      // Block does not absorb it, and `canPlay` keeps it from killing the owner.
+      return onCats([reach.owner], (cat) => ({ ...cat, hp: cat.hp - amount }));
     case 'block':
       return onCats(reach.cats, (cat) => ({ ...cat, block: cat.block + grown }));
     case 'heal':

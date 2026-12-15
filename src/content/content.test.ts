@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { apply } from '../engine/apply';
 import { cardDef } from '../engine/run/upgrade';
 import { createGame } from '../engine/state';
+import type { Color } from '../engine/types';
 import { en } from '../i18n/en';
 import { es } from '../i18n/es';
 import { cats } from './cats';
@@ -26,7 +27,7 @@ describe('content', () => {
     expect(cardDef(content, 'white.paw+').effects).toEqual([{ op: 'damage', amount: 9 }]);
   });
 
-  it('defines 5 cats with the spec HP and offers White, Blue, Red and Green', () => {
+  it('defines 5 cats with the spec HP and offers White, Blue, Black, Red and Green', () => {
     expect(Object.fromEntries(cats.map((cat) => [cat.color, cat.baseHp]))).toEqual({
       white: 36,
       blue: 26,
@@ -34,16 +35,39 @@ describe('content', () => {
       red: 38,
       green: 32,
     });
-    expect(content.cats.map((cat) => cat.color)).toEqual(['white', 'blue', 'red', 'green']);
+    expect(content.cats.map((cat) => cat.color)).toEqual([
+      'white',
+      'blue',
+      'black',
+      'red',
+      'green',
+    ]);
   });
 
-  it('gives each finished color 14 cards with a heal and a draw card', () => {
-    // Blue's pool arrives with its own tickets; Black cannot be picked yet.
-    for (const { color } of content.cats.filter((cat) => cat.color !== 'blue')) {
+  it('gives each color 14 cards with a heal and a draw card', () => {
+    // shortcut: Blue and Black have only their 3 basic cards, until their pool tickets land.
+    for (const color of ['white', 'red', 'green']) {
       const cards = content.cards.filter((card) => card.colors[0] === color);
       expect(cards).toHaveLength(14);
       expect(cards.filter((card) => card.rarity === 'rare')).toHaveLength(2);
       expect(cards.flatMap((card) => card.tags)).toEqual(expect.arrayContaining(['heal', 'draw']));
+    }
+  });
+
+  it('starts a Run for every composition with Black', () => {
+    const parties: Color[][] = [
+      ['black'],
+      ['black', 'white'],
+      ['black', 'red'],
+      ['black', 'green'],
+      ['black', 'white', 'red'],
+    ];
+    for (const party of parties) {
+      const state = apply(createGame('seed'), { type: 'startRun', party, seed: 'seed' }, content);
+      expect(
+        state.run?.cats.map((cat) => cat.color),
+        party.join('+'),
+      ).toEqual(party);
     }
   });
 

@@ -1,6 +1,6 @@
 # Cats with Cards: game spec
 
-The rules and content targets for v1.0. Numbers marked _(tune)_ are starting values that the balance report may change; any other change goes to the user first. Terms follow `GLOSSARY.md`.
+The rules and content targets for v1.0. Numbers marked *(tune)* are starting values that the balance report may change; any other change goes to the user first. Terms follow `GLOSSARY.md`.
 
 ## 1. Pillars
 
@@ -13,26 +13,26 @@ The rules and content targets for v1.0. Numbers marked _(tune)_ are starting val
 
 Each function has a primary color (●●●), secondary colors (●●) and minor colors (●). A minor or secondary version delivers about 60–70 % of the primary's value for the same energy, or costs more, and always has a form that fits the color's theme.
 
-| Function      | White                                 | Blue                                   | Black                              | Red                                    | Green                        |
-| ------------- | ------------------------------------- | -------------------------------------- | ---------------------------------- | -------------------------------------- | ---------------------------- |
-| Damage        | ● small, cheap hits                   | ● burst that scales with cards in hand | ●●                                 | ●●● burst and area                     | ●● grows during the fight    |
-| Debuff        | ● Condemn: Exposed                    | ●● Weak, Delay                         | ●●● Poison, heavy Weak and Exposed | ● Scorch: one-turn damage              | ● Entangle: Weak             |
-| Block         | ●●● to any ally, Taunt, Rally         | ●● barrier, evade                      | ● paid with HP                     | ● thorns: block that deals damage back | ●● bark: block that persists |
-| Heal          | ●● heal an ally                       | ● moonlight, tied to Scry              | ●● lifesteal                       | ● cauterize, with a cost               | ●●● Regen                    |
-| Draw and deck | ● return a card from the discard pile | ●●● draw, Scry                         | ●● search the deck, paid with HP   | ●● discard to draw                     | ● forage: look at 3, take 1  |
-| Energy        | —                                     | ● reduce one card's cost               | ● Sacrifice HP for energy          | ● energy now, self-damage              | ●● at most +1 per turn       |
+| Function | White | Blue | Black | Red | Green |
+|---|---|---|---|---|---|
+| Damage | ● small, cheap hits | ● burst that scales with cards in hand | ●● | ●●● burst and area | ●● grows during the fight |
+| Debuff | ● Condemn: Exposed | ●● Weak, Delay | ●●● Poison, heavy Weak and Exposed | ● Scorch: one-turn damage | ● Entangle: Weak |
+| Block | ●●● to any ally, Taunt, Rally | ●● barrier, evade | ● paid with HP | ● thorns: block that deals damage back | ●● bark: block that persists |
+| Heal | ●● heal an ally | ● moonlight, tied to Scry | ●● lifesteal | ● cauterize, with a cost | ●●● Regen |
+| Draw and deck | ● return a card from the discard pile | ●●● draw, Scry | ●● search the deck, paid with HP | ●● discard to draw | ● forage: look at 3, take 1 |
+| Energy | — | ● reduce one card's cost | ● Sacrifice HP for energy | ● energy now, self-damage | ●● at most +1 per turn |
 
 ### Keywords (exclusive)
 
 A keyword appears only on cards of its color and on multicolor cards that include it.
 
-| Color | Keywords                                                                                                                                                                                                                                                                                                                                  |
-| ----- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| White | **Taunt**: single-target intents hit this cat until its next turn. **Rally**: the effect applies to every cat.                                                                                                                                                                                                                            |
-| Blue  | **Scry N**: look at the top N cards of the draw pile (shuffling the discard pile in first if the pile is empty), discard any; the rest keep their order. Until the player answers, the fight accepts nothing else, and a save mid-Scry resumes the choice. **Delay**: the target enemy skips its next intent, which moves one turn later. |
-| Black | **Poison N**: at the start of its turn the enemy loses N HP, then Poison drops by 1. **Sacrifice N**: the owner pays N HP; the card cannot be played if the owner has N HP or less.                                                                                                                                                       |
-| Red   | **Overheat**: a stronger effect, after which the owner takes the listed damage (block absorbs it) or discards the listed number of cards, picked at random.                                                                                                                                                                               |
-| Green | **Grow N**: the owner's damage and block cards gain N for the rest of the fight. **Regen N**: at the end of the turn the target heals N, then Regen drops by 1.                                                                                                                                                                           |
+| Color | Keywords |
+|---|---|
+| White | **Taunt**: single-target intents hit this cat until its next turn. **Rally**: the effect applies to every cat. |
+| Blue | **Scry N**: look at the top N cards of the draw pile (shuffling the discard pile in first if the pile is empty), discard any; the rest keep their order. Until the player answers, the fight accepts nothing else, and a save mid-Scry resumes the choice. **Delay**: the target enemy skips its next intent, which moves one turn later. |
+| Black | **Poison N**: at the start of its turn the enemy loses N HP, then Poison drops by 1. **Sacrifice N**: the owner pays N HP; the card cannot be played if the owner has N HP or less. Block does not absorb the HP paid. |
+| Red | **Overheat**: a stronger effect, after which the owner takes the listed damage (block absorbs it) or discards the listed number of cards, picked at random. |
+| Green | **Grow N**: the owner's damage and block cards gain N for the rest of the fight. **Regen N**: at the end of the turn the target heals N, then Regen drops by 1. |
 
 **Scorch N** (Red): the enemy takes N damage once, at the end of its next turn; block absorbs it.
 
@@ -45,15 +45,15 @@ Each color's pool has 25 cards at v1.0 (20 at start, 5 unlockable): 12 common, 9
 ## 3. Party
 
 - 1, 2 or 3 cats, each a different color. Cats are placeholders named by color (White cat, Blue cat, …) until v0.7.
-- **Base HP** _(tune)_: White 36, Green 32, Red 38, Black 28, Blue 26.
-- **HP multiplier by party size** _(tune)_: ×2.4 for 1 cat, ×1.5 for 2, ×1.25 for 3, rounded down.
+- **Base HP** *(tune)*: White 36, Green 32, Red 38, Black 28, Blue 26.
+- **HP multiplier by party size** *(tune)*: ×2.4 for 1 cat, ×1.5 for 2, ×1.25 for 3, rounded down.
 - **Starting deck: 12 cards.** Each color has its own basic attack, basic block and signature card.
 
-| Party size | Per cat                                   |
-| ---------- | ----------------------------------------- |
-| 1          | 5 attack, 4 block, 3 signature (3 copies) |
-| 2          | 3 attack, 2 block, 1 signature            |
-| 3          | 2 attack, 1 block, 1 signature            |
+| Party size | Per cat |
+|---|---|
+| 1 | 5 attack, 4 block, 3 signature (3 copies) |
+| 2 | 3 attack, 2 block, 1 signature |
+| 3 | 2 attack, 1 block, 1 signature |
 
 - **Card owner.** A card belongs to the cat of its color. Support cards (block, heal, buffs) may target any cat and default to the owner: one click plays it on the owner; `Tab` or a click on another cat changes the target.
 - **Multicolor cards**: 2 per color pair (20 at v1.0). Offered only when both colors are in the party, playable only while both cats stand. The player picks which owner pays HP costs.
@@ -78,7 +78,7 @@ The draw pile reshuffles from the discard pile with the `shuffle` stream when em
 - **Intent types:** attack one cat, attack all cats, block, buff self, debuff a cat, add a curse card to the draw pile.
 - The target of a single-target intent is chosen with the `ai` stream when announced, and shown. Taunt overrides it. If the target falls before the intent resolves, a standing cat is chosen with the `ai` stream.
 - **Strength:** a buff-self intent gives the enemy Strength: +N damage on its attacks, cumulative, never decays.
-- **Enrage:** from turn 12, every enemy gains Enraged: +2 damage per turn, cumulative _(tune)_. Strength and Enraged add together.
+- **Enrage:** from turn 12, every enemy gains Enraged: +2 damage per turn, cumulative *(tune)*. Strength and Enraged add together.
 
 ### Falling and reviving
 
@@ -88,12 +88,12 @@ The draw pile reshuffles from the discard pile with the `shuffle` stream when em
 
 ### Caps (exploit guards)
 
-| Cap                                 | Value    | When reached                                                       |
-| ----------------------------------- | -------- | ------------------------------------------------------------------ |
-| Actions per player turn             | 60       | Further actions are invalid; only End turn works.                  |
-| Extra energy per turn (beyond 3)    | 2        | Further energy gains do nothing.                                   |
-| Extra draws per turn (beyond the 5) | 10       | Further draws do nothing.                                          |
-| Fight length                        | 30 turns | The fight is lost. A test fails if any simulated fight reaches it. |
+| Cap | Value | When reached |
+|---|---|---|
+| Actions per player turn | 60 | Further actions are invalid; only End turn works. |
+| Extra energy per turn (beyond 3) | 2 | Further energy gains do nothing. |
+| Extra draws per turn (beyond the 5) | 10 | Further draws do nothing. |
+| Fight length | 30 turns | The fight is lost. A test fails if any simulated fight reaches it. |
 
 ### Controls
 
@@ -111,96 +111,96 @@ Mouse: click a card, then its target if it needs one. Keyboard: `1`–`0` select
 
 ### Nodes
 
-| Node     | What happens                                                                                                                                                                                                                                                                                        |
-| -------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Fight    | 1–3 common enemies. Reward: gold 15–20 _(tune)_, pick 1 of 3 cards or skip.                                                                                                                                                                                                                         |
-| Elite    | A tougher enemy. Reward: gold ~30, a card choice, a relic.                                                                                                                                                                                                                                          |
-| Boss     | Reward: gold ~75, a card choice with boosted rarity, pick 1 of 3 relics.                                                                                                                                                                                                                            |
-| Event    | A short scene with 2–3 choices. Risky choices show their real chance (for example "60 %: gain a relic; 40 %: the White cat loses 8 HP"). Rolls use the `loot` stream. Each event comes at most once per Run; when none is left the node is empty. A fight an event starts pays like a normal fight. |
-| Vendor   | 5 cards of the party's colors, 2 colorless cards, 3 relics. Removes one card for 75 gold, +25 each time _(tune)_.                                                                                                                                                                                   |
-| Campfire | Choose one: Rest (each cat heals 30 % of max HP; fallen cats revive), Upgrade a card, or Remove a card.                                                                                                                                                                                             |
-| Treasure | A relic, or gold if the relic pool is empty. Until relics exist: 50 gold _(tune)_, taken on entering.                                                                                                                                                                                               |
+| Node | What happens |
+|---|---|
+| Fight | 1–3 common enemies. Reward: gold 15–20 *(tune)*, pick 1 of 3 cards or skip. |
+| Elite | A tougher enemy. Reward: gold ~30, a card choice, a relic. |
+| Boss | Reward: gold ~75, a card choice with boosted rarity, pick 1 of 3 relics. |
+| Event | A short scene with 2–3 choices. Risky choices show their real chance (for example "60 %: gain a relic; 40 %: the White cat loses 8 HP"). Rolls use the `loot` stream. Each event comes at most once per Run; when none is left the node is empty. A fight an event starts pays like a normal fight. |
+| Vendor | 5 cards of the party's colors, 2 colorless cards, 3 relics. Removes one card for 75 gold, +25 each time *(tune)*. |
+| Campfire | Choose one: Rest (each cat heals 30 % of max HP; fallen cats revive), Upgrade a card, or Remove a card. |
+| Treasure | A relic, or gold if the relic pool is empty. Until relics exist: 50 gold *(tune)*, taken on entering. |
 
 ### Rewards
 
 - Each offered card comes from one of the party's colors, all colors weighted equally.
-- With 2–3 colors: ~8 % chance per slot of a multicolor card and ~8 % of a colorless card _(tune)_. With 1 color: ~15 % colorless.
-- Rarity odds per slot _(tune)_: fight 60 / 33 / 7 % (common / uncommon / rare), elite 50 / 40 / 10 %, boss rare only.
-- Each card has one upgrade (+), defined in its data. Rule of thumb _(tune)_: +40 % on damage, block, heal and status numbers (at least +1) and +1 draw; a card with none of those costs 1 less, or at cost 0 pays 1 less HP. Curses have none.
+- With 2–3 colors: ~8 % chance per slot of a multicolor card and ~8 % of a colorless card *(tune)*. With 1 color: ~15 % colorless.
+- Rarity odds per slot *(tune)*: fight 60 / 33 / 7 % (common / uncommon / rare), elite 50 / 40 / 10 %, boss rare only.
+- Each card has one upgrade (+), defined in its data. Rule of thumb *(tune)*: +40 % on damage, block, heal and status numbers (at least +1) and +1 draw; a card with none of those costs 1 less, or at cost 0 pays 1 less HP. Curses have none.
 
 ### Content at v1.0
 
-| Content          | Count                                                              |
-| ---------------- | ------------------------------------------------------------------ |
-| Color cards      | 5 × 25 = 125 (100 at start)                                        |
-| Multicolor cards | 20                                                                 |
-| Colorless cards  | ~20                                                                |
-| Enemies          | per act 6 common, 3 elites, 2 bosses (one boss drawn per Run): ~33 |
-| Relics           | ~30                                                                |
-| Events           | ~15                                                                |
+| Content | Count |
+|---|---|
+| Color cards | 5 × 25 = 125 (100 at start) |
+| Multicolor cards | 20 |
+| Colorless cards | ~20 |
+| Enemies | per act 6 common, 3 elites, 2 bosses (one boss drawn per Run): ~33 |
+| Relics | ~30 |
+| Events | ~15 |
 
 ## 6. Meta progression
 
-- **Fish** _(tune)_: 1 per floor reached, +5 per elite, +10 per boss, +20 per new achievement. Earned on wins and losses.
+- **Fish** *(tune)*: 1 per floor reached, +5 per elite, +10 per boss, +20 per new achievement. Earned on wins and losses.
 - **All 5 colors are open from the first Run.** The first Run suggests "White alone" as a learning party without locking anything.
 
-**Unlock tree** _(costs tune)_:
+**Unlock tree** *(costs tune)*:
 
-| Unlock                   | Cost         | Adds                                                               |
-| ------------------------ | ------------ | ------------------------------------------------------------------ |
-| Card pack, one per color | 60 Fish each | 5 cards to that color's pool                                       |
-| Advanced multicolor pack | 80 Fish      | 10 of the 20 multicolor cards (the other 10 are in from the start) |
-| Relic groups (3)         | 80 Fish each | ~5 relics each to the pools                                        |
-| Event groups (2)         | 50 Fish each | ~4 events each                                                     |
-| Sphynx party member      | after v1.0   | out of scope                                                       |
+| Unlock | Cost | Adds |
+|---|---|---|
+| Card pack, one per color | 60 Fish each | 5 cards to that color's pool |
+| Advanced multicolor pack | 80 Fish | 10 of the 20 multicolor cards (the other 10 are in from the start) |
+| Relic groups (3) | 80 Fish each | ~5 relics each to the pools |
+| Event groups (2) | 50 Fish each | ~4 events each |
+| Sphynx party member | after v1.0 | out of scope |
 
 - **Mischief levels** unlock by winning: a win on level N opens N+1. Normal is level 0.
 - **Cosmetics** (hats, card backs, a collar) unlock only through achievements.
 
 ## 7. Mischief levels
 
-Each level adds its modifier and keeps all lower ones _(tune)_.
+Each level adds its modifier and keeps all lower ones *(tune)*.
 
-| Level | Modifier                                                    |
-| ----- | ----------------------------------------------------------- |
-| 1     | +1 elite per act                                            |
-| 2     | Common enemies deal +10 % damage                            |
-| 3     | Fallen cats revive only at a campfire (Rest)                |
-| 4     | Elites and bosses have +15 % HP                             |
-| 5     | Rest heals 20 % instead of 30 %                             |
-| 6     | Each Run starts with a Hairball curse card in the deck      |
-| 7     | Gold rewards −25 %                                          |
-| 8     | Enemies enrage from turn 9 instead of 12                    |
-| 9     | Rare cards appear half as often                             |
-| 10    | The Act 3 boss has +25 % HP and acts twice every third turn |
+| Level | Modifier |
+|---|---|
+| 1 | +1 elite per act |
+| 2 | Common enemies deal +10 % damage |
+| 3 | Fallen cats revive only at a campfire (Rest) |
+| 4 | Elites and bosses have +15 % HP |
+| 5 | Rest heals 20 % instead of 30 % |
+| 6 | Each Run starts with a Hairball curse card in the deck |
+| 7 | Gold rewards −25 % |
+| 8 | Enemies enrage from turn 9 instead of 12 |
+| 9 | Rare cards appear half as often |
+| 10 | The Act 3 boss has +25 % HP and acts twice every third turn |
 
 ## 8. Achievements
 
-Local only, stored in the profile. 25 at v1.0; _(c)_ marks one that unlocks a cosmetic.
+Local only, stored in the profile. 25 at v1.0; *(c)* marks one that unlocks a cosmetic.
 
-| #    | Name                                        | Condition                                                    |
-| ---- | ------------------------------------------- | ------------------------------------------------------------ |
-| 1    | First Pounce                                | Win a fight                                                  |
-| 2    | Backyard Cleared                            | Beat the Act 1 boss                                          |
-| 3    | Top Cat                                     | Win a Run                                                    |
-| 4    | Lone Paw                                    | Win with 1 color                                             |
-| 5    | Best Friends                                | Win with 2 colors                                            |
-| 6    | Full Litter                                 | Win with 3 colors _(c: card back)_                           |
-| 7–11 | White / Blue / Black / Red / Green Champion | Win a Run with that color in the party _(c: that cat's hat)_ |
-| 12   | Rainbow                                     | Win with every color at least once _(c: card back)_          |
-| 13   | Nine Lives                                  | Win a Run in which cats fell 3 or more times                 |
-| 14   | Untouchable                                 | Win a boss fight without any cat losing HP                   |
-| 15   | Fat Purse                                   | Hold 500 gold                                                |
-| 16   | Minimalist                                  | Win with a deck of 10 cards or fewer                         |
-| 17   | Hoarder                                     | Win with a deck of 40 cards or more                          |
-| 18   | Overkill                                    | Deal 60 damage with one card                                 |
-| 19   | Toxic                                       | Have 50 Poison on one enemy                                  |
-| 20   | Fortress                                    | Have 60 block on one cat                                     |
-| 21   | Zoomies                                     | Win a Run in under 25 minutes of play                        |
-| 22   | Explorer                                    | See every event                                              |
-| 23   | Relic Hunter                                | Hold 10 relics in one Run                                    |
-| 24   | Troublemaker                                | Win on Mischief 5 _(c: card back)_                           |
-| 25   | Agent of Chaos                              | Win on Mischief 10 _(c: golden collar)_                      |
+| # | Name | Condition |
+|---|---|---|
+| 1 | First Pounce | Win a fight |
+| 2 | Backyard Cleared | Beat the Act 1 boss |
+| 3 | Top Cat | Win a Run |
+| 4 | Lone Paw | Win with 1 color |
+| 5 | Best Friends | Win with 2 colors |
+| 6 | Full Litter | Win with 3 colors *(c: card back)* |
+| 7–11 | White / Blue / Black / Red / Green Champion | Win a Run with that color in the party *(c: that cat's hat)* |
+| 12 | Rainbow | Win with every color at least once *(c: card back)* |
+| 13 | Nine Lives | Win a Run in which cats fell 3 or more times |
+| 14 | Untouchable | Win a boss fight without any cat losing HP |
+| 15 | Fat Purse | Hold 500 gold |
+| 16 | Minimalist | Win with a deck of 10 cards or fewer |
+| 17 | Hoarder | Win with a deck of 40 cards or more |
+| 18 | Overkill | Deal 60 damage with one card |
+| 19 | Toxic | Have 50 Poison on one enemy |
+| 20 | Fortress | Have 60 block on one cat |
+| 21 | Zoomies | Win a Run in under 25 minutes of play |
+| 22 | Explorer | See every event |
+| 23 | Relic Hunter | Hold 10 relics in one Run |
+| 24 | Troublemaker | Win on Mischief 5 *(c: card back)* |
+| 25 | Agent of Chaos | Win on Mischief 10 *(c: golden collar)* |
 
 ## 9. Saves
 
@@ -226,16 +226,16 @@ Local only, stored in the profile. 25 at v1.0; _(c)_ marks one that unlocks a co
 
 ### Targets
 
-| Measure                               | Target                                                                                |
-| ------------------------------------- | ------------------------------------------------------------------------------------- |
-| Casual bot, Normal, every composition | ~85 % wins                                                                            |
-| Casual bot, fight length              | median 3–6 turns                                                                      |
-| Tryhard bot, Normal                   | 70–90 % wins                                                                          |
-| Tryhard bot, Mischief 10              | under 50 % wins                                                                       |
-| Any composition, tryhard              | within 10 points of the average                                                       |
-| Any color                             | in at most 3 of the tryhard bot's 5 best compositions                                 |
-| Any single card or relic              | runs that hold it win at most 15 points more than runs that do not (full report only) |
-| Any simulated fight                   | ends before the 30-turn cap; no turn reaches the action cap                           |
+| Measure | Target |
+|---|---|
+| Casual bot, Normal, every composition | ~85 % wins |
+| Casual bot, fight length | median 3–6 turns |
+| Tryhard bot, Normal | 70–90 % wins |
+| Tryhard bot, Mischief 10 | under 50 % wins |
+| Any composition, tryhard | within 10 points of the average |
+| Any color | in at most 3 of the tryhard bot's 5 best compositions |
+| Any single card or relic | runs that hold it win at most 15 points more than runs that do not (full report only) |
+| Any simulated fight | ends before the 30-turn cap; no turn reaches the action cap |
 
 ### CI sample and full report
 
