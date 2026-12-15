@@ -2,6 +2,27 @@
 
 The format follows Keep a Changelog.
 
+## [0.5.0] - 2026-12-15
+
+- Upgraded cards show their upgraded numbers (#109)
+- Roadmap: link the v0.5 tickets (#123)
+- Tryhard speed test no longer times out under load (#125)
+- Black cat with Stab, Cloak and Venom Fang, and the Sacrifice rule (#126)
+- Blue cat with Swat, Veil and Stargaze, and the Scry choice (#127)
+- White, Red and Green to 20 offered cards each (#128)
+- Blue Delay cards (Hush, Eclipse, Time Stop) and an anti-lock guard (#129)
+- Black pool: 20 cards (#130)
+- Blue pool: Moon burst, Focus and 17 more cards (#131)
+- Multicolor cards: rules and the first three (#132)
+- Ten more colorless cards (#133)
+- Balance the White, Red and Green base: casual outliers (#134)
+- First Run suggests White alone (#135)
+- The other seven multicolor cards (#136)
+- Opening Settings on party select keeps the chosen party (#138)
+- Pool quotas and balance over the 25 compositions (#140)
+- Readable Scry dialog and accurate combat texts (#142)
+- Release v0.5: playtest script and changelog (#144)
+
 ## [0.4.0] - 2026-12-15
 
 - Three acts in a Run and the treasure node (#92)
