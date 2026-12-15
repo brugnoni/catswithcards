@@ -65,8 +65,8 @@ describe('Mischief levels', () => {
   });
 
   it('the top level opens nothing more', () => {
-    const top = { ...profile, openLevel: 5 };
-    expect(payRun(top, won(5)).openLevel).toBe(5);
+    const top = { ...profile, openLevel: 10 };
+    expect(payRun(top, won(10)).openLevel).toBe(10);
   });
 });
 

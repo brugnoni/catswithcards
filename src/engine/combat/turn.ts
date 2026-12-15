@@ -1,3 +1,4 @@
+import { enrageTurn } from '../mischief';
 import { fireRelics, passive } from '../relics';
 import { shuffle } from '../rng';
 import type { FightingState } from '../state';
@@ -10,7 +11,6 @@ import { endCatTurn } from './keywords';
 const ENERGY = 3;
 const DRAW = 5;
 export const HAND_LIMIT = 10;
-const ENRAGE_TURN = 12;
 const ENRAGE_STEP = 2;
 const TURN_CAP = 30;
 
@@ -73,7 +73,7 @@ export function endTurn(ended: FightingState, content: ContentSet): FightingStat
   const next = startTurn(acted, content);
 
   const enemies =
-    next.fight.turn < ENRAGE_TURN
+    next.fight.turn < enrageTurn(state.run?.mischief ?? 0)
       ? next.fight.enemies
       : next.fight.enemies.map((enemy) => {
           const enraged = (enemy.statuses.enraged ?? 0) + ENRAGE_STEP;

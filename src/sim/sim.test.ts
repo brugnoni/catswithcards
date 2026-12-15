@@ -126,3 +126,14 @@ describe('bots answering Scry', () => {
     expect(casual.fightAction(state, dear)).toEqual({ type: 'scry', discard: [0] });
   });
 });
+
+describe('Mischief 10', () => {
+  it.each(PARTIES.slice(0, 4))(
+    'the casual bot finishes a Run for %s, won or lost, under the turn cap',
+    (...party) => {
+      const result = runOnce({ seed: 'm10', party, bot: casual, mischief: 10 }, content);
+      expect(result.fights.length).toBeGreaterThan(0);
+      expect(Math.max(...result.fights.map((fight) => fight.turns))).toBeLessThan(30);
+    },
+  );
+});

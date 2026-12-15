@@ -1,7 +1,7 @@
 // The Run: from party choice through the map's nodes to the boss.
 
 import { beginFight, startingParty } from '../combat/setup';
-import { MAX_MISCHIEF } from '../mischief';
+import { MAX_MISCHIEF, scaleGold, startingCurse } from '../mischief';
 import { generateMap, type NodeKind } from '../map/generate';
 import { createStreams, pick } from '../rng';
 import { enterEvent } from './events';
@@ -38,6 +38,7 @@ export function startRun(
   const [map, streams] = generateMap(createStreams(seed), mischief);
   const run: Run = {
     ...start,
+    deck: [...start.deck, ...startingCurse(mischief)],
     act: 1,
     relics: [],
     event: null,
@@ -190,6 +191,7 @@ export function settleRun(settled: GameState, content: ContentSet): GameState {
     party,
     kind,
     offered(content, run.unlocks),
+    run.mischief,
   );
   const source = kind === 'elite' || kind === 'boss' ? kind : null;
   const [relicReward, afterRelics] = source
@@ -200,7 +202,7 @@ export function settleRun(settled: GameState, content: ContentSet): GameState {
     streams: afterRelics,
     run: {
       ...run,
-      gold: run.gold + gold + bonus,
+      gold: run.gold + scaleGold(gold + bonus, run.mischief),
       elites: run.elites + (node?.kind === 'elite' ? 1 : 0),
       bosses: run.bosses + (node?.kind === 'boss' ? 1 : 0),
       reward: cards,
