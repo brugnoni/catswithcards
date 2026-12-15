@@ -171,3 +171,28 @@ h1 {
 .choices button[aria-pressed='true'] {
   outline: 4px solid #ffc15e;
 }
+.scry {
+  max-width: 660px;
+  margin: 0 auto;
+  padding: 8px;
+  color: #1a1423;
+  background: #fff8ee;
+  border: 2px solid #6f9ad6;
+}
+.scry ol {
+  display: flex;
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.scry li button {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  width: 140px;
+}
+.scry li button.marked {
+  opacity: 0.55;
+  text-decoration: line-through;
+}

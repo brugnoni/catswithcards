@@ -73,6 +73,7 @@ export function beginFight(
         actions: 0,
         extraEnergy: 0,
         extraDraws: 0,
+        scry: null,
         outcome: null,
       },
     },

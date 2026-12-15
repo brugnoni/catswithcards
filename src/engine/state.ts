@@ -45,6 +45,8 @@ export interface Fight {
   actions: number;
   extraEnergy: number;
   extraDraws: number;
+  /** How many top cards of the draw pile the player is choosing among (Scry), else null. */
+  scry: number | null;
   outcome: 'won' | 'lost' | null;
 }
 

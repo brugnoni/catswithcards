@@ -7,7 +7,7 @@ import { intentTarget } from '../engine/combat/enemy';
 import { cardDef } from '../engine/run/upgrade';
 import { createGame, type CatState, type GameState } from '../engine/state';
 import type { ContentSet } from '../engine/types';
-import { casual } from './casual';
+import { casual, scryAction } from './casual';
 import type { Bot } from './runner';
 
 /** Most `apply` calls one search may spend; it bounds the time of a Run. */
@@ -48,6 +48,7 @@ const sumHp = (cats: readonly { hp: number }[]) => cats.reduce((sum, cat) => sum
 
 function plays(state: GameState, content: ContentSet): Action[] {
   const { fight } = state;
+  if (fight!.scry) return [scryAction(state, content)];
   const seen = new Set<string>();
   const actions: Action[] = [];
   fight!.hand.forEach((id, handIndex) => {
@@ -76,6 +77,7 @@ export function fightAction(
     first: Action | null;
     score: number;
   }
+  if (state.fight!.scry) return scryAction(state, content);
   let beam: Node[] = [{ state, first: null, score: evaluate(state) }];
   let best = beam[0]!;
   let budget = nodeBudget;

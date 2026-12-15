@@ -60,4 +60,14 @@ describe('CombatScreen', () => {
     expect(html).toContain('class="card red');
     expect(html).toContain('class="card curse');
   });
+
+  it('shows the Scry dialog over the top cards and blocks play until it is answered', () => {
+    const html = render({ scry: 2 });
+    expect(html).toContain('role="dialog"');
+    expect(html).toContain('class="scry"');
+    expect(html).toContain('aria-label="Scry"');
+    expect(render()).not.toContain('class="scry"');
+    expect(html).toMatch(/<button disabled="">End turn/);
+    expect(html).toContain('aria-disabled="true"');
+  });
 });

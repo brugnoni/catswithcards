@@ -29,7 +29,7 @@ A keyword appears only on cards of its color and on multicolor cards that includ
 | Color | Keywords |
 |---|---|
 | White | **Taunt**: single-target intents hit this cat until its next turn. **Rally**: the effect applies to every cat. |
-| Blue | **Scry N**: look at the top N cards of the draw pile, discard any. **Delay**: the target enemy skips its next intent, which moves one turn later. |
+| Blue | **Scry N**: look at the top N cards of the draw pile (shuffling the discard pile in first if the pile is empty), discard any; the rest keep their order. Until the player answers, the fight accepts nothing else, and a save mid-Scry resumes the choice. **Delay**: the target enemy skips its next intent, which moves one turn later. |
 | Black | **Poison N**: at the start of its turn the enemy loses N HP, then Poison drops by 1. **Sacrifice N**: the owner pays N HP; the card cannot be played if the owner has N HP or less. Block does not absorb the HP paid. |
 | Red | **Overheat**: a stronger effect, after which the owner takes the listed damage (block absorbs it) or discards the listed number of cards, picked at random. |
 | Green | **Grow N**: the owner's damage and block cards gain N for the rest of the fight. **Regen N**: at the end of the turn the target heals N, then Regen drops by 1. |
@@ -221,8 +221,8 @@ Local only, stored in the profile. 25 at v1.0; *(c)* marks one that unlocks a co
 
 ### Bots
 
-- **Casual bot:** each turn it plays a lethal card if one exists, blocks when incoming damage on a cat exceeds its block, otherwise plays the highest damage per energy. It picks reward cards by a simple color-and-rarity score, rests below 50 % HP and paths toward fights and campfires.
-- **Tryhard bot:** each turn it searches play orders (beam search, fixed node budget) with an evaluation of enemy HP, party HP and block against intents. It picks rewards, upgrades and removals by evaluating each option with short simulated lookahead. Its budget is fixed so a Run takes seconds.
+- **Casual bot:** each turn it plays a lethal card if one exists, blocks when incoming damage on a cat exceeds its block, otherwise plays the highest damage per energy. It answers Scry by discarding curses and cards that cost more than a turn's energy. It picks reward cards by a simple color-and-rarity score, rests below 50 % HP and paths toward fights and campfires.
+- **Tryhard bot:** each turn it searches play orders (beam search, fixed node budget) with an evaluation of enemy HP, party HP and block against intents; it answers Scry like the casual bot. It picks rewards, upgrades and removals by evaluating each option with short simulated lookahead. Its budget is fixed so a Run takes seconds.
 
 ### Targets
 
