@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { apply } from '../apply';
 import { createGame, type CatState, type Fight, type GameState } from '../state';
 import type { CardDef, Color, ContentSet, Effect, Keyword, Status } from '../types';
-import { endCatTurn, endEnemyTurn, startCatTurn } from './keywords';
+import { endCatTurn, endEnemyTurn } from './keywords';
 
 const card = (id: string, effects: Effect[], over: Partial<CardDef> = {}): CardDef => ({
   id,
@@ -86,7 +86,8 @@ describe('keywords', () => {
   it('Taunt: marks the owner until its next turn', () => {
     const taunting = fight(play(start(['white.stand']))).cats[0]!;
     expect(taunting.statuses).toEqual({ taunt: 1 });
-    expect(startCatTurn(taunting).statuses).toEqual({});
+    const next = apply(play(start(['white.stand'])), { type: 'endTurn' }, content);
+    expect(fight(next).cats[0]?.statuses).toEqual({});
   });
 
   it('Rally: applies to every standing cat, skipping fallen ones', () => {
@@ -157,5 +158,13 @@ describe('keywords', () => {
       keywords('red.attack', 'retain'),
     );
     expect(fight(kept).hand[0]).toBe('red.attack');
+  });
+
+  it('Regen and Scorch tick when the turn ends', () => {
+    const hurt = fight(start([])).cats.map((c) => ({ ...c, hp: 10 }));
+    const state = play(play(start(['green.nap', 'red.scorch'], { cats: hurt }), 0));
+    const after = fight(apply(state, { type: 'endTurn' }, content));
+    expect(after.cats[0]).toMatchObject({ hp: 13, statuses: { regen: 2 } });
+    expect(after.enemies[0]).toMatchObject({ hp: 35, statuses: {} });
   });
 });

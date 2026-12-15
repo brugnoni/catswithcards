@@ -31,10 +31,12 @@ A keyword appears only on cards of its color and on multicolor cards that includ
 | White | **Taunt**: single-target intents hit this cat until its next turn. **Rally**: the effect applies to every cat. |
 | Blue | **Scry N**: look at the top N cards of the draw pile, discard any. **Delay**: the target enemy skips its next intent, which moves one turn later. |
 | Black | **Poison N**: at the start of its turn the enemy loses N HP, then Poison drops by 1. **Sacrifice N**: the owner pays N HP; the card cannot be played if the owner has N HP or less. |
-| Red | **Overheat**: a stronger effect, after which the owner takes the listed damage or discards the listed cards. |
+| Red | **Overheat**: a stronger effect, after which the owner takes the listed damage (block absorbs it) or discards the listed number of cards, picked at random. |
 | Green | **Grow N**: the owner's damage and block cards gain N for the rest of the fight. **Regen N**: at the end of the turn the target heals N, then Regen drops by 1. |
 
-Shared statuses, any color: **Weak** (deals 25 % less damage), **Exposed** (takes 50 % more damage), each lasting N turns. Card keywords, any color: **Exhaust** (removed until the fight ends), **Retain** (stays in hand at end of turn).
+**Scorch N** (Red): the enemy takes N damage once, at the end of its next turn; block absorbs it.
+
+Shared statuses, any color: **Weak** (deals 25 % less damage), **Exposed** (takes 50 % more damage), each lasting N turns. A turn is counted off at the end of the enemy turn, and only for turns the unit already had when that enemy turn began, so a debuff from an enemy lasts through the next player turn. Card keywords, any color: **Exhaust** (removed until the fight ends), **Retain** (stays in hand at end of turn).
 
 ### Pool quotas
 
