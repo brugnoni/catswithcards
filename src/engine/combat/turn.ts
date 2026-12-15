@@ -9,7 +9,7 @@ import { endCatTurn } from './keywords';
 
 const ENERGY = 3;
 const DRAW = 5;
-const HAND_LIMIT = 10;
+export const HAND_LIMIT = 10;
 const ENRAGE_TURN = 12;
 const ENRAGE_STEP = 2;
 const TURN_CAP = 30;

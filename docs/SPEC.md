@@ -245,7 +245,7 @@ Local only, stored in the profile. They count from v0.6 on: earlier Runs were no
 
 ### CI sample and full report
 
-- **CI** (inside `pnpm check`): fixed seeds, ~20 casual Runs and ~3 tryhard Runs per composition, with wider thresholds to absorb the small sample. If it takes more than ~5 minutes, the sample shrinks.
+- **CI** (inside `pnpm check`): fixed seeds, ~60 casual Runs and ~3 tryhard Runs per composition, with wider thresholds to absorb the small sample. If it takes more than ~5 minutes, the sample shrinks.
 - **Full report:** `pnpm balance` runs large samples on the user's machine and writes `docs/BALANCE_REPORT.md`, committed.
 
 ## 12. Out of scope for v1.0

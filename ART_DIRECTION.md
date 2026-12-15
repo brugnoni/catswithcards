@@ -204,6 +204,11 @@ Content tickets add a prompt for each card they create.
 | `cards/white.bulwark` | `a tall golden wall of stacked cushions` |
 | `cards/white.nineShields` | `nine small gold shields floating in a circle` |
 | `cards/white.judgement` | `a huge glowing golden paw descending from a cloud` |
+| `cards/white.rollCall`           | `a row of small cats sitting at attention, one paw raised`                        |
+| `cards/white.regroup`            | `scattered small cats padding back toward a gold shield`                          |
+| `cards/white.valiantCharge`      | `a cream cat leaping forward behind a round gold shield`                          |
+| `cards/white.callToArms`         | `a cream cat on a rooftop calling out, gold horn sound rings`                     |
+| `cards/white.blessing`           | `a soft golden light falling on a circle of sleeping cats`                        |
 | `cards/red.doubleSlash` | `two crossed fiery claw arcs` |
 | `cards/red.flamePounce` | `an orange tabby leaping down wrapped in flame` |
 | `cards/red.firestorm` | `swirling friendly flames filling a garden` |

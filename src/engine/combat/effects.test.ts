@@ -42,6 +42,7 @@ const content: ContentSet = {
     card('white.wall', { target: 'allAllies', effects: [amount('block', 4)] }),
     card('white.mend', { effects: [amount('heal', 8)] }),
     card('white.think', { target: 'none', effects: [amount('draw', 4)] }),
+    card('white.back', { target: 'none', effects: [{ op: 'recall', amount: 2 }] }),
     card('white.purr', { target: 'none', cost: 1, effects: [amount('gainEnergy', 3)] }),
     attack('white.shame', [{ op: 'applyStatus', status: 'exposed', amount: 2 }]),
     attack('red.blood', [amount('damage', 10), { op: 'sacrifice', amount: 3 }]),
@@ -158,6 +159,27 @@ describe('effect ops', () => {
     const after = fight(play(state));
     expect(after.hand).toEqual(['red.attack', 'red.block']);
     expect(after.discardPile).toEqual(['white.think']);
+  });
+
+  it('recall: returns the last cards of the discard pile, never the card played', () => {
+    const state = start(['white.back'], {
+      discardPile: ['red.attack', 'red.block', 'white.guard'],
+    });
+    const after = fight(play(state));
+    expect(after.hand).toEqual(['red.block', 'white.guard']);
+    expect(after.discardPile).toEqual(['red.attack', 'white.back']);
+    expect(after.extraDraws).toBe(2);
+    expect(fight(play(start(['white.back']))).hand).toEqual([]);
+  });
+
+  it('recall: counts against the extra-draw cap', () => {
+    const state = start(['white.back'], {
+      extraDraws: 9,
+      discardPile: ['red.attack', 'red.block'],
+    });
+    const after = fight(play(state));
+    expect(after.hand).toEqual(['red.block']);
+    expect(after.extraDraws).toBe(10);
   });
 
   it('applyStatus: adds turns to the target', () => {
