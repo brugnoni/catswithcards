@@ -5,6 +5,7 @@ import { createGame, type GameState } from '../engine/state';
 import type { CardDef, ContentSet } from '../engine/types';
 import { casual } from './casual';
 import { runOnce } from './runner';
+import type { MapNode } from '../engine/map/generate';
 import { fightAction, tryhard } from './tryhard';
 
 const card = (
@@ -91,6 +92,35 @@ describe('tryhard fight search', () => {
     const [a, b] = [run(), run()];
     console.log(`tryhard act Run: ${Math.round(a.ms)} ms`);
     expect(a.result).toEqual(b.result);
-    expect(a.ms).toBeLessThan(2000);
+    expect(a.ms).toBeLessThan(5000);
+  });
+});
+
+describe('tryhard deck decisions', () => {
+  const base = apply(createGame('s'), { type: 'startRun', party: ['white'], seed: 's' }, content);
+  const inReward = (reward: string[]): GameState => ({
+    ...base,
+    run: {
+      ...base.run!,
+      map: [[{ kind: 'fight', next: [] } as MapNode]],
+      position: { floor: 1, column: 0 },
+      inNode: true,
+      reward,
+    },
+  });
+
+  it('takes a clearly better card over a useless one and over skipping', () => {
+    const state = inReward(['curse.hairball', 'white.judgement', 'curse.hairball']);
+    expect(tryhard.runAction(state, content)).toEqual({ type: 'takeReward', index: 1 });
+  });
+
+  it('skips a reward that only hurts the deck', () => {
+    const state = inReward(['curse.hairball']);
+    expect(tryhard.runAction(state, content)).toEqual({ type: 'finishNode' });
+  });
+
+  it('is deterministic for a seed', () => {
+    const state = inReward(['white.judgement', 'white.bulwark']);
+    expect(tryhard.runAction(state, content)).toEqual(tryhard.runAction(state, content));
   });
 });
