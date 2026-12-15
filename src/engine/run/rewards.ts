@@ -67,22 +67,25 @@ export function rollCards(
         : slot <= MIX.multicolor + MIX.colorless
           ? colorlessPool()
           : [];
-    let pool = special;
+    let roll: number;
+    [roll, streams] = nextInt(streams, 'loot', 1, 100);
+    const rarity: Rarity =
+      roll <= common ? 'common' : roll <= common + uncommon ? 'uncommon' : 'rare';
+    // A multicolor or colorless pool may lack the rolled rarity; only a boss, which pays rare only, will not stretch.
+    let pool = special.filter((card) => card.rarity === rarity);
+    if (pool.length === 0 && kind !== 'boss') pool = special;
     if (pool.length === 0) {
       const colors = party.filter((color) => ofColor(color).length > 0);
       if (colors.length === 0) break;
       let color: Color;
       [color, streams] = pick(streams, 'loot', colors);
       pool = ofColor(color);
+      // An unfinished pool may lack the rolled rarity.
+      const matching = pool.filter((card) => card.rarity === rarity);
+      if (matching.length > 0) pool = matching;
     }
-    let roll: number;
-    [roll, streams] = nextInt(streams, 'loot', 1, 100);
-    const rarity: Rarity =
-      roll <= common ? 'common' : roll <= common + uncommon ? 'uncommon' : 'rare';
-    // An unfinished pool may lack the rolled rarity.
-    const matching = pool.filter((card) => card.rarity === rarity);
     let card: CardDef;
-    [card, streams] = pick(streams, 'loot', matching.length > 0 ? matching : pool);
+    [card, streams] = pick(streams, 'loot', pool);
     cards.push(card.id);
   }
   return [cards, streams];

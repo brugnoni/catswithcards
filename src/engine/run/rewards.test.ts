@@ -179,6 +179,16 @@ describe('colorless and multicolor reward odds', () => {
     expect(Math.abs(result.multicolor - multicolor)).toBeLessThan(2.5);
   });
 
+  it('never stretches a boss reward to a non-rare colorless or multicolor card', () => {
+    for (let i = 0; i < 300; i++) {
+      const [{ cards }] = rollReward(createStreams(`b${i}`), ['white', 'red'], 'boss', realContent);
+      for (const id of cards) {
+        const def = realContent.cards.find((c) => c.id === id)!;
+        if (def.colors.length !== 1) expect(def.rarity, id).toBe('rare');
+      }
+    }
+  });
+
   it('keeps the vendor at 5 cards of the party colors and 2 colorless', () => {
     for (let i = 0; i < 100; i++) {
       const [stock] = rollStock(createStreams(`v${i}`), ['white', 'red'], [], realContent);
