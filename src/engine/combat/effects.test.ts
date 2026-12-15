@@ -365,6 +365,13 @@ describe('Fester', () => {
     expect(enemies(play(hurt))[0]?.hp).toBe(40 - 12);
   });
 
+  it('is lowered by Weak on the attacker', () => {
+    const state = poisoned(['red.festerOnly'], {
+      cats: patch(cats(start([])), 1, { statuses: { weak: 1 } }),
+    });
+    expect(enemies(play(state))[0]?.hp).toBe(40 - 6);
+  });
+
   it('adds Grow once', () => {
     const state = poisoned(['red.festerOnly'], {
       cats: patch(cats(start([])), 1, { statuses: { grow: 3 } }),
