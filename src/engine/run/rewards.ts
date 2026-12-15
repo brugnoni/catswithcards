@@ -1,5 +1,6 @@
 // What a won fight pays: gold and a choice of cards.
 
+import { halvesRare } from '../mischief';
 import { nextInt, pick, type Streams } from '../rng';
 import type { CardDef, CardId, Color, ContentSet, EncounterDef, Rarity, RelicDef } from '../types';
 
@@ -16,10 +17,11 @@ export function rollReward(
   party: readonly Color[],
   kind: EncounterDef['kind'],
   content: ContentSet,
+  mischief = 0,
 ): [{ gold: number; cards: CardId[] }, Streams] {
   const [low, high] = REWARDS[kind].gold;
   const [gold, afterGold] = nextInt(streams, 'loot', low, high);
-  const [cards, next] = rollCards(afterGold, party, kind, CHOICES, content);
+  const [cards, next] = rollCards(afterGold, party, kind, CHOICES, content, true, mischief);
   return [{ gold, cards }, next];
 }
 
@@ -38,6 +40,7 @@ export function rollCards(
   count: number,
   content: ContentSet,
   colorless = true,
+  mischief = 0,
 ): [CardId[], Streams] {
   const { common, uncommon } = REWARDS[kind];
   const cards: CardId[] = [];
@@ -68,9 +71,12 @@ export function rollCards(
           ? colorlessPool()
           : [];
     let roll: number;
-    [roll, streams] = nextInt(streams, 'loot', 1, 100);
-    const rarity: Rarity =
-      roll <= common ? 'common' : roll <= common + uncommon ? 'uncommon' : 'rare';
+    // Mischief 9 halves the rare odds of fights and elites: a 1 to 200 roll gives them exactly.
+    const half = halvesRare(mischief) && kind !== 'boss';
+    [roll, streams] = nextInt(streams, 'loot', 1, half ? 200 : 100);
+    const commonTo = half ? 2 * common + (100 - common - uncommon) : common;
+    const uncommonTo = commonTo + (half ? 2 * uncommon : uncommon);
+    const rarity: Rarity = roll <= commonTo ? 'common' : roll <= uncommonTo ? 'uncommon' : 'rare';
     // A multicolor or colorless pool may lack the rolled rarity; only a boss, which pays rare only, will not stretch.
     let pool = special.filter((card) => card.rarity === rarity);
     if (pool.length === 0 && kind !== 'boss') pool = special;

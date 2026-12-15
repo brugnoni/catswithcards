@@ -29,11 +29,11 @@ export interface RunResult {
 const ACTION_LIMIT = 20_000;
 
 export function runOnce(
-  options: { seed: string; party: readonly Color[]; bot: Bot },
+  options: { seed: string; party: readonly Color[]; bot: Bot; mischief?: number },
   content: ContentSet,
 ): RunResult {
-  const { seed, party, bot } = options;
-  let state = apply(createGame(seed), { type: 'startRun', party, seed }, content);
+  const { seed, party, bot, mischief } = options;
+  let state = apply(createGame(seed), { type: 'startRun', party, seed, mischief }, content);
   const fights: FightRecord[] = [];
   let current: FightRecord | null = null;
 

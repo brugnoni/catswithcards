@@ -1,7 +1,8 @@
 // Enemy patterns, announced intents and the enemy turn.
 
+import { actsTwice } from '../mischief';
 import { nextInt, pick, type Streams } from '../rng';
-import type { CatState, EnemyState, FightingState, Intent, Statuses } from '../state';
+import type { CatState, EnemyState, FightingState, Intent, Run, Statuses } from '../state';
 import type { ContentSet, IntentDef, Pattern } from '../types';
 import { attackAmount, hit } from './damage';
 import { endEnemyTurn } from './keywords';
@@ -21,10 +22,17 @@ const isRecovering = (enemy: EnemyState): boolean => enemy.statuses.delay === 2;
 export const canDelay = (enemy: EnemyState): boolean =>
   enemy.hp > 0 && enemy.intent !== null && !enemy.statuses.delay;
 
+/** Whether the Run stands in the act 3 boss fight. */
+const atFinalBoss = (run: Run | null) =>
+  !!run?.position &&
+  run.act === 3 &&
+  run.map[run.position.floor - 1]?.[run.position.column]?.kind === 'boss';
+
 export function announceIntents(state: FightingState, content: ContentSet): FightingState {
   let { streams } = state;
   const { cats } = state.fight;
   const standing = cats.flatMap((cat, i) => (cat.hp > 0 ? [i] : []));
+  const twice = atFinalBoss(state.run) && actsTwice(state.run!.mischief, state.fight.turn);
 
   const enemies = state.fight.enemies.map((enemy): EnemyState => {
     const def = content.enemies.find((e) => e.id === enemy.id);
@@ -50,7 +58,12 @@ export function announceIntents(state: FightingState, content: ContentSet): Figh
     let target: number | null = null;
     if ((next.type === 'attack' || next.type === 'debuff') && standing.length > 0)
       [target, streams] = pick(streams, 'ai', standing);
-    return { ...enemy, phase, step: step + 1, intent: { def: next, target } };
+    return {
+      ...enemy,
+      phase,
+      step: step + 1,
+      intent: { def: next, target, ...(twice && { twice }) },
+    };
   });
 
   return { ...state, streams, fight: { ...state.fight, enemies } };
@@ -128,40 +141,43 @@ function act(state: FightingState, index: number): FightingState {
   else {
     const { def } = intent;
     const strike = (amount: number) => attackAmount(amount, enemy.statuses, fight.extraDamage);
-    switch (def.type) {
-      case 'block':
-        enemy = { ...enemy, block: def.amount };
-        break;
-      case 'buffSelf':
-        enemy = {
-          ...enemy,
-          statuses: { ...enemy.statuses, strength: (enemy.statuses.strength ?? 0) + def.amount },
-        };
-        break;
-      case 'attackAll':
-        cats = cats.map((cat) => (cat.hp > 0 ? hit(cat, strike(def.amount), enemy.statuses) : cat));
-        break;
-      case 'attack':
-      case 'debuff': {
-        let target = intentTarget(cats, intent);
-        const standing = cats.flatMap((cat, i) => (cat.hp > 0 ? [i] : []));
-        if (target === undefined && standing.length > 0)
-          [target, streams] = pick(streams, 'ai', standing);
-        cats = cats.map((cat, i) => {
-          if (i !== target) return cat;
-          if (def.type !== 'debuff') return hit(cat, strike(def.amount), enemy.statuses);
-          const { status, amount } = def;
-          const turns = (cat.statuses[status] ?? 0) + amount;
-          return { ...cat, statuses: { ...cat.statuses, [status]: turns } };
-        });
-        break;
+    for (let times = intent.twice ? 2 : 1; times > 0; times--)
+      switch (def.type) {
+        case 'block':
+          enemy = { ...enemy, block: def.amount };
+          break;
+        case 'buffSelf':
+          enemy = {
+            ...enemy,
+            statuses: { ...enemy.statuses, strength: (enemy.statuses.strength ?? 0) + def.amount },
+          };
+          break;
+        case 'attackAll':
+          cats = cats.map((cat) =>
+            cat.hp > 0 ? hit(cat, strike(def.amount), enemy.statuses) : cat,
+          );
+          break;
+        case 'attack':
+        case 'debuff': {
+          let target = intentTarget(cats, intent);
+          const standing = cats.flatMap((cat, i) => (cat.hp > 0 ? [i] : []));
+          if (target === undefined && standing.length > 0)
+            [target, streams] = pick(streams, 'ai', standing);
+          cats = cats.map((cat, i) => {
+            if (i !== target) return cat;
+            if (def.type !== 'debuff') return hit(cat, strike(def.amount), enemy.statuses);
+            const { status, amount } = def;
+            const turns = (cat.statuses[status] ?? 0) + amount;
+            return { ...cat, statuses: { ...cat.statuses, [status]: turns } };
+          });
+          break;
+        }
+        case 'addCurse': {
+          let at: number;
+          [at, streams] = nextInt(streams, 'shuffle', 0, drawPile.length);
+          drawPile = drawPile.toSpliced(at, 0, def.cardId);
+        }
       }
-      case 'addCurse': {
-        let at: number;
-        [at, streams] = nextInt(streams, 'shuffle', 0, drawPile.length);
-        drawPile = drawPile.toSpliced(at, 0, def.cardId);
-      }
-    }
   }
 
   const enemies = fight.enemies.map((other, i) => (i === index ? endEnemyTurn(enemy) : other));
