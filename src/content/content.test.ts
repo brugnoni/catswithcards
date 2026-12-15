@@ -57,11 +57,22 @@ describe('content', () => {
     }
   });
 
-  it('has 6 common enemies, 3 elites and 2 bosses in act 1', () => {
+  describe.each([1, 2])('act %i', (act) => {
+    const encounters = content.encounters.filter((e) => e.act === act);
     const enemiesOf = (kind: string) =>
-      new Set(content.encounters.filter((e) => e.kind === kind).flatMap((e) => e.enemies));
-    expect([enemiesOf('fight').size, enemiesOf('elite').size, enemiesOf('boss').size]).toEqual([
-      6, 3, 2,
-    ]);
+      new Set(encounters.filter((e) => e.kind === kind).flatMap((e) => e.enemies));
+
+    it('has 6 common enemies, 3 elites and 2 bosses', () => {
+      expect([enemiesOf('fight').size, enemiesOf('elite').size, enemiesOf('boss').size]).toEqual([
+        6, 3, 2,
+      ]);
+    });
+
+    it('uses every intent type', () => {
+      const ids = new Set(encounters.flatMap((e) => e.enemies));
+      const types = JSON.stringify(content.enemies.filter((e) => ids.has(e.id)));
+      for (const type of ['attack', 'attackAll', 'block', 'buffSelf', 'debuff', 'addCurse'])
+        expect(types).toContain(`"type":"${type}"`);
+    });
   });
 });
