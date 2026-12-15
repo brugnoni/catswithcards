@@ -23,28 +23,8 @@ const plain = (
 });
 
 const base: readonly CardDef[] = [
-  {
-    id: 'colorless.yarnBall',
-    colors: [],
-    cost: 1,
-    rarity: 'common',
-    type: 'attack',
-    target: 'enemy',
-    effects: [damage(5)],
-    keywords: [],
-    tags: ['damage'],
-  },
-  {
-    id: 'colorless.cardboardBox',
-    colors: [],
-    cost: 1,
-    rarity: 'common',
-    type: 'skill',
-    target: 'ally',
-    effects: [block(5)],
-    keywords: [],
-    tags: ['block'],
-  },
+  plain('colorless.yarnBall', 'common', 1, 'enemy', [damage(5)], ['damage']),
+  plain('colorless.cardboardBox', 'common', 1, 'ally', [block(5)], ['block']),
   plain('colorless.catnip', 'common', 0, 'none', [draw(2)], ['draw'], ['exhaust']),
   plain(
     'colorless.laserPointer',
