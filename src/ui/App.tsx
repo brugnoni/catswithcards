@@ -1,7 +1,8 @@
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import type { Color } from '../engine/types';
 import { createT, detectLanguage, type Lang } from '../i18n/t';
 import { payout, payRun } from '../progress/progress';
+import type { Run } from '../engine/state';
 import { loadProfile, saveProfile, type Profile } from '../save/save';
 import { CombatScreen } from './combat/CombatScreen';
 import './combat/combat.css';
@@ -23,18 +24,20 @@ const runSeed = () => new URLSearchParams(window.location.search).get('seed') ??
 
 export function App() {
   const [storage] = useState(browserStorage);
-  const [profile, setProfile] = useState<Profile>(
+  const [loaded] = useState<Profile>(
     () => (storage && loadProfile(storage)) || { settings: {}, fish: 0 },
   );
+  const [profile, setProfile] = useState(loaded);
+  // Only a changed profile is written: an unreadable save is never overwritten by the default.
   useEffect(() => {
-    if (storage) saveProfile(storage, profile);
-  }, [storage, profile]);
+    if (storage && profile !== loaded) saveProfile(storage, profile);
+  }, [storage, profile, loaded]);
   const [lang, setLang] = useState<Lang>(
     () => profile.settings.language || detectLanguage(navigator.language),
   );
   const changeLanguage = (language: Lang) => {
     setLang(language);
-    setProfile((p) => ({ ...p, settings: { ...p.settings, language } }));
+    setProfile((prev) => ({ ...prev, settings: { ...prev.settings, language } }));
   };
   const [settings, setSettings] = useState(false);
   const t = useMemo(() => createT(lang), [lang]);
@@ -43,12 +46,13 @@ export function App() {
   }, [lang]);
   const [game, dispatch] = useGame(storage);
   const { run, fight } = game;
-  // The Run that was paid, so a re-run of the effect never pays it twice.
-  const paid = useRef<unknown>(null);
-  useEffect(() => {
+  // The Run object that was paid. A Run is replaced, never mutated, so identity says "this one".
+  const paid = useRef<Run | null>(null);
+  // Layout effect: the end screen never paints the Fish total from before the payment.
+  useLayoutEffect(() => {
     if (!run?.outcome || paid.current === run) return;
     paid.current = run;
-    setProfile((p) => payRun(p, game));
+    setProfile((prev) => payRun(prev, game));
   }, [run, game]);
   const fighting = !!fight && !fight.outcome;
   // In a fight Esc cancels the selected card instead.
@@ -69,7 +73,7 @@ export function App() {
   const start = (chosen: Color[]) => {
     if (run && !run.outcome) {
       // An abandoned Run pays like a loss; the state is replaced, so it cannot pay twice.
-      setProfile((p) => payRun(p, game));
+      setProfile((prev) => payRun(prev, game));
       dispatch({ type: 'abandon' });
     }
     dispatch({ type: 'startRun', party: chosen, seed: runSeed() });

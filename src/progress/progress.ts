@@ -6,6 +6,11 @@ import type { Profile } from '../save/save';
 /** Fish per source, `docs/SPEC.md` §6. */
 const FISH = { floors: 1, elites: 5, bosses: 10 } as const;
 
+export interface Payout {
+  lines: PayoutLine[];
+  total: number;
+}
+
 export interface PayoutLine {
   source: keyof typeof FISH;
   count: number;
@@ -13,7 +18,7 @@ export interface PayoutLine {
 }
 
 /** What the Run in `state` is worth, line by line. Won, lost and abandoned Runs pay alike. */
-export function payout(state: GameState): { lines: PayoutLine[]; total: number } {
+export function payout(state: GameState): Payout {
   const { run } = state;
   if (!run) return { lines: [], total: 0 };
   const counts = {
@@ -33,5 +38,6 @@ export function payout(state: GameState): { lines: PayoutLine[]; total: number }
 export const payRun = (profile: Profile, state: GameState): Profile => ({
   ...profile,
   fish: profile.fish + payout(state).total,
-  finishedRun: true,
+  // An abandoned Run does not count as a finished one: the first-Run suggestion stays.
+  finishedRun: profile.finishedRun || !!state.run?.outcome,
 });

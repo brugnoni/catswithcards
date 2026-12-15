@@ -1,11 +1,11 @@
-import type { PayoutLine } from '../progress/progress';
+import type { Payout } from '../progress/progress';
 import type { T } from './run/DeckView';
 
 interface ResultProps {
   won: boolean;
   t: T;
   onAgain: () => void;
-  payout: { lines: PayoutLine[]; total: number };
+  payout: Payout;
   /** The profile's Fish after this Run paid. */
   fish: number;
 }
