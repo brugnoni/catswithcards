@@ -2,6 +2,7 @@
 
 import { MAX_MISCHIEF } from '../engine/mischief';
 import type { GameState } from '../engine/state';
+import { COLORS, type Color } from '../engine/types';
 import { migrate, SAVE_VERSION } from './migrations';
 
 export const RUN_KEY = 'cwc:run';
@@ -22,6 +23,10 @@ export interface Profile {
   openLevel: number;
   /** The level chosen for the last Run. */
   lastLevel: number;
+  /** Ids of the achievements earned; each paid its Fish once. */
+  achievements: string[];
+  /** The colors any won Run had in its party, for Rainbow. */
+  wonWith: Color[];
 }
 
 const isObject = (value: unknown): value is Record<string, unknown> =>
@@ -88,6 +93,8 @@ const isProfile = (value: unknown): value is Profile =>
   ) &&
   (value.lastLevel as number) <= (value.openLevel as number) &&
   isArray(value.unlocks, isString) &&
+  isArray(value.achievements, isString) &&
+  isArray(value.wonWith, (color) => COLORS.includes(color as Color)) &&
   [undefined, true, false].includes(value.finishedRun as boolean | undefined) &&
   [undefined, 'en', 'es'].includes(value.settings.language as string | undefined);
 

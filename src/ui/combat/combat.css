@@ -214,3 +214,18 @@ h1 {
 .scry li button.marked strong {
   text-decoration: line-through;
 }
+.achievement-notice {
+  position: fixed;
+  top: 8px;
+  right: 8px;
+  max-width: 320px;
+  margin: 0;
+  pointer-events: none;
+}
+.achievement-notice p {
+  margin: 0;
+  padding: 8px 12px;
+  color: #1a1423;
+  background: #ffc15e;
+  border: 2px solid #1a1423;
+}

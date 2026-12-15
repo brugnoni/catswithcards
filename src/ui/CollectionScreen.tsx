@@ -1,3 +1,5 @@
+import { useState } from 'react';
+import { ACHIEVEMENTS } from '../content/achievements';
 import { content } from '../content';
 import { cardText } from './cardText';
 import type { UnlockDef } from '../engine/types';
@@ -11,44 +13,65 @@ interface Props {
   onClose: () => void;
 }
 
-/** The Collection. Only the Unlocks tab exists so far; Achievements and Cosmetics come later. */
+/** The Collection. Unlocks and Achievements so far; Cosmetics come later. */
 export function CollectionScreen({ profile, t, onBuy, onClose }: Props) {
+  const [tab, setTab] = useState<'unlocks' | 'achievements'>('unlocks');
   return (
     <main className="node-screen">
       <h2>{t('ui.collection')}</h2>
       <p>{t('ui.fishTotal', { total: profile.fish })}</p>
-      <ul>
-        {content.unlocks.map((unlock) => {
-          const owned = profile.unlocks.includes(unlock.id);
-          return (
-            <li key={unlock.id}>
-              <h3>{t(`unlock.${unlock.id}.name`)}</h3>
-              {unlock.events.length > 0 && (
-                <p>{unlock.events.map((id) => t(`event.${id}.name`)).join(', ')}</p>
-              )}
-              {unlock.cards.length > 0 && (
-                <ul>
-                  {unlock.cards.map((id) => {
-                    const card = content.cards.find((c) => c.id === id)!;
-                    return (
-                      <li key={id}>
-                        <strong>{t(`card.${id}.name`)}</strong> ({card.cost}): {cardText(t, card)}
-                      </li>
-                    );
-                  })}
-                </ul>
-              )}
-              {owned ? (
-                <p>{t('ui.owned')}</p>
-              ) : (
-                <button disabled={profile.fish < unlock.price} onClick={() => onBuy(unlock)}>
-                  {t('ui.buy', { price: unlock.price })}
-                </button>
-              )}
+      <div className="choices">
+        <button aria-pressed={tab === 'unlocks'} onClick={() => setTab('unlocks')}>
+          {t('ui.unlocksTab')}
+        </button>
+        <button aria-pressed={tab === 'achievements'} onClick={() => setTab('achievements')}>
+          {t('ui.achievementsTab')}
+        </button>
+      </div>
+      {tab === 'achievements' ? (
+        <ul>
+          {ACHIEVEMENTS.map(({ id }) => (
+            <li key={id}>
+              <h3>{t(`achievement.${id}.name`)}</h3>
+              <p>{t(`achievement.${id}.condition`)}</p>
+              <p>{profile.achievements.includes(id) ? t('ui.earned') : t('ui.notEarned')}</p>
             </li>
-          );
-        })}
-      </ul>
+          ))}
+        </ul>
+      ) : (
+        <ul>
+          {content.unlocks.map((unlock) => {
+            const owned = profile.unlocks.includes(unlock.id);
+            return (
+              <li key={unlock.id}>
+                <h3>{t(`unlock.${unlock.id}.name`)}</h3>
+                {unlock.events.length > 0 && (
+                  <p>{unlock.events.map((id) => t(`event.${id}.name`)).join(', ')}</p>
+                )}
+                {unlock.cards.length > 0 && (
+                  <ul>
+                    {unlock.cards.map((id) => {
+                      const card = content.cards.find((c) => c.id === id)!;
+                      return (
+                        <li key={id}>
+                          <strong>{t(`card.${id}.name`)}</strong> ({card.cost}): {cardText(t, card)}
+                        </li>
+                      );
+                    })}
+                  </ul>
+                )}
+                {owned ? (
+                  <p>{t('ui.owned')}</p>
+                ) : (
+                  <button disabled={profile.fish < unlock.price} onClick={() => onBuy(unlock)}>
+                    {t('ui.buy', { price: unlock.price })}
+                  </button>
+                )}
+              </li>
+            );
+          })}
+        </ul>
+      )}
       <button autoFocus onClick={onClose}>
         {t('ui.close')}
       </button>
