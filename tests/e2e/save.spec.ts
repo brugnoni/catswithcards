@@ -50,3 +50,20 @@ test('opening Settings keeps the abandon confirmation', async ({ page }) => {
   await expect(page.getByRole('alert')).toContainText('Abandon');
   await expect(page.getByRole('button', { name: 'Continue Run' })).toBeVisible();
 });
+
+test('export, clear the storage, import: the progress is back', async ({ page }) => {
+  await intoFight(page);
+  await page.getByRole('button', { name: 'Settings' }).click();
+  const download = page.waitForEvent('download');
+  await page.getByRole('button', { name: 'Export save' }).click();
+  const path = await (await download).path();
+
+  await page.evaluate(() => localStorage.clear());
+  await page.reload();
+  await expect(page.getByRole('button', { name: 'Continue Run' })).toHaveCount(0);
+
+  await page.getByRole('button', { name: 'Settings' }).click();
+  await page.locator('input[type=file]').setInputFiles(path);
+  await page.getByRole('button', { name: 'Replace and import' }).click();
+  await expect(page.getByRole('button', { name: 'Continue Run' })).toBeVisible();
+});
