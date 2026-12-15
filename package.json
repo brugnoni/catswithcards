@@ -17,6 +17,7 @@
     "format": "prettier --write . \"!**/*.md\" \"!pnpm-lock.yaml\"",
     "format:check": "prettier --check . \"!**/*.md\" \"!pnpm-lock.yaml\"",
     "typecheck": "tsc",
+    "balance": "vitest run src/sim/balance.report.test.ts --mode balance",
     "check": "sh scripts/check",
     "check:fast": "sh scripts/check fast"
   },

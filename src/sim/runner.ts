@@ -21,6 +21,8 @@ export interface RunResult {
   won: boolean;
   floorReached: number;
   hpLeft: number;
+  /** The deck at the end of the Run, for balance reports. */
+  deck: readonly string[];
   fights: FightRecord[];
 }
 
@@ -66,6 +68,7 @@ export function runOnce(
   return {
     won: run.outcome === 'won',
     floorReached: run.position?.floor ?? 0,
+    deck: run.deck,
     hpLeft: run.cats.reduce((sum, cat) => sum + cat.hp, 0),
     fights,
   };
