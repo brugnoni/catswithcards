@@ -1,0 +1,43 @@
+// Meta progression: pure functions from a profile and a game state to a new profile.
+
+import type { GameState } from '../engine/state';
+import type { Profile } from '../save/save';
+
+/** Fish per source, `docs/SPEC.md` §6. */
+const FISH = { floors: 1, elites: 5, bosses: 10 } as const;
+
+export interface Payout {
+  lines: PayoutLine[];
+  total: number;
+}
+
+export interface PayoutLine {
+  source: keyof typeof FISH;
+  count: number;
+  fish: number;
+}
+
+/** What the Run in `state` is worth, line by line. Won, lost and abandoned Runs pay alike. */
+export function payout(state: GameState): Payout {
+  const { run } = state;
+  if (!run) return { lines: [], total: 0 };
+  const counts = {
+    floors: (run.act - 1) * run.map.length + (run.position?.floor ?? 0),
+    elites: run.elites,
+    bosses: run.bosses,
+  };
+  const lines = (Object.keys(FISH) as PayoutLine['source'][]).map((source) => ({
+    source,
+    count: counts[source],
+    fish: counts[source] * FISH[source],
+  }));
+  return { lines, total: lines.reduce((sum, line) => sum + line.fish, 0) };
+}
+
+/** The profile after the Run in `state` ends. The caller pays each Run once. */
+export const payRun = (profile: Profile, state: GameState): Profile => ({
+  ...profile,
+  fish: profile.fish + payout(state).total,
+  // An abandoned Run does not count as a finished one: the first-Run suggestion stays.
+  finishedRun: profile.finishedRun || !!state.run?.outcome,
+});

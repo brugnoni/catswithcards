@@ -1,7 +1,9 @@
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import type { Color } from '../engine/types';
 import { createT, detectLanguage, type Lang } from '../i18n/t';
-import { loadProfile, saveProfile } from '../save/save';
+import { payout, payRun } from '../progress/progress';
+import type { Run } from '../engine/state';
+import { loadProfile, saveProfile, type Profile } from '../save/save';
 import { CombatScreen } from './combat/CombatScreen';
 import './combat/combat.css';
 import { MapScreen } from './map/MapScreen';
@@ -22,37 +24,36 @@ const runSeed = () => new URLSearchParams(window.location.search).get('seed') ??
 
 export function App() {
   const [storage] = useState(browserStorage);
+  const [loaded] = useState<Profile>(
+    () => (storage && loadProfile(storage)) || { settings: {}, fish: 0 },
+  );
+  const [profile, setProfile] = useState(loaded);
+  // Only a changed profile is written: an unreadable save is never overwritten by the default.
+  useEffect(() => {
+    if (storage && profile !== loaded) saveProfile(storage, profile);
+  }, [storage, profile, loaded]);
   const [lang, setLang] = useState<Lang>(
-    () =>
-      (storage && loadProfile(storage)?.settings.language) || detectLanguage(navigator.language),
+    () => profile.settings.language || detectLanguage(navigator.language),
   );
   const changeLanguage = (language: Lang) => {
     setLang(language);
-    if (storage)
-      saveProfile(storage, {
-        ...loadProfile(storage),
-        settings: { ...loadProfile(storage)?.settings, language },
-      });
+    setProfile((prev) => ({ ...prev, settings: { ...prev.settings, language } }));
   };
   const [settings, setSettings] = useState(false);
   const t = useMemo(() => createT(lang), [lang]);
   useEffect(() => {
     document.documentElement.lang = lang;
   }, [lang]);
-  const [{ run, fight }, dispatch] = useGame(storage);
-  const ended = !!run?.outcome;
-  // shortcut: without storage the flag lasts only while the finished Run is on screen.
-  const finishedRun = useMemo(
-    () => ended || (!!storage && !!loadProfile(storage)?.finishedRun),
-    [ended, storage],
-  );
-  useEffect(() => {
-    if (!ended) return;
-    if (storage) {
-      const profile = loadProfile(storage);
-      saveProfile(storage, { settings: {}, ...profile, finishedRun: true });
-    }
-  }, [ended, storage]);
+  const [game, dispatch] = useGame(storage);
+  const { run, fight } = game;
+  // The Run object that was paid. A Run is replaced, never mutated, so identity says "this one".
+  const paid = useRef<Run | null>(null);
+  // Layout effect: the end screen never paints the Fish total from before the payment.
+  useLayoutEffect(() => {
+    if (!run?.outcome || paid.current === run) return;
+    paid.current = run;
+    setProfile((prev) => payRun(prev, game));
+  }, [run, game]);
   const fighting = !!fight && !fight.outcome;
   // In a fight Esc cancels the selected card instead.
   useEffect(() => {
@@ -63,15 +64,19 @@ export function App() {
     return () => window.removeEventListener('keydown', onKey);
   }, [fighting]);
   // The party screen unmounts while Settings is open, so its choice lives here.
-  const [party, setParty] = useState<Color[]>(() => (finishedRun ? [] : ['white']));
-  const [suggesting, setSuggesting] = useState(!finishedRun);
+  const [party, setParty] = useState<Color[]>(() => (profile.finishedRun ? [] : ['white']));
+  const [suggesting, setSuggesting] = useState(!profile.finishedRun);
   const [again, setAgain] = useState(false);
   const [confirming, setConfirming] = useState(false);
   /** A saved Run waits behind the party screen until the player continues or starts over. */
   const [menu, setMenu] = useState(() => !!run && !run.outcome);
 
   const start = (chosen: Color[]) => {
-    if (run && !run.outcome) dispatch({ type: 'abandon' });
+    if (run && !run.outcome) {
+      // An abandoned Run pays like a loss; the state is replaced, so it cannot pay twice.
+      setProfile((prev) => payRun(prev, game));
+      dispatch({ type: 'abandon' });
+    }
     dispatch({ type: 'startRun', party: chosen, seed: runSeed() });
     setParty([]);
     setSuggesting(false);
@@ -105,7 +110,15 @@ export function App() {
         />
       );
     if (run.outcome)
-      return <Result won={run.outcome === 'won'} t={t} onAgain={() => setAgain(true)} />;
+      return (
+        <Result
+          won={run.outcome === 'won'}
+          t={t}
+          onAgain={() => setAgain(true)}
+          payout={payout(game)}
+          fish={profile.fish}
+        />
+      );
     if (!run.inNode) return <MapScreen run={run} dispatch={dispatch} t={t} />;
     if (fight?.outcome === 'won') return <RewardScreen run={run} dispatch={dispatch} t={t} />;
     const node = run.map[run.position!.floor - 1]![run.position!.column]!.kind;

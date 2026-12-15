@@ -458,5 +458,11 @@ export const en: Record<string, string> = {
   'ui.playAgain': 'Play again',
   'ui.runWon': 'Your cats rule the backyard!',
   'ui.runLost': 'Your cats need a nap. You lost.',
+  'ui.fishLine': '{source}: {count} → {fish} Fish',
+  'ui.fishFloors': 'Floors reached',
+  'ui.fishElites': 'Elites beaten',
+  'ui.fishBosses': 'Bosses beaten',
+  'ui.fishEarned': 'Fish earned: {fish}',
+  'ui.fishTotal': 'Your Fish: {total}',
   'ui.language': 'Español',
 };

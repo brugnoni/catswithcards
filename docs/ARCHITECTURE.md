@@ -28,6 +28,7 @@ Write an ADR (`docs/adr/`) only when a decision is hard to reverse, surprising w
 | `src/content/` | Cards, cats, enemies, encounters, relics, events, unlocks, achievements: typed data objects, one folder per kind. | `src/engine/` types only |
 | `src/i18n/` | `t()`, the `en` and `es` catalogs. | nothing |
 | `src/save/` | `localStorage` reads and writes, save versions, migrations, export and import. | `src/engine/` types |
+| `src/progress/` | Meta progression: pure functions from a profile and a game state to a new profile (Fish today; purchases, levels and achievements later). | `src/engine/` and `src/save/` types |
 | `src/audio/` | Synthesized sound effects, music playback, volume. | nothing |
 | `src/ui/` | React screens and components. | everything above |
 | `src/sim/` | Casual and tryhard bots, balance runner, report writer (Node only). | `src/engine/`, `src/content/` |

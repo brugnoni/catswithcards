@@ -7,6 +7,6 @@ export const returningPlayer = (page: Page) =>
     if (!localStorage.getItem('cwc:profile'))
       localStorage.setItem(
         'cwc:profile',
-        JSON.stringify({ version, profile: { settings: {}, finishedRun: true } }),
+        JSON.stringify({ version, profile: { settings: {}, finishedRun: true, fish: 0 } }),
       );
   }, SAVE_VERSION);

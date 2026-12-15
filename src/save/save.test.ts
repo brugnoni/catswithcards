@@ -114,6 +114,29 @@ describe('run save', () => {
     expect(loaded!.fight!.scry).toBeNull();
   });
 
+  it('upgrades a version-5 Run with the counts it lacked', () => {
+    const state = inFight();
+    const v5 = { version: 5, state: { ...state, run: { ...state.run!, elites: undefined } } };
+    const loaded = loadRun(memory({ [RUN_KEY]: JSON.stringify(v5) }));
+    expect(loaded!.run).toMatchObject({ elites: 0, bosses: 0 });
+  });
+
+  it('upgrades a version-5 profile to 0 Fish', () => {
+    const v5 = { version: 5, profile: { settings: { language: 'es' }, finishedRun: true } };
+    expect(loadProfile(memory({ [PROFILE_KEY]: JSON.stringify(v5) }))).toEqual({
+      settings: { language: 'es' },
+      finishedRun: true,
+      fish: 0,
+    });
+  });
+
+  it('rejects a profile with negative or missing Fish', () => {
+    for (const fish of [-1, undefined, '3']) {
+      const bad = { version: SAVE_VERSION, profile: { settings: {}, fish } };
+      expect(loadProfile(memory({ [PROFILE_KEY]: JSON.stringify(bad) }))).toBeNull();
+    }
+  });
+
   it('resumes a fight in the middle of a Scry choice', () => {
     const state = inFight();
     const open = { ...state, fight: { ...state.fight!, scry: 2 } };
@@ -144,16 +167,16 @@ describe('run save', () => {
 describe('profile save', () => {
   it('round-trips the settings and rejects other shapes', () => {
     const storage = memory();
-    saveProfile(storage, { settings: { language: 'es' } });
-    expect(loadProfile(storage)).toEqual({ settings: { language: 'es' } });
-    saveProfile(storage, { settings: {}, finishedRun: true });
-    expect(loadProfile(storage)).toEqual({ settings: {}, finishedRun: true });
+    saveProfile(storage, { settings: { language: 'es' }, fish: 3 });
+    expect(loadProfile(storage)).toEqual({ settings: { language: 'es' }, fish: 3 });
+    saveProfile(storage, { settings: {}, finishedRun: true, fish: 0 });
+    expect(loadProfile(storage)).toEqual({ settings: {}, finishedRun: true, fish: 0 });
     expect(
       loadProfile(
         memory({
           [PROFILE_KEY]: JSON.stringify({
             version: SAVE_VERSION,
-            profile: { settings: {}, finishedRun: 'yes' },
+            profile: { settings: {}, finishedRun: 'yes', fish: 0 },
           }),
         }),
       ),

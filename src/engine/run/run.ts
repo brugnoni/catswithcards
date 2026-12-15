@@ -47,6 +47,8 @@ export function startRun(
     removals: 0,
     position: null,
     visited: [],
+    elites: 0,
+    bosses: 0,
     inNode: false,
     outcome: null,
   };
@@ -182,6 +184,8 @@ export function settleRun(settled: GameState, content: ContentSet): GameState {
     run: {
       ...run,
       gold: run.gold + gold + bonus,
+      elites: run.elites + (node?.kind === 'elite' ? 1 : 0),
+      bosses: run.bosses + (node?.kind === 'boss' ? 1 : 0),
       reward: cards,
       relicReward: relicReward.length > 0 ? relicReward : null,
     },
