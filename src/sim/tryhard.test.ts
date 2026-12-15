@@ -123,7 +123,7 @@ describe('tryhard deck decisions', () => {
     run: {
       ...base.run!,
       // A hurt party with a thin deck, so the deck decides the elites and the boss.
-      cats: base.run!.cats.map((cat) => ({ ...cat, hp: Math.ceil(cat.maxHp / 2) })),
+      cats: base.run!.cats.map((cat) => ({ ...cat, hp: Math.ceil(cat.maxHp / 4) })),
       deck: base.run!.deck.slice(0, 8),
       map: [[{ kind: 'fight', next: [] } as MapNode]],
       position: { floor: 1, column: 0 },

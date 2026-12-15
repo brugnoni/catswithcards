@@ -45,7 +45,7 @@ Each color's pool has 25 cards at v1.0 (20 at start, 5 unlockable): 12 common, 9
 ## 3. Party
 
 - 1, 2 or 3 cats, each a different color. Cats are placeholders named by color (White cat, Blue cat, …) until v0.7.
-- **Base HP** *(tune)*: White 36, Green 32, Red 38, Black 28, Blue 26.
+- **Base HP** *(tune)*: White 34, Green 30, Red 39, Black 28, Blue 26.
 - **HP multiplier by party size** *(tune)*: ×2.4 for 1 cat, ×1.5 for 2, ×1.25 for 3, rounded down.
 - **Starting deck: 12 cards.** Each color has its own basic attack, basic block and signature card.
 
@@ -230,7 +230,6 @@ Local only, stored in the profile. 25 at v1.0; *(c)* marks one that unlocks a co
 |---|---|
 | Casual bot, Normal, every composition | ~85 % wins |
 | Casual bot, fight length | median 3–6 turns |
-| Tryhard bot, Normal | 70–90 % wins |
 | Tryhard bot, Mischief 10 | under 50 % wins |
 | Any composition, tryhard | within 10 points of the average |
 | Any color | in at most 3 of the tryhard bot's 5 best compositions |

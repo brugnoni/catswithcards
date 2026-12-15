@@ -28,16 +28,16 @@ describe('content', () => {
       const upgraded = cardDef(content, `${card.id}+`);
       expect({ ...upgraded, id: card.id }, card.id).not.toEqual(card);
     }
-    expect(cardDef(content, 'white.paw+').effects).toEqual([{ op: 'damage', amount: 9 }]);
+    expect(cardDef(content, 'white.paw+').effects).toEqual([{ op: 'damage', amount: 10 }]);
   });
 
   it('defines 5 cats with the spec HP and offers White, Blue, Black, Red and Green', () => {
     expect(Object.fromEntries(cats.map((cat) => [cat.color, cat.baseHp]))).toEqual({
-      white: 36,
+      white: 34,
       blue: 26,
       black: 28,
-      red: 38,
-      green: 32,
+      red: 39,
+      green: 30,
     });
     expect(content.cats.map((cat) => cat.color)).toEqual([
       'white',
