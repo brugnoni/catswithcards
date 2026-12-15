@@ -89,6 +89,14 @@ describe('content', () => {
     expect(offered(['white', 'red']).some((id) => id.startsWith('black.'))).toBe(false);
   });
 
+  it('has exactly one multicolor card for each of the 10 color pairs', () => {
+    const pairs = content.cards
+      .filter((card) => card.colors.length === 2)
+      .map((card) => [...card.colors].sort().join('+'));
+    expect(pairs).toHaveLength(10);
+    expect(new Set(pairs).size).toBe(10);
+  });
+
   it('offers a multicolor card only to a party with both colors, and plays it only while both stand', () => {
     const offered = (party: Color[]) => {
       let streams = createStreams('multi');

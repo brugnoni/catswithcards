@@ -1,5 +1,5 @@
 import type { CardDef, Color, Effect } from '../../engine/types';
-import { block, damage, status, withUpgrade } from './card';
+import { block, damage, delay, moonBurst, scry, status, withUpgrade } from './card';
 
 /** A two-color card (docs/SPEC.md §3): the first color owns it. */
 function multi(
@@ -11,7 +11,7 @@ function multi(
   tags: CardDef['tags'],
   keywords: CardDef['keywords'] = [],
 ): CardDef {
-  const type = effects.some((effect) => effect.op === 'damage') ? 'attack' : 'skill';
+  const type = effects.some((e) => e.op === 'damage' || e.op === 'moonBurst') ? 'attack' : 'skill';
   return withUpgrade({
     id,
     colors,
@@ -43,5 +43,60 @@ export const multicolor = [
     'allEnemies',
     [damage(5), status('scorch', 3)],
     ['damage', 'debuff'],
+  ),
+  multi(
+    'multi.moonlitWard',
+    ['white', 'blue'],
+    1,
+    'allAllies',
+    [block(4), scry(2)],
+    ['block'],
+    ['rally', 'scry'],
+  ),
+  multi(
+    'multi.penance',
+    ['white', 'black'],
+    1,
+    'enemy',
+    [status('exposed', 2), status('poison', 4)],
+    ['debuff'],
+    ['poison'],
+  ),
+  multi(
+    'multi.nightmare',
+    ['blue', 'black'],
+    1,
+    'enemy',
+    [delay(), status('poison', 4)],
+    ['debuff'],
+    ['delay', 'poison', 'exhaust'],
+  ),
+  multi('multi.stormSurge', ['blue', 'red'], 1, 'allEnemies', [moonBurst(2)], ['damage']),
+  multi(
+    'multi.tidepool',
+    ['blue', 'green'],
+    1,
+    'ally',
+    [status('regen', 3), scry(2)],
+    ['heal'],
+    ['regen', 'scry'],
+  ),
+  multi(
+    'multi.hellfire',
+    ['black', 'red'],
+    2,
+    'allEnemies',
+    [damage(8), status('poison', 3)],
+    ['damage', 'debuff'],
+    ['poison'],
+  ),
+  multi(
+    'multi.carrion',
+    ['black', 'green'],
+    1,
+    'enemy',
+    [damage(6), status('poison', 4)],
+    ['damage', 'debuff'],
+    ['poison'],
   ),
 ];

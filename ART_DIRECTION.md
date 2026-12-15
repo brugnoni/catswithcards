@@ -228,6 +228,13 @@ Content tickets add a prompt for each card they create.
 | `cards/multi.crusade` | `a cream cat and an orange tabby charging side by side under a golden banner` |
 | `cards/multi.sacredGrove` | `a calico cat and a cream cat resting in a glowing ring of trees` |
 | `cards/multi.firebloom` | `a field of flowers whose petals are small flames` |
+| `cards/multi.moonlitWard` | `a white cat and a blue cat sheltering under one moonlit silver cloak` |
+| `cards/multi.penance` | `a cream cat and a black cat standing over a cracked, glowing gold seal` |
+| `cards/multi.nightmare` | `a blue cat and a black cat among dark swirling dream clouds` |
+| `cards/multi.stormSurge` | `a blue cat and an orange tabby riding a wave lit by lightning` |
+| `cards/multi.tidepool` | `a blue cat and a calico cat beside a glowing tide pool full of green sea plants` |
+| `cards/multi.hellfire` | `a black cat and an orange tabby in front of a wall of dark purple flames` |
+| `cards/multi.carrion` | `a black cat and a calico cat over a wilted, toxic-looking flower bed` |
 | `cards/colorless.yarnBall` | `a bright red yarn ball flying with a trailing thread` |
 | `cards/colorless.cardboardBox` | `a cardboard box with two cat ears peeking out` |
 | `cards/colorless.catnip` | `a cat rolling blissfully in a patch of catnip leaves` |
