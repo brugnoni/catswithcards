@@ -4,6 +4,7 @@ import { beginFight, startingParty } from '../combat/setup';
 import { generateMap, type NodeKind } from '../map/generate';
 import { createStreams, pick } from '../rng';
 import { rollReward } from './rewards';
+import { rollStock } from './vendor';
 import type { GameState, Run } from '../state';
 import type { Color, ContentSet, EncounterDef } from '../types';
 
@@ -29,6 +30,8 @@ export function startRun(
     gold: 0,
     reward: null,
     map,
+    vendor: null,
+    removals: 0,
     position: null,
     inNode: false,
     outcome: null,
@@ -47,6 +50,11 @@ export function chooseNode(state: GameState, column: number, content: ContentSet
   if (!node || !linked) return state;
 
   const entered = { ...state, run: { ...run, position: { floor, column }, inNode: true } };
+  if (node.kind === 'vendor') {
+    const party = run.cats.map((cat) => cat.color);
+    const [vendor, streams] = rollStock(state.streams, party, content);
+    return { ...entered, streams, run: { ...entered.run, vendor } };
+  }
   const kind = FIGHT_NODES[node.kind];
   if (!kind) return entered;
   // v0.2 has a single act.
@@ -65,7 +73,11 @@ export function finishNode(state: GameState): GameState {
     : run.cats;
   const boss = run.map[run.position.floor - 1]?.[run.position.column]?.kind === 'boss';
   const outcome = boss ? 'won' : null;
-  return { ...state, fight: null, run: { ...run, cats, reward: null, inNode: false, outcome } };
+  return {
+    ...state,
+    fight: null,
+    run: { ...run, cats, reward: null, vendor: null, inNode: false, outcome },
+  };
 }
 
 /** Adds one of the offered cards to the deck. Leaving the node without it skips the reward. */

@@ -17,10 +17,21 @@ export function rollReward(
   kind: EncounterDef['kind'],
   content: ContentSet,
 ): [{ gold: number; cards: CardId[] }, Streams] {
-  const { gold: range, common, uncommon } = REWARDS[kind];
-  let gold: number;
-  [gold, streams] = nextInt(streams, 'loot', range[0], range[1]);
+  const [low, high] = REWARDS[kind].gold;
+  const [gold, afterGold] = nextInt(streams, 'loot', low, high);
+  const [cards, next] = rollCards(afterGold, party, kind, CHOICES, content);
+  return [{ gold, cards }, next];
+}
 
+/** Distinct cards from the party's colors, colors weighted equally, with the node type's rarity odds. */
+export function rollCards(
+  streams: Streams,
+  party: readonly Color[],
+  kind: EncounterDef['kind'],
+  count: number,
+  content: ContentSet,
+): [CardId[], Streams] {
+  const { common, uncommon } = REWARDS[kind];
   const cards: CardId[] = [];
   const offerable = (color: Color) =>
     content.cards.filter(
@@ -30,7 +41,7 @@ export function rollReward(
         card.rarity !== 'basic' &&
         !cards.includes(card.id),
     );
-  for (let i = 0; i < CHOICES; i++) {
+  for (let i = 0; i < count; i++) {
     const colors = party.filter((color) => offerable(color).length > 0);
     if (colors.length === 0) break;
     let color: Color;
@@ -46,5 +57,5 @@ export function rollReward(
     [card, streams] = pick(streams, 'loot', matching.length > 0 ? matching : pool);
     cards.push(card.id);
   }
-  return [{ gold, cards }, streams];
+  return [cards, streams];
 }
