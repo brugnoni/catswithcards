@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import type { CardDef, ContentSet, EnemyDef, FunctionTag, Rarity } from '../engine/types';
+import type { CardDef, ContentSet, EnemyDef, FunctionTag, Rarity, RelicDef } from '../engine/types';
 import { validate } from './validate';
 
 const card = (id: string, over: Partial<CardDef> = {}): CardDef => ({
@@ -34,6 +34,7 @@ const content = (over: Partial<ContentSet> = {}): ContentSet => ({
   cards: [card('red.scratch')],
   enemies: [rat],
   encounters: [{ id: 'oneRat', act: 1, kind: 'fight', enemies: ['rat'] }],
+  relics: [],
   completePools: [],
   ...over,
 });
@@ -44,6 +45,7 @@ const catalogFor = (set: ContentSet) =>
       ...set.cats.map((c) => `cat.${c.color}.name`),
       ...set.cards.map((c) => `card.${c.id}.name`),
       ...set.enemies.map((e) => `enemy.${e.id}.name`),
+      ...set.relics.flatMap((r) => [`relic.${r.id}.name`, `relic.${r.id}.desc`]),
     ].map((key) => [key, 'x']),
   );
 
@@ -239,5 +241,28 @@ describe('pool quotas', () => {
       'red pool: 0 heal cards, expected at least 2',
       'red pool: 0 draw cards, expected at least 3',
     ]);
+  });
+});
+
+describe('relic validation', () => {
+  const relic = (over: Partial<RelicDef>): RelicDef => ({
+    id: 'bell',
+    rarity: 'common',
+    source: 'elite',
+    trigger: 'startOfFight',
+    effects: [{ op: 'block', amount: 4 }],
+    ...over,
+  });
+
+  it('accepts a relic and rejects one with the wrong ops, no effects or a duplicate id', () => {
+    expect(errorsFor({ relics: [relic({})] })).toEqual([]);
+    expect(
+      errorsFor({ relics: [relic({ effects: [{ op: 'goldGain', amount: 5 }] })] }).join(),
+    ).toContain('"goldGain" is not allowed with the startOfFight trigger');
+    expect(errorsFor({ relics: [relic({ trigger: 'passive' })] }).join()).toContain(
+      '"block" is not allowed with the passive trigger',
+    );
+    expect(errorsFor({ relics: [relic({ effects: [] })] })).toContain('relic bell: no effects');
+    expect(errorsFor({ relics: [relic({}), relic({})] })).toContain('duplicate relic id "bell"');
   });
 });

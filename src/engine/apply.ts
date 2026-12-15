@@ -49,6 +49,6 @@ export function apply(state: GameState, action: Action, content: ContentSet): Ga
     case 'buyCard':
       return shop(state, (run) => buyCard(run, action.index, content));
     case 'buyRemoval':
-      return shop(state, (run) => buyRemoval(run, action.deckIndex));
+      return shop(state, (run) => buyRemoval(run, action.deckIndex, content));
   }
 }

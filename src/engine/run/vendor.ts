@@ -1,5 +1,6 @@
 // The vendor: cards for sale and card removal.
 
+import { passive } from '../relics';
 import { pick, type Streams } from '../rng';
 import type { GameState, Run } from '../state';
 import type { CardDef, CardId, Color, ContentSet } from '../types';
@@ -12,7 +13,11 @@ const PRICES = { basic: 0, common: 50, uncommon: 75, rare: 150 };
 const REMOVAL = { base: 75, step: 25 };
 
 export const price = (card: CardDef) => PRICES[card.rarity];
-export const removalPrice = (run: Run) => REMOVAL.base + REMOVAL.step * run.removals;
+export const removalPrice = (run: Run, content: ContentSet) =>
+  Math.max(
+    0,
+    REMOVAL.base + REMOVAL.step * run.removals - passive(run.relics, content, 'removalDiscount'),
+  );
 
 export function rollStock(
   streams: Streams,
@@ -45,8 +50,8 @@ export function buyCard(run: Run, index: number, content: ContentSet): Run | nul
   };
 }
 
-export function buyRemoval(run: Run, deckIndex: number): Run | null {
-  const cost = removalPrice(run);
+export function buyRemoval(run: Run, deckIndex: number, content: ContentSet): Run | null {
+  const cost = removalPrice(run, content);
   if (!run.vendor || run.vendor.removed || cost > run.gold || run.deck[deckIndex] === undefined)
     return null;
   return {

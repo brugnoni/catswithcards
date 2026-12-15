@@ -81,11 +81,27 @@ export interface EncounterDef {
   enemies: readonly EnemyId[];
 }
 
+export type RelicTrigger =
+  'startOfFight' | 'startOfTurn' | 'endOfTurn' | 'afterFightWon' | 'passive';
+/** The closed set of passive modifiers a relic with the `passive` trigger may carry. */
+export type PassiveOp = 'extraEnergy' | 'extraDraw' | 'goldGain' | 'removalDiscount';
+
+export interface RelicDef {
+  id: string;
+  rarity: 'common' | 'uncommon' | 'rare';
+  /** Where it drops besides treasure, which gives any relic not yet owned. */
+  source: 'elite' | 'boss' | 'vendor';
+  trigger: RelicTrigger;
+  /** Card ops act on the whole party (damage on all enemies); passive ops only with `passive`. */
+  effects: readonly (Effect | { op: PassiveOp; amount: number })[];
+}
+
 export interface ContentSet {
   cats: readonly CatDef[];
   cards: readonly CardDef[];
   enemies: readonly EnemyDef[];
   encounters: readonly EncounterDef[];
+  relics: readonly RelicDef[];
   /** Colors whose card pool is finished, so the pool quotas apply. */
   completePools: readonly Color[];
 }

@@ -54,6 +54,8 @@ export interface Run {
   /** HP carries over between fights. */
   cats: readonly Pick<CatState, 'color' | 'hp' | 'maxHp'>[];
   deck: readonly CardId[];
+  /** Ids of the relics owned. */
+  relics: readonly string[];
   gold: number;
   /** Cards offered by the last won fight, until one is taken or the node is left. */
   reward: readonly CardId[] | null;

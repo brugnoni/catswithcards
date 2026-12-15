@@ -8,7 +8,7 @@ import { Cards, type T } from './DeckView';
 
 export function VendorScreen({ run, dispatch, t }: { run: Run; dispatch: Dispatch<Action>; t: T }) {
   const [removing, setRemoving] = useState(false);
-  const removal = removalPrice(run);
+  const removal = removalPrice(run, content);
   return (
     <main className="node-screen">
       <h2>{t('node.vendor')}</h2>
