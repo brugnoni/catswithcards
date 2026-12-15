@@ -186,4 +186,15 @@ describe('unlocked events', () => {
     const poor = { ...state, run: { ...run(state), gold: 29 } };
     expect(choose(poor, content)).toBe(poor);
   });
+
+  it("the raven's gold offer takes 80 gold and gives a relic", () => {
+    const raven = real.events.find((e) => e.id === 'ravensBargain')!;
+    const content = { ...real, events: [raven] };
+    const state = atEvent(content);
+    const rich = { ...state, run: { ...run(state), gold: 100 } };
+    const after = apply(rich, { type: 'chooseEventOption', choice: 1 }, content);
+    expect(run(after).gold).toBe(20);
+    expect(run(after).relics).toHaveLength(run(rich).relics.length + 1);
+    expect(apply(state, { type: 'chooseEventOption', choice: 1 }, content)).toBe(state);
+  });
 });

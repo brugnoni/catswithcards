@@ -70,6 +70,15 @@ describe('content', () => {
     }
   });
 
+  it('puts the 4 Night Walk events in a 50 Fish unlock', () => {
+    const walk = content.unlocks.find((u) => u.id === 'nightWalk');
+    expect(walk).toMatchObject({
+      price: 50,
+      events: ['moonlitRoof', 'ravensBargain', 'stormDrain', 'nightMarket'],
+    });
+    for (const id of walk!.events) expect(content.events.some((e) => e.id === id)).toBe(true);
+  });
+
   it('offers 12 colorless cards and none costs HP', () => {
     const offered = content.cards.filter(
       (card) => card.colors.length === 0 && card.type !== 'curse',
@@ -177,9 +186,9 @@ describe('content', () => {
 });
 
 describe('events', () => {
-  it('has 8 events from the start and 4 more in Friendly Neighbors, each with a choice that cannot hurt', () => {
+  it('has 8 events from the start and 4 more in each of Friendly Neighbors and Night Walk, each with a choice that cannot hurt', () => {
     expect(content.events).toHaveLength(8 + content.unlocks.flatMap((u) => u.events).length);
-    expect(content.unlocks.flatMap((u) => u.events)).toHaveLength(4);
+    expect(content.unlocks.flatMap((u) => u.events)).toHaveLength(8);
     const harmless = (op: { op: string; amount?: number }) =>
       op.op !== 'damage' && op.op !== 'startFight' && !(op.op === 'gold' && op.amount! < 0);
     for (const event of content.events)
