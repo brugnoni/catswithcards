@@ -36,6 +36,7 @@ export function startRun(
     act: 1,
     relics: [],
     event: null,
+    eventResult: null,
     seenEvents: [],
     gold: 0,
     reward: null,
@@ -113,7 +114,15 @@ export function finishNode(state: GameState): GameState {
     ? run.cats.map((cat, i) => ({ ...cat, hp: fight.cats[i]?.hp ?? cat.hp }))
     : run.cats;
   const boss = run.map[run.position.floor - 1]?.[run.position.column]?.kind === 'boss';
-  const left = { ...run, cats, reward: null, vendor: null, event: null, inNode: false };
+  const left = {
+    ...run,
+    cats,
+    reward: null,
+    vendor: null,
+    event: null,
+    eventResult: null,
+    inNode: false,
+  };
   if (!boss) return { ...state, fight: null, run: left };
   if (run.act >= ACTS) return { ...state, fight: null, run: { ...left, outcome: 'won' } };
   // The next act starts: HP, deck and gold carry over.

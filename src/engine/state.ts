@@ -56,6 +56,8 @@ export interface Run {
   deck: readonly CardId[];
   /** The event being shown at the current node, else null. */
   event: string | null;
+  /** The choice made and the outcome rolled at the current event, until the node is left. */
+  eventResult: { choice: number; outcome: number } | null;
   /** Events already met in this Run; each comes at most once. */
   seenEvents: readonly string[];
   /** Ids of the relics owned. */

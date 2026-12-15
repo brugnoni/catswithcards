@@ -34,6 +34,7 @@ const atEvent = (content: ContentSet, seed = 's'): GameState => {
 };
 const choose = (state: GameState, content: ContentSet) =>
   apply(state, { type: 'chooseEventOption', choice: 0 }, content);
+const leave = (state: GameState) => apply(state, { type: 'finishNode' }, real);
 const run = (state: GameState) => state.run!;
 
 describe('events', () => {
@@ -41,14 +42,17 @@ describe('events', () => {
     const content = withEvents(eventWith({ chance: 100, ops: [] }));
     const state = atEvent(content);
     expect(run(state)).toMatchObject({ inNode: true, event: 'e', seenEvents: ['e'] });
-    expect(run(choose(state, content))).toMatchObject({ inNode: false, event: null });
+    const chosen = choose(state, content);
+    expect(run(chosen)).toMatchObject({ inNode: true, eventResult: { choice: 0, outcome: 0 } });
+    expect(choose(chosen, content)).toBe(chosen);
+    expect(run(leave(chosen))).toMatchObject({ inNode: false, event: null, eventResult: null });
   });
 
   it('does nothing when every event was seen, and rejects invalid choices', () => {
     const content = withEvents(eventWith({ chance: 100, ops: [] }));
     const state = atEvent(content);
     expect(apply(state, { type: 'chooseEventOption', choice: 5 }, content)).toBe(state);
-    const used = choose(state, content);
+    const used = leave(choose(state, content));
     expect(apply(used, { type: 'chooseEventOption', choice: 0 }, content)).toBe(used);
     const again = { ...used, run: { ...run(used), position: null, visited: [] } };
     const second = apply(again, { type: 'chooseNode', column: 0 }, content);

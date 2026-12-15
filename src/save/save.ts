@@ -49,6 +49,7 @@ const isRun = (value: unknown) =>
   ) &&
   isArray(value.visited, isNumber) &&
   orNull(isString)(value.event) &&
+  orNull(isObject)(value.eventResult) &&
   typeof value.inNode === 'boolean' &&
   isOutcome(value.outcome);
 

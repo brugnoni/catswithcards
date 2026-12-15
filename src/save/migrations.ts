@@ -1,7 +1,7 @@
 // Upgrades old saves one version at a time.
 
 /** The version every new save carries. Raise it with a migration whenever the saved shape changes. */
-export const SAVE_VERSION = 1;
+export const SAVE_VERSION = 2;
 
 export interface Envelope {
   version: number;
@@ -10,7 +10,14 @@ export interface Envelope {
 
 /** `MIGRATIONS[n]` turns a version-n save into version n + 1. */
 type Steps = Readonly<Record<number, (save: Envelope) => Envelope>>;
-const MIGRATIONS: Steps = {};
+const MIGRATIONS: Steps = {
+  // 2: the Run gained `eventResult`.
+  1: (save) => {
+    const { state } = save as { state?: { run?: object | null } };
+    if (!state?.run) return save;
+    return { ...save, state: { ...state, run: { ...state.run, eventResult: null } } };
+  },
+};
 
 /** The save at the current version, or null when it is newer than this game or a step is missing. */
 /** `current` and `steps` are parameters so the stepping can be tested before a real migration exists. */
