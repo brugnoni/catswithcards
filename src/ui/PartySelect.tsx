@@ -9,18 +9,17 @@ interface Props {
   onStart: (party: Color[]) => void;
   /** Set when a Run is saved: resumes it. Starting a new one then asks to abandon it. */
   onContinue?: () => void;
-  /** No Run has finished yet: White alone is preselected and marked as the suggestion. */
-  suggestFirstRun?: boolean;
+  /** The chosen cats, kept by the caller so the choice survives opening Settings. */
+  party: Color[];
+  onChange: (party: Color[]) => void;
+  /** White alone is marked as the suggestion for a first Run, until another pick. */
+  suggesting?: boolean;
 }
 
-export function PartySelect({ t, onStart, onContinue, suggestFirstRun }: Props) {
-  const [suggesting, setSuggesting] = useState(!!suggestFirstRun);
-  const [party, setParty] = useState<Color[]>(suggestFirstRun ? ['white'] : []);
+export function PartySelect({ t, onStart, onContinue, party, onChange, suggesting }: Props) {
   const [confirming, setConfirming] = useState(false);
-  const toggle = (color: Color) => {
-    setSuggesting(false);
-    setParty(party.includes(color) ? party.filter((c) => c !== color) : [...party, color]);
-  };
+  const toggle = (color: Color) =>
+    onChange(party.includes(color) ? party.filter((c) => c !== color) : [...party, color]);
   return (
     <main className="node-screen">
       <h2>{t('ui.choose')}</h2>

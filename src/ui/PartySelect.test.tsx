@@ -3,9 +3,15 @@ import { describe, expect, it } from 'vitest';
 import { createT } from '../i18n/t';
 import { PartySelect } from './PartySelect';
 
-const render = (suggestFirstRun: boolean) =>
+const render = (suggesting: boolean) =>
   renderToStaticMarkup(
-    <PartySelect t={createT('en')} onStart={() => {}} suggestFirstRun={suggestFirstRun} />,
+    <PartySelect
+      t={createT('en')}
+      onStart={() => {}}
+      party={suggesting ? ['white'] : []}
+      onChange={() => {}}
+      suggesting={suggesting}
+    />,
   );
 
 describe('PartySelect first-Run suggestion', () => {
