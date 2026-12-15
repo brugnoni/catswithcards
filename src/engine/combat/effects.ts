@@ -1,7 +1,8 @@
 // What playing a card does: targets, effect ops and the per-turn caps.
 
 import type { CatState, EnemyState, FightingState, Statuses } from '../state';
-import type { CardDef, ContentSet, Effect } from '../types';
+import { shuffle } from '../rng';
+import type { ContentSet, Effect } from '../types';
 import { cardDef, drawCards } from './turn';
 
 const ACTION_CAP = 60;
@@ -34,6 +35,16 @@ function pick(
   return chosen !== undefined && standing.includes(chosen) ? [chosen] : null;
 }
 
+/** The indexes a card's effects apply to. */
+interface Reach {
+  owner: number;
+  enemies: readonly number[];
+  /** Who gets block, heal and statuses. */
+  cats: readonly number[];
+  /** Who gets Grow and Taunt. */
+  self: readonly number[];
+}
+
 /**
  * `target` is an index into the enemies or the cats, as the card's target says. Without it an
  * `ally` card goes to its owner and an `enemy` card to the first standing enemy.
@@ -63,6 +74,20 @@ export function playCard(
       : pick(fight.cats, card.target === 'allAllies', target, owner);
   if (!targets) return null;
 
+  const rally = card.keywords.includes('rally');
+  const ownerStanding = (fight.cats[owner]?.hp ?? 0) > 0 ? [owner] : [];
+  // Cat effects of an attack card, or of a card without target, go to the owner.
+  const reach: Reach = {
+    owner,
+    enemies: onEnemies ? targets : [],
+    cats: rally
+      ? pick(fight.cats, true, undefined, owner)!
+      : onEnemies || card.target === 'none'
+        ? ownerStanding
+        : targets,
+    self: rally ? pick(fight.cats, true, undefined, owner)! : ownerStanding,
+  };
+
   let next: FightingState = {
     ...state,
     fight: {
@@ -72,20 +97,14 @@ export function playCard(
       hand: fight.hand.filter((_, i) => i !== handIndex),
     },
   };
-  for (const effect of card.effects) next = resolve(next, effect, card, owner, targets);
+  for (const effect of card.effects) next = resolve(next, effect, reach);
 
   // The card joins the discard pile after its effects, so it cannot draw itself.
   if (card.keywords.includes('exhaust')) return next;
   return { ...next, fight: { ...next.fight, discardPile: [...next.fight.discardPile, id] } };
 }
 
-function resolve(
-  state: FightingState,
-  effect: Effect,
-  card: CardDef,
-  owner: number,
-  targets: readonly number[],
-): FightingState {
+function resolve(state: FightingState, effect: Effect, reach: Reach): FightingState {
   const { fight } = state;
   if (effect.op === 'draw') {
     const count = Math.min(effect.amount, EXTRA_DRAW_CAP - fight.extraDraws);
@@ -99,49 +118,55 @@ function resolve(
       fight: { ...fight, energy: fight.energy + gain, extraEnergy: fight.extraEnergy + gain },
     };
   }
+  if (effect.op === 'discard') {
+    // The discarded cards are random, so the player cannot pick the cost.
+    const [order, streams] = shuffle(state.streams, 'shuffle', [...fight.hand.keys()]);
+    const gone = order.slice(0, effect.amount);
+    return {
+      streams,
+      fight: {
+        ...fight,
+        hand: fight.hand.filter((_, i) => !gone.includes(i)),
+        discardPile: [...fight.discardPile, ...fight.hand.filter((_, i) => gone.includes(i))],
+      },
+    };
+  }
 
-  const onEnemies = card.target === 'enemy' || card.target === 'allEnemies';
-  const onTargets = <T>(units: readonly T[], change: (unit: T) => T) =>
-    units.map((unit, i) => (targets.includes(i) ? change(unit) : unit));
-  // Block and heal on an attack card, or a card without target, go to the owner.
-  const onCats = (change: (cat: CatState) => CatState) =>
-    onEnemies || card.target === 'none'
-      ? fight.cats.map((cat, i) => (i === owner && cat.hp > 0 ? change(cat) : cat))
-      : onTargets(fight.cats, change);
+  const on = <T>(units: readonly T[], indexes: readonly number[], change: (unit: T) => T) =>
+    units.map((unit, i) => (indexes.includes(i) ? change(unit) : unit));
+  const onCats = (indexes: readonly number[], change: (cat: CatState) => CatState) => ({
+    ...state,
+    fight: { ...fight, cats: on(fight.cats, indexes, change) },
+  });
+  const onEnemies = (change: (enemy: EnemyState) => EnemyState) => ({
+    ...state,
+    fight: { ...fight, enemies: on(fight.enemies, reach.enemies, change) },
+  });
   const { amount } = effect;
+  const attacker = fight.cats[reach.owner]?.statuses ?? {};
+  const grown = amount + (attacker.grow ?? 0);
   const addStatus = <T extends CatState | EnemyState>(unit: T, status: keyof Statuses): T => ({
     ...unit,
     statuses: { ...unit.statuses, [status]: (unit.statuses[status] ?? 0) + amount },
   });
 
   switch (effect.op) {
-    case 'damage': {
-      if (!onEnemies) return state;
-      const attacker = fight.cats[owner]?.statuses ?? {};
-      const enemies = onTargets(fight.enemies, (enemy) => hit(enemy, amount, attacker));
-      return { ...state, fight: { ...fight, enemies } };
-    }
+    case 'damage':
+      return onEnemies((enemy) => hit(enemy, grown, attacker));
+    case 'selfDamage':
+      return onCats([reach.owner], (cat) => hit(cat, amount, {}));
     case 'block':
-      return {
-        ...state,
-        fight: { ...fight, cats: onCats((cat) => ({ ...cat, block: cat.block + amount })) },
-      };
+      return onCats(reach.cats, (cat) => ({ ...cat, block: cat.block + grown }));
     case 'heal':
-      return {
-        ...state,
-        fight: {
-          ...fight,
-          cats: onCats((cat) => ({ ...cat, hp: Math.min(cat.maxHp, cat.hp + amount) })),
-        },
-      };
+      return onCats(reach.cats, (cat) => ({ ...cat, hp: Math.min(cat.maxHp, cat.hp + amount) }));
     case 'applyStatus': {
       const { status } = effect;
-      return {
-        ...state,
-        fight: onEnemies
-          ? { ...fight, enemies: onTargets(fight.enemies, (enemy) => addStatus(enemy, status)) }
-          : { ...fight, cats: onTargets(fight.cats, (cat) => addStatus(cat, status)) },
-      };
+      if (status === 'grow' || status === 'taunt')
+        return onCats(reach.self, (cat) => addStatus(cat, status));
+      // A card aimed at enemies puts every other status on them, except Regen.
+      return reach.enemies.length > 0 && status !== 'regen'
+        ? onEnemies((enemy) => addStatus(enemy, status))
+        : onCats(reach.cats, (cat) => addStatus(cat, status));
     }
   }
 }
