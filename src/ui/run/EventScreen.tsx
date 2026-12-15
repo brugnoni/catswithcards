@@ -40,6 +40,8 @@ export function EventScreen({ run, dispatch, t }: Props) {
   if (!event) return null;
   const { choices } = event;
   const result = run.eventResult;
+  // Focus goes to the first choice the player can afford.
+  const firstOpen = choices.findIndex(({ cost = 0 }) => cost <= run.gold);
   return (
     <main className="node-screen">
       <h2>{t(`event.${event.id}.name`)}</h2>
@@ -59,7 +61,7 @@ export function EventScreen({ run, dispatch, t }: Props) {
           {choices.map(({ outcomes, cost = 0 }, choice) => (
             <button
               key={choice}
-              autoFocus={choice === 0}
+              autoFocus={choice === firstOpen}
               disabled={cost > run.gold}
               onClick={() => dispatch({ type: 'chooseEventOption', choice })}
             >
