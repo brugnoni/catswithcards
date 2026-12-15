@@ -4,6 +4,10 @@ import type { CatState, EnemyState, Statuses } from '../state';
 export const damageBonus = (statuses: Statuses) =>
   (statuses.strength ?? 0) + (statuses.enraged ?? 0);
 
+/** What an attack deals before Weak and Exposed: its amount, the bonus, then Mischief's percentage, rounded up. */
+export const attackAmount = (amount: number, statuses: Statuses, extraPercent: number) =>
+  Math.ceil(((amount + damageBonus(statuses)) * (100 + extraPercent)) / 100);
+
 /** Weak on the attacker and Exposed on the unit scale the damage; block absorbs it first. */
 export function hit<T extends CatState | EnemyState>(
   unit: T,

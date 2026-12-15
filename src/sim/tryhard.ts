@@ -2,7 +2,7 @@
 
 import { apply, type Action } from '../engine/apply';
 import { beginFight } from '../engine/combat/setup';
-import { damageBonus, hit } from '../engine/combat/damage';
+import { attackAmount, hit } from '../engine/combat/damage';
 import { intentTarget, isSkipping } from '../engine/combat/enemy';
 import { cardDef } from '../engine/run/upgrade';
 import { createGame, type CatState, type GameState } from '../engine/state';
@@ -30,12 +30,16 @@ function evaluate(state: GameState): number {
     const def = enemy.hp > 0 && !isSkipping(enemy) ? enemy.intent?.def : undefined;
     if (def?.type === 'attackAll')
       cats = cats.map((cat) =>
-        cat.hp > 0 ? hit(cat, def.amount + damageBonus(enemy.statuses), enemy.statuses) : cat,
+        cat.hp > 0
+          ? hit(cat, attackAmount(def.amount, enemy.statuses, fight.extraDamage), enemy.statuses)
+          : cat,
       );
     else if (def?.type === 'attack') {
       const target = intentTarget(cats, enemy.intent!);
       cats = cats.map((cat, i) =>
-        i === target ? hit(cat, def.amount + damageBonus(enemy.statuses), enemy.statuses) : cat,
+        i === target
+          ? hit(cat, attackAmount(def.amount, enemy.statuses, fight.extraDamage), enemy.statuses)
+          : cat,
       );
     }
   }
@@ -128,7 +132,12 @@ function lookahead(state: GameState, content: ContentSet): number {
     .filter((e) => e.act === run.act && e.kind !== 'fight')
     .slice(0, LOOKAHEAD_FIGHTS);
   const total = encounters.reduce((sum, encounter, i) => {
-    const start = beginFight(createGame(`look:${i}`), { cats, deck: run.deck }, encounter, content);
+    const start = beginFight(
+      createGame(`look:${i}`),
+      { cats, deck: run.deck, mischief: run.mischief },
+      encounter,
+      content,
+    );
     return sum + playOut(start, content);
   }, 0);
   return total / encounters.length;

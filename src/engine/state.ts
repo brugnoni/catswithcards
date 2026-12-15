@@ -47,6 +47,10 @@ export interface Fight {
   extraDraws: number;
   /** How many top cards of the draw pile the player is choosing among (Scry), else null. */
   scry: number | null;
+  /** Percent of extra damage the enemies deal in this fight (Mischief). */
+  extraDamage: number;
+  /** Whether a won fight stands the fallen cats up (Normal and Mischief 1 to 2). */
+  revive: boolean;
   outcome: 'won' | 'lost' | null;
 }
 
@@ -83,6 +87,8 @@ export interface Run {
   bosses: number;
   /** Ids of the unlocks owned when the Run started; a later purchase never reaches it. */
   unlocks: readonly string[];
+  /** The Mischief level chosen at the start; 0 is Normal. */
+  mischief: number;
   inNode: boolean;
   /** The column entered on each floor so far, for the map. */
   visited: readonly number[];

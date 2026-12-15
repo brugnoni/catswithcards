@@ -1,5 +1,6 @@
 // Meta progression: pure functions from a profile and a game state to a new profile.
 
+import { MAX_MISCHIEF } from '../engine/mischief';
 import type { GameState } from '../engine/state';
 import type { UnlockDef } from '../engine/types';
 import type { Profile } from '../save/save';
@@ -35,12 +36,21 @@ export function payout(state: GameState): Payout {
   return { lines, total: lines.reduce((sum, line) => sum + line.fish, 0) };
 }
 
+/** The level a won Run opens: the next one, when it was played at the highest open level. Else null. */
+export function openedLevel(profile: Profile, state: GameState): number | null {
+  const { run } = state;
+  return run?.outcome === 'won' && run.mischief === profile.openLevel && run.mischief < MAX_MISCHIEF
+    ? run.mischief + 1
+    : null;
+}
+
 /** The profile after the Run in `state` ends. The caller pays each Run once. */
 export const payRun = (profile: Profile, state: GameState): Profile => ({
   ...profile,
   fish: profile.fish + payout(state).total,
   // An abandoned Run does not count as a finished one: the first-Run suggestion stays.
   finishedRun: profile.finishedRun || !!state.run?.outcome,
+  openLevel: openedLevel(profile, state) ?? profile.openLevel,
 });
 
 /** Buys `unlock`: takes its price once. A bought one, or one the Fish cannot cover, changes nothing. */

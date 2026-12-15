@@ -9,7 +9,14 @@ export const returningPlayer = (page: Page) =>
         'cwc:profile',
         JSON.stringify({
           version,
-          profile: { settings: {}, finishedRun: true, fish: 0, unlocks: [] },
+          profile: {
+            settings: {},
+            finishedRun: true,
+            fish: 0,
+            unlocks: [],
+            openLevel: 0,
+            lastLevel: 0,
+          },
         }),
       );
   }, SAVE_VERSION);

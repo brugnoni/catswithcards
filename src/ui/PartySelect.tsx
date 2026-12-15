@@ -1,4 +1,5 @@
 import { content } from '../content';
+import { MAX_MISCHIEF } from '../engine/mischief';
 import type { Color } from '../engine/types';
 import { Sprite } from './combat/Sprite';
 import type { T } from './run/DeckView';
@@ -17,6 +18,10 @@ interface Props {
   onConfirming: (confirming: boolean) => void;
   /** White alone is marked as the suggestion for a first Run, until another pick. */
   suggesting?: boolean;
+  /** The highest open Mischief level; the selector shows only when a win has opened one. */
+  openLevel: number;
+  level: number;
+  onLevel: (level: number) => void;
 }
 
 export function PartySelect({
@@ -29,6 +34,9 @@ export function PartySelect({
   suggesting,
   confirming,
   onConfirming,
+  openLevel,
+  level,
+  onLevel,
 }: Props) {
   const toggle = (color: Color) =>
     onChange(party.includes(color) ? party.filter((c) => c !== color) : [...party, color]);
@@ -49,6 +57,25 @@ export function PartySelect({
           </button>
         ))}
       </div>
+      {openLevel > 0 && (
+        <section>
+          <label>
+            {t('ui.mischief')}{' '}
+            <select value={level} onChange={(e) => onLevel(Number(e.target.value))}>
+              {Array.from({ length: openLevel + 1 }, (_, n) => (
+                <option key={n} value={n}>
+                  {n === 0 ? t('ui.mischiefNormal') : t('ui.mischiefLevel', { level: n })}
+                </option>
+              ))}
+            </select>
+          </label>
+          <ul>
+            {Array.from({ length: Math.min(level, MAX_MISCHIEF) }, (_, i) => (
+              <li key={i}>{t(`mischief.${i + 1}`)}</li>
+            ))}
+          </ul>
+        </section>
+      )}
       {confirming ? (
         <p role="alert">
           {t('ui.abandon')} <button onClick={() => onStart(party)}>{t('ui.abandonYes')}</button>{' '}

@@ -25,7 +25,14 @@ test('a lost Run pays Fish once, and reloading does not pay again', async ({ pag
           'cwc:profile',
           JSON.stringify({
             version,
-            profile: { settings: {}, finishedRun: true, fish: 4, unlocks: [] },
+            profile: {
+              settings: {},
+              finishedRun: true,
+              fish: 4,
+              unlocks: [],
+              openLevel: 0,
+              lastLevel: 0,
+            },
           }),
         );
       if (!sessionStorage.getItem('seeded')) {
@@ -58,7 +65,14 @@ test('abandoning a Run pays like a loss, once', async ({ page }) => {
         'cwc:profile',
         JSON.stringify({
           version,
-          profile: { settings: {}, finishedRun: true, fish: 4, unlocks: [] },
+          profile: {
+            settings: {},
+            finishedRun: true,
+            fish: 4,
+            unlocks: [],
+            openLevel: 0,
+            lastLevel: 0,
+          },
         }),
       );
       localStorage.setItem('cwc:run', run);

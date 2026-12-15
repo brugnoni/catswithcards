@@ -3,7 +3,7 @@ import { describe, expect, it } from 'vitest';
 import { createT } from '../i18n/t';
 import { PartySelect } from './PartySelect';
 
-const render = (suggesting: boolean) =>
+const render = (suggesting: boolean, openLevel = 0, level = 0) =>
   renderToStaticMarkup(
     <PartySelect
       t={createT('en')}
@@ -14,6 +14,9 @@ const render = (suggesting: boolean) =>
       confirming={false}
       onConfirming={() => {}}
       suggesting={suggesting}
+      openLevel={openLevel}
+      level={level}
+      onLevel={() => {}}
     />,
   );
 
@@ -31,5 +34,21 @@ describe('PartySelect first-Run suggestion', () => {
     expect(html).not.toContain('Suggested');
     expect(html).not.toContain('aria-pressed="true"');
     expect(html).not.toMatch(/aria-pressed="false"[^>]*disabled/);
+  });
+});
+
+describe('PartySelect Mischief selector', () => {
+  it('is hidden until a win opens a level', () => {
+    expect(render(false)).not.toContain('Mischief level');
+  });
+
+  it('offers Normal up to the open level and lists every active modifier', () => {
+    const html = render(false, 3, 3);
+    expect(html).toContain('Mischief level');
+    expect(html.match(/<option/g)).toHaveLength(4);
+    expect(html).toContain('10% more damage');
+    expect(html).toContain('One more elite');
+    expect(html).toContain('stay down');
+    expect(html).not.toContain('15% more HP');
   });
 });

@@ -8,9 +8,11 @@ interface ResultProps {
   payout: Payout;
   /** The profile's Fish after this Run paid. */
   fish: number;
+  /** The Mischief level this Run opened, if any. */
+  opened: number | null;
 }
 
-export function Result({ won, t, onAgain, payout, fish }: ResultProps) {
+export function Result({ won, t, onAgain, payout, fish, opened }: ResultProps) {
   const label = {
     floors: t('ui.fishFloors'),
     elites: t('ui.fishElites'),
@@ -32,6 +34,7 @@ export function Result({ won, t, onAgain, payout, fish }: ResultProps) {
       </ul>
       <p>{t('ui.fishEarned', { fish: payout.total })}</p>
       <p>{t('ui.fishTotal', { total: fish })}</p>
+      {opened && <p>{t('ui.levelOpened', { level: opened })}</p>}
       <button autoFocus onClick={onAgain}>
         {t('ui.playAgain')}
       </button>

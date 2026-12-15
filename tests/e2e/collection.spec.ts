@@ -8,7 +8,14 @@ test('buying an unlock takes its Fish and it is still owned after a reload', asy
         'cwc:profile',
         JSON.stringify({
           version,
-          profile: { settings: {}, finishedRun: true, fish: 60, unlocks: [] },
+          profile: {
+            settings: {},
+            finishedRun: true,
+            fish: 60,
+            unlocks: [],
+            openLevel: 0,
+            lastLevel: 0,
+          },
         }),
       );
   }, SAVE_VERSION);
@@ -32,7 +39,14 @@ test('an unlock that costs too much is disabled and shows its price', async ({ p
       'cwc:profile',
       JSON.stringify({
         version,
-        profile: { settings: {}, finishedRun: true, fish: 49, unlocks: [] },
+        profile: {
+          settings: {},
+          finishedRun: true,
+          fish: 49,
+          unlocks: [],
+          openLevel: 0,
+          lastLevel: 0,
+        },
       }),
     );
   }, SAVE_VERSION);

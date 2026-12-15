@@ -1,11 +1,10 @@
 // The campfire node: exactly one choice, which also leaves the node.
 
+import { restPercent } from '../mischief';
 import type { GameState } from '../state';
 import type { ContentSet } from '../types';
 import { finishNode } from './run';
 import { upgradeCard } from './upgrade';
-
-const REST_PERCENT = 30;
 
 export type CampfireChoice =
   { choice: 'rest' } | { choice: 'upgrade' | 'remove'; deckIndex: number };
@@ -19,7 +18,7 @@ export function campfire(state: GameState, action: CampfireChoice, content: Cont
   if (action.choice === 'rest') {
     // A fallen cat stands up with what it heals.
     const cats = run.cats.map((cat) => {
-      const heal = Math.floor((cat.maxHp * REST_PERCENT) / 100);
+      const heal = Math.floor((cat.maxHp * restPercent(run.mischief)) / 100);
       return { ...cat, hp: Math.min(cat.maxHp, cat.hp + heal) };
     });
     return finishNode({ ...state, run: { ...run, cats } });

@@ -1,7 +1,7 @@
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import type { Color } from '../engine/types';
 import { createT, detectLanguage, type Lang } from '../i18n/t';
-import { buyUnlock, payout, payRun } from '../progress/progress';
+import { buyUnlock, openedLevel, payout, payRun } from '../progress/progress';
 import type { Run } from '../engine/state';
 import {
   applySave,
@@ -41,7 +41,14 @@ function downloadSave(text: string) {
 export function App() {
   const [storage] = useState(browserStorage);
   const [loaded] = useState<Profile>(
-    () => (storage && loadProfile(storage)) || { settings: {}, fish: 0, unlocks: [] },
+    () =>
+      (storage && loadProfile(storage)) || {
+        settings: {},
+        fish: 0,
+        unlocks: [],
+        openLevel: 0,
+        lastLevel: 0,
+      },
   );
   const [profile, setProfile] = useState(loaded);
   // Only a changed profile is written: an unreadable save is never overwritten by the default.
@@ -65,12 +72,16 @@ export function App() {
   const { run, fight } = game;
   // The Run object that was paid. A Run is replaced, never mutated, so identity says "this one".
   const paid = useRef<Run | null>(null);
+  /** The Mischief level the finished Run opened, for the end screen. */
+  const [opened, setOpened] = useState<number | null>(null);
+  const [level, setLevel] = useState(() => Math.min(profile.lastLevel, profile.openLevel));
   // Layout effect: the end screen never paints the Fish total from before the payment.
   useLayoutEffect(() => {
     if (!run?.outcome || paid.current === run) return;
     paid.current = run;
+    setOpened(openedLevel(profile, game));
     setProfile((prev) => payRun(prev, game));
-  }, [run, game]);
+  }, [run, game, profile]);
   const fighting = !!fight && !fight.outcome;
   // In a fight Esc cancels the selected card instead.
   useEffect(() => {
@@ -96,7 +107,14 @@ export function App() {
       setProfile((prev) => payRun(prev, game));
       dispatch({ type: 'abandon' });
     }
-    dispatch({ type: 'startRun', party: chosen, seed: runSeed(), unlocks: profile.unlocks });
+    setProfile((prev) => ({ ...prev, lastLevel: level }));
+    dispatch({
+      type: 'startRun',
+      party: chosen,
+      seed: runSeed(),
+      unlocks: profile.unlocks,
+      mischief: level,
+    });
     setParty([]);
     setSuggesting(false);
     setAgain(false);
@@ -112,6 +130,9 @@ export function App() {
           onStart={start}
           party={party}
           suggesting={suggesting}
+          openLevel={profile.openLevel}
+          level={level}
+          onLevel={setLevel}
           confirming={confirming}
           onConfirming={setConfirming}
           onCollection={() => setCollection(true)}
@@ -137,6 +158,7 @@ export function App() {
           onAgain={() => setAgain(true)}
           payout={payout(game)}
           fish={profile.fish}
+          opened={opened}
         />
       );
     if (!run.inNode) return <MapScreen run={run} dispatch={dispatch} t={t} />;
@@ -177,6 +199,9 @@ export function App() {
         />
       ) : (
         screen()
+      )}
+      {run && !run.outcome && !settings && run.mischief > 0 && (
+        <p className="mischief-level">{t('ui.mischiefLevel', { level: run.mischief })}</p>
       )}
       {run && !run.outcome && !settings && <RelicBar relics={run.relics} t={t} />}
       {run && !run.outcome && !settings && <DeckView deck={run.deck} t={t} />}
