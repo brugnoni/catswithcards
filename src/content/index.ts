@@ -1,0 +1,21 @@
+// The real content of the game, as the engine receives it.
+
+import type { ContentSet } from '../engine/types';
+import { curses } from './cards/curses';
+import { green } from './cards/green';
+import { red } from './cards/red';
+import { white } from './cards/white';
+import { cats } from './cats';
+import { act1Encounters } from './encounters/act1';
+import { act1Enemies } from './enemies/act1';
+
+const cards = [...white, ...red, ...green, ...curses];
+
+export const content: ContentSet = {
+  // Only cats whose starting cards exist can be picked.
+  cats: cats.filter((cat) => cards.some((card) => card.id === cat.basicAttack)),
+  cards,
+  enemies: act1Enemies,
+  encounters: act1Encounters,
+  completePools: [],
+};
