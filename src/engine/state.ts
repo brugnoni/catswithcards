@@ -49,6 +49,8 @@ export interface Fight {
 }
 
 export interface Run {
+  /** 1 to 3; the act-3 boss wins the Run. */
+  act: number;
   /** HP carries over between fights. */
   cats: readonly Pick<CatState, 'color' | 'hp' | 'maxHp'>[];
   deck: readonly CardId[];

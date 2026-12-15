@@ -30,7 +30,7 @@ describe('generateMap', () => {
 
   it('places the node kinds on their floors', () => {
     expect(kinds(1)).toEqual(new Set(['fight']));
-    expect(kinds(4)).toEqual(new Set(['fight']));
+    expect(kinds(4)).toEqual(new Set(['treasure']));
     expect(kinds(7)).toEqual(new Set(['campfire']));
     for (const number of [2, 3]) expect(kinds(number)).toEqual(new Set(['fight', 'vendor']));
     for (const number of [5, 6])

@@ -14,6 +14,10 @@ const FIGHT_NODES: Partial<Record<NodeKind, EncounterDef['kind']>> = {
   boss: 'boss',
 };
 
+/** Gold a treasure node gives until relics exist (tune). */
+const TREASURE_GOLD = 50;
+const ACTS = 3;
+
 const active = (run: Run | null) => (run && !run.outcome ? run : null);
 
 export function startRun(
@@ -27,6 +31,7 @@ export function startRun(
   const [map, streams] = generateMap(createStreams(seed));
   const run: Run = {
     ...start,
+    act: 1,
     gold: 0,
     reward: null,
     map,
@@ -64,10 +69,17 @@ export function chooseNode(state: GameState, column: number, content: ContentSet
     const [vendor, streams] = rollStock(state.streams, party, content);
     return { ...entered, streams, run: { ...entered.run, vendor } };
   }
+  if (node.kind === 'treasure') {
+    // Nothing to decide: the gold is taken and the party is back on the map.
+    const { run: inside } = entered;
+    return { ...entered, run: { ...inside, gold: inside.gold + TREASURE_GOLD, inNode: false } };
+  }
   const kind = FIGHT_NODES[node.kind];
   if (!kind) return entered;
-  // v0.2 has a single act.
-  const encounters = content.encounters.filter((e) => e.act === 1 && e.kind === kind);
+  const ofKind = content.encounters.filter((e) => e.kind === kind);
+  // shortcut: an act without encounters of its own reuses act 1's, until its content exists.
+  const inAct = ofKind.filter((e) => e.act === run.act);
+  const encounters = inAct.length > 0 ? inAct : ofKind.filter((e) => e.act === 1);
   const [encounter, streams] = pick(state.streams, 'map', encounters);
   return beginFight({ ...entered, streams }, run, encounter, content);
 }
@@ -81,12 +93,13 @@ export function finishNode(state: GameState): GameState {
     ? run.cats.map((cat, i) => ({ ...cat, hp: fight.cats[i]?.hp ?? cat.hp }))
     : run.cats;
   const boss = run.map[run.position.floor - 1]?.[run.position.column]?.kind === 'boss';
-  const outcome = boss ? 'won' : null;
-  return {
-    ...state,
-    fight: null,
-    run: { ...run, cats, reward: null, vendor: null, inNode: false, outcome },
-  };
+  const left = { ...run, cats, reward: null, vendor: null, inNode: false };
+  if (!boss) return { ...state, fight: null, run: left };
+  if (run.act >= ACTS) return { ...state, fight: null, run: { ...left, outcome: 'won' } };
+  // The next act starts: HP, deck and gold carry over.
+  const [map, streams] = generateMap(state.streams);
+  const next = { ...left, act: run.act + 1, map, position: null, visited: [] };
+  return { ...state, streams, fight: null, run: next };
 }
 
 /** Adds one of the offered cards to the deck. Leaving the node without it skips the reward. */

@@ -119,7 +119,7 @@ Mouse: click a card, then its target if it needs one. Keyboard: `1`–`0` select
 | Event | A short scene with 2–3 choices. Risky choices show their real chance (for example "60 %: gain a relic; 40 %: the White cat loses 8 HP"). Rolls use the `loot` stream. |
 | Vendor | 5 cards of the party's colors, 2 colorless cards, 3 relics. Removes one card for 75 gold, +25 each time *(tune)*. |
 | Campfire | Choose one: Rest (each cat heals 30 % of max HP; fallen cats revive), Upgrade a card, or Remove a card. |
-| Treasure | A relic, or gold if the relic pool is empty. |
+| Treasure | A relic, or gold if the relic pool is empty. Until relics exist: 50 gold *(tune)*, taken on entering. |
 
 ### Rewards
 
