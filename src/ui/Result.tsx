@@ -10,9 +10,11 @@ interface ResultProps {
   fish: number;
   /** The Mischief level this Run opened, if any. */
   opened: number | null;
+  /** Ids of the achievements earned in this Run. */
+  achievements: string[];
 }
 
-export function Result({ won, t, onAgain, payout, fish, opened }: ResultProps) {
+export function Result({ won, t, onAgain, payout, fish, opened, achievements }: ResultProps) {
   const label = {
     floors: t('ui.fishFloors'),
     elites: t('ui.fishElites'),
@@ -34,6 +36,16 @@ export function Result({ won, t, onAgain, payout, fish, opened }: ResultProps) {
       </ul>
       <p>{t('ui.fishEarned', { fish: payout.total })}</p>
       <p>{t('ui.fishTotal', { total: fish })}</p>
+      {achievements.length > 0 && (
+        <>
+          <p>{t('ui.achievementsEarned')}</p>
+          <ul>
+            {achievements.map((id) => (
+              <li key={id}>{t(`achievement.${id}.name`)}</li>
+            ))}
+          </ul>
+        </>
+      )}
       {opened && <p>{t('ui.levelOpened', { level: opened })}</p>}
       <button autoFocus onClick={onAgain}>
         {t('ui.playAgain')}

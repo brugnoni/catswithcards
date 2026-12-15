@@ -17,6 +17,8 @@ test('with level 1 open, picking it starts a Run at that level and remembers it'
             unlocks: [],
             openLevel: 1,
             lastLevel: 0,
+            achievements: [],
+            wonWith: [],
           },
         }),
       );

@@ -5,7 +5,15 @@ import { createGame, type GameState, type Run } from '../engine/state';
 import type { Profile } from '../save/save';
 import { buyUnlock, openedLevel, payout, payRun } from './progress';
 
-const profile: Profile = { settings: {}, fish: 7, unlocks: [], openLevel: 0, lastLevel: 0 };
+const profile: Profile = {
+  settings: {},
+  fish: 7,
+  unlocks: [],
+  openLevel: 0,
+  lastLevel: 0,
+  achievements: [],
+  wonWith: [],
+};
 const base = apply(createGame('p'), { type: 'startRun', party: ['white'], seed: 'p' }, content);
 const game = (run: Partial<Run>): GameState => ({ ...base, run: { ...base.run!, ...run } });
 
@@ -26,6 +34,8 @@ describe('payRun', () => {
       unlocks: [],
       openLevel: 1,
       lastLevel: 0,
+      achievements: [],
+      wonWith: [],
     });
   });
 

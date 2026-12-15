@@ -1,7 +1,14 @@
-import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
+import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import type { Color } from '../engine/types';
 import { createT, detectLanguage, type Lang } from '../i18n/t';
-import { buyUnlock, openedLevel, payout, payRun } from '../progress/progress';
+import {
+  buyUnlock,
+  earn,
+  newAchievements,
+  openedLevel,
+  payout,
+  payRun,
+} from '../progress/progress';
 import type { Run } from '../engine/state';
 import {
   applySave,
@@ -11,6 +18,7 @@ import {
   saveProfile,
   type Profile,
 } from '../save/save';
+import { AchievementNotice } from './AchievementNotice';
 import { CollectionScreen } from './CollectionScreen';
 import { CombatScreen } from './combat/CombatScreen';
 import './combat/combat.css';
@@ -48,6 +56,8 @@ export function App() {
         unlocks: [],
         openLevel: 0,
         lastLevel: 0,
+        achievements: [],
+        wonWith: [],
       },
   );
   const [profile, setProfile] = useState(loaded);
@@ -75,6 +85,23 @@ export function App() {
   /** The Mischief level the finished Run opened, for the end screen. */
   const [opened, setOpened] = useState<number | null>(null);
   const [level, setLevel] = useState(() => Math.min(profile.lastLevel, profile.openLevel));
+  /** Achievements earned in this Run, for the end screen; and the ones whose notice is still to show. */
+  const [earned, setEarned] = useState<string[]>([]);
+  const [notices, setNotices] = useState<string[]>([]);
+  const dismiss = useCallback(() => setNotices((queue) => queue.slice(1)), []);
+  // An achievement pays when it is earned, so this reads each step of the game, before the Run's own payment.
+  const previous = useRef(game);
+  useLayoutEffect(() => {
+    const before = previous.current;
+    previous.current = game;
+    if (before === game) return;
+    const ids = newAchievements(profile, before, game);
+    if (ids.length > 0) {
+      setEarned((list) => [...list, ...ids]);
+      setNotices((queue) => [...queue, ...ids]);
+    }
+    setProfile((prev) => earn(prev, before, game));
+  }, [game, profile]);
   // Layout effect: the end screen never paints the Fish total from before the payment.
   useLayoutEffect(() => {
     if (!run?.outcome || paid.current === run) return;
@@ -108,6 +135,7 @@ export function App() {
       dispatch({ type: 'abandon' });
     }
     setProfile((prev) => ({ ...prev, lastLevel: level }));
+    setEarned([]);
     dispatch({
       type: 'startRun',
       party: chosen,
@@ -159,6 +187,7 @@ export function App() {
           payout={payout(game)}
           fish={profile.fish}
           opened={opened}
+          achievements={earned}
         />
       );
     if (!run.inNode) return <MapScreen run={run} dispatch={dispatch} t={t} />;
@@ -174,6 +203,7 @@ export function App() {
   return (
     <>
       <h1>{t('ui.title')}</h1>
+      <AchievementNotice id={notices[0]} t={t} onDone={dismiss} />
       {settings ? (
         <Settings
           lang={lang}

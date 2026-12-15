@@ -133,6 +133,8 @@ describe('run save', () => {
       unlocks: [],
       openLevel: 0,
       lastLevel: 0,
+      achievements: [],
+      wonWith: [],
     });
   });
 
@@ -147,6 +149,8 @@ describe('run save', () => {
       unlocks: [],
       openLevel: 0,
       lastLevel: 0,
+      achievements: [],
+      wonWith: [],
     });
   });
 
@@ -180,7 +184,32 @@ describe('run save', () => {
     expect(loadProfile(memory({ [PROFILE_KEY]: JSON.stringify(v7) }))).toMatchObject({
       openLevel: 0,
       lastLevel: 0,
+      achievements: [],
+      wonWith: [],
     });
+  });
+
+  it('upgrades a version-8 profile with empty achievements', () => {
+    const v8 = {
+      version: 8,
+      profile: { settings: {}, fish: 2, unlocks: [], openLevel: 0, lastLevel: 0 },
+    };
+    expect(loadProfile(memory({ [PROFILE_KEY]: JSON.stringify(v8) }))).toMatchObject({
+      achievements: [],
+      wonWith: [],
+    });
+  });
+
+  it('rejects a profile with a bad achievement list or color', () => {
+    const profile = { settings: {}, fish: 0, unlocks: [], openLevel: 0, lastLevel: 0 };
+    for (const extra of [
+      { achievements: [1], wonWith: [] },
+      { achievements: [], wonWith: ['purple'] },
+      { achievements: [] },
+    ]) {
+      const bad = { version: SAVE_VERSION, profile: { ...profile, ...extra } };
+      expect(loadProfile(memory({ [PROFILE_KEY]: JSON.stringify(bad) }))).toBeNull();
+    }
   });
 
   it('rejects a profile with negative or missing Fish', () => {
@@ -226,6 +255,8 @@ describe('profile save', () => {
       unlocks: [],
       openLevel: 0,
       lastLevel: 0,
+      achievements: [],
+      wonWith: [],
     });
     expect(loadProfile(storage)).toEqual({
       settings: { language: 'es' },
@@ -233,6 +264,8 @@ describe('profile save', () => {
       unlocks: [],
       openLevel: 0,
       lastLevel: 0,
+      achievements: [],
+      wonWith: [],
     });
     saveProfile(storage, {
       settings: {},
@@ -241,6 +274,8 @@ describe('profile save', () => {
       unlocks: [],
       openLevel: 0,
       lastLevel: 0,
+      achievements: [],
+      wonWith: [],
     });
     expect(loadProfile(storage)).toEqual({
       settings: {},
@@ -249,6 +284,8 @@ describe('profile save', () => {
       unlocks: [],
       openLevel: 0,
       lastLevel: 0,
+      achievements: [],
+      wonWith: [],
     });
     expect(
       loadProfile(
@@ -262,6 +299,8 @@ describe('profile save', () => {
               unlocks: [],
               openLevel: 0,
               lastLevel: 0,
+              achievements: [],
+              wonWith: [],
             },
           }),
         }),
@@ -300,6 +339,8 @@ describe('export and import', () => {
     unlocks: ['friendlyNeighbors'],
     openLevel: 2,
     lastLevel: 1,
+    achievements: ['firstPounce'],
+    wonWith: ['white' as const],
   };
 
   it('gives the same save after export, clearing and import', () => {
@@ -327,6 +368,8 @@ describe('export and import', () => {
       unlocks: [],
       openLevel: 0,
       lastLevel: 0,
+      achievements: [],
+      wonWith: [],
     });
   });
 

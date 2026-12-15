@@ -24,6 +24,8 @@ test('choose a party and win a fight with only the keyboard', async ({ page }) =
     if (!(await reward.isVisible())) await page.keyboard.press('e');
   }
   await expect(reward).toBeVisible();
+  // The first win shows its notice without blocking the reward screen.
+  await expect(page.getByRole('status').filter({ hasText: 'First Pounce' })).toBeVisible();
 });
 
 test('switching to Spanish changes the party screen text', async ({ page }) => {
