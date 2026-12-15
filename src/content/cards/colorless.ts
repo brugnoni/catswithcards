@@ -1,7 +1,7 @@
 import type { CardDef } from '../../engine/types';
-import { block, damage } from './card';
+import { block, damage, withUpgrade } from './card';
 
-export const colorless: readonly CardDef[] = [
+const base: readonly CardDef[] = [
   {
     id: 'colorless.yarnBall',
     colors: [],
@@ -25,3 +25,5 @@ export const colorless: readonly CardDef[] = [
     tags: ['block'],
   },
 ];
+
+export const colorless = base.map(withUpgrade);
