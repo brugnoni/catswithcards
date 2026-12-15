@@ -6,23 +6,17 @@ Each milestone ends in a deployed, playable build tagged `v0.N`, with a playtest
 |---|---|
 | v0.1 | One fight with a party of 1–3 cats from White, Red and Green |
 | v0.2 | One full act: map, fights, elites, boss, rewards, campfire, vendor |
-| v0.3 | Three acts, events, treasure, relics, saving and resuming |
-| v0.4 | Both bots, exploit tests, CI balance sample, first balance report |
+| v0.3 | Both bots, exploit tests, CI balance sample, first balance report and tuning on act 1; playtest fixes and card upgrades |
+| v0.4 | Three acts, events, treasure, relics, saving and resuming, settings |
 | v0.5 | All 5 colors, multicolor and colorless cards, content quotas |
 | v0.6 | Fish, unlocks, Mischief levels, achievements, cosmetics, export and import |
 | v0.7 | Sound, music, final art, names and polish: release candidate for v1.0 |
 
-## v0.1 and v0.2: tickets
+## v0.1 to v0.4: tickets
 
-The tickets, with files, acceptance criteria, tests and blockers, are GitHub Issues in the milestones [v0.1](https://github.com/brugnoni/catswithcards/milestone/1) (#1–#13) and [v0.2](https://github.com/brugnoni/catswithcards/milestone/2) (#14–#23). An issue is startable when it has no open blocker; `/next-ticket` picks the next one.
+The tickets, with files, acceptance criteria, tests and blockers, are GitHub Issues in the milestones [v0.1](https://github.com/brugnoni/catswithcards/milestone/1) (#1–#13), [v0.2](https://github.com/brugnoni/catswithcards/milestone/2) (#14–#23), [v0.3](https://github.com/brugnoni/catswithcards/milestone/3) (#57–#67) and [v0.4](https://github.com/brugnoni/catswithcards/milestone/4) (#68–#80). An issue is startable when it has no open blocker; `/next-ticket` picks the next one.
 
-## v0.3: three acts (outline)
-
-Acts 2 and 3 maps and enemies; events engine and ~8 events with shown odds; treasure node; relics engine and ~12 relics (elite, boss 1 of 3, treasure, vendor); save after every action, resume, versioned migrations; settings screen with language.
-
-## v0.4: bots and balance (outline)
-
-Casual bot; tryhard bot with fixed search budget; `pnpm balance` and `docs/BALANCE_REPORT.md`; CI balance sample inside `check`; exploit tests (caps, turn cap, single card and relic outliers); first tuning pass on the White, Red and Green numbers.
+Bots and balance come before the three acts so each new piece of content is measured as it lands. Until v0.4, balance targets are measured on act 1.
 
 ## v0.5: all colors (outline)
 
