@@ -22,16 +22,16 @@ Write an ADR (`docs/adr/`) only when a decision is hard to reverse, surprising w
 
 ### Modules and import direction
 
-| Folder         | Owns                                                                                                              | May import                    |
-| -------------- | ----------------------------------------------------------------------------------------------------------------- | ----------------------------- |
-| `src/engine/`  | All game rules: run, map, combat, effects, rewards, meta. Pure TypeScript, no React, no browser APIs.             | `src/content/` types only     |
-| `src/content/` | Cards, cats, enemies, encounters, relics, events, unlocks, achievements: typed data objects, one folder per kind. | `src/engine/` types only      |
-| `src/i18n/`    | `t()`, the `en` and `es` catalogs.                                                                                | nothing                       |
-| `src/save/`    | `localStorage` reads and writes, save versions, migrations, export and import.                                    | `src/engine/` types           |
-| `src/audio/`   | Synthesized sound effects, music playback, volume.                                                                | nothing                       |
-| `src/ui/`      | React screens and components.                                                                                     | everything above              |
-| `src/sim/`     | Casual and tryhard bots, balance runner, report writer (Node only).                                               | `src/engine/`, `src/content/` |
-| `tests/e2e/`   | Playwright flows against the built app.                                                                           | the built app                 |
+| Folder | Owns | May import |
+|---|---|---|
+| `src/engine/` | All game rules: run, map, combat, effects, rewards, meta. Pure TypeScript, no React, no browser APIs. | `src/content/` types only |
+| `src/content/` | Cards, cats, enemies, encounters, relics, events, unlocks, achievements: typed data objects, one folder per kind. | `src/engine/` types only |
+| `src/i18n/` | `t()`, the `en` and `es` catalogs. | nothing |
+| `src/save/` | `localStorage` reads and writes, save versions, migrations, export and import. | `src/engine/` types |
+| `src/audio/` | Synthesized sound effects, music playback, volume. | nothing |
+| `src/ui/` | React screens and components. | everything above |
+| `src/sim/` | Casual and tryhard bots, balance runner, report writer (Node only). | `src/engine/`, `src/content/` |
+| `tests/e2e/` | Playwright flows against the built app. | the built app |
 
 The engine receives content as an argument, so tests use small fake content.
 
