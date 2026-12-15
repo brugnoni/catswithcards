@@ -60,6 +60,15 @@ export function CollectionScreen({ profile, t, onBuy, onClose }: Props) {
                     })}
                   </ul>
                 )}
+                {(unlock.relics ?? []).length > 0 && (
+                  <ul>
+                    {unlock.relics!.map((id) => (
+                      <li key={id}>
+                        <strong>{t(`relic.${id}.name`)}</strong>: {t(`relic.${id}.desc`)}
+                      </li>
+                    ))}
+                  </ul>
+                )}
                 {owned ? (
                   <p>{t('ui.owned')}</p>
                 ) : (

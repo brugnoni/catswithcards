@@ -4,7 +4,7 @@ import { apply, type Action } from '../engine/apply';
 import { turnEnergy } from '../engine/combat/turn';
 import { cardDef } from '../engine/run/upgrade';
 import type { Fight, FightingState, GameState } from '../engine/state';
-import { price, removalPrice } from '../engine/run/vendor';
+import { price, removalPrice, vendorDiscount } from '../engine/run/vendor';
 import type { CardDef, Color, ContentSet, EventDef, EventOp } from '../engine/types';
 import type { Bot } from './runner';
 
@@ -192,7 +192,8 @@ function runAction(state: GameState, content: ContentSet): Action {
 
   if (kind === 'vendor' && run.vendor) {
     const affordable = indexes(run.vendor.cards).filter(
-      (i) => price(cardDef(content, run.vendor!.cards[i]!)) <= run.gold,
+      (i) =>
+        price(cardDef(content, run.vendor!.cards[i]!), vendorDiscount(run, content)) <= run.gold,
     );
     const buy = best(affordable, (i) => score(run.vendor!.cards[i]!, party, content));
     if (buy !== undefined && score(run.vendor.cards[buy]!, party, content) >= MIN_SCORE)

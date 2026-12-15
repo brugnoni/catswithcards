@@ -18,10 +18,19 @@ export function rollReward(
   kind: EncounterDef['kind'],
   content: ContentSet,
   mischief = 0,
+  extraChoices = 0,
 ): [{ gold: number; cards: CardId[] }, Streams] {
   const [low, high] = REWARDS[kind].gold;
   const [gold, afterGold] = nextInt(streams, 'loot', low, high);
-  const [cards, next] = rollCards(afterGold, party, kind, CHOICES, content, true, mischief);
+  const [cards, next] = rollCards(
+    afterGold,
+    party,
+    kind,
+    CHOICES + extraChoices,
+    content,
+    true,
+    mischief,
+  );
   return [{ gold, cards }, next];
 }
 

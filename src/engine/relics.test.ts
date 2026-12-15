@@ -1,9 +1,14 @@
 import { describe, expect, it } from 'vitest';
 import { content as real } from '../content';
 import { apply } from './apply';
-import { removalPrice } from './run/vendor';
+import { costOf } from './combat/effects';
+import { createStreams } from './rng';
+import { rollReward } from './run/rewards';
+import { offered } from './run/unlocked';
+import { price, relicPrice, removalPrice, vendorDiscount } from './run/vendor';
 import { createGame, type GameState } from './state';
-import type { ContentSet, RelicDef } from './types';
+import { cardDef } from './run/upgrade';
+import type { Color, ContentSet, RelicDef } from './types';
 
 const relic = (
   trigger: RelicDef['trigger'],
@@ -105,5 +110,88 @@ describe('treasure', () => {
       gold: 50,
       treasure: { relic: null, gold: 50 },
     });
+  });
+});
+
+describe('Toy Box and Long Walk relics', () => {
+  const fightWith = (relics: string[], party: Color[] = ['white']) => {
+    const begin = apply(createGame('s'), { type: 'startRun', party, seed: 's' }, real);
+    const state = { ...begin, run: { ...begin.run!, relics } };
+    return apply(state, { type: 'chooseNode', column: 0 }, real);
+  };
+  const plain = fightWith([]).fight!;
+
+  it('Wind-up Mouse damages and Squeaky Toy exposes every enemy at the start', () => {
+    const { enemies } = fightWith(['windUpMouse', 'squeakyToy']).fight!;
+    expect(enemies.map((e) => e.hp)).toEqual(plain.enemies.map((e) => e.hp - 6));
+    expect(enemies.every((e) => e.statuses.exposed === 1)).toBe(true);
+    expect(fightWith(['squeakyToy']).fight!.cats.every((c) => !c.statuses.exposed)).toBe(true);
+  });
+
+  it('Feather Wand, Spring Toy and Bottomless Bowl set up the first turn', () => {
+    const { cats, energy, hand } = fightWith(['featherWand', 'springToy', 'bottomlessBowl']).fight!;
+    expect(cats.every((c) => c.statuses.grow === 1)).toBe(true);
+    expect(energy).toBe(plain.energy + 1);
+    expect(hand.length).toBe(plain.hand.length + 3);
+  });
+
+  it('Laser Dot damages every enemy at the end of the turn', () => {
+    const [a, b] = [[], ['laserDot']].map((owned) =>
+      apply(fightWith(owned), { type: 'endTurn' }, real).fight!.enemies.map((e) => e.hp),
+    );
+    expect(b).toEqual(a!.map((hp) => hp - 5));
+  });
+
+  it('Starting Whistle takes 1 off the first card only, also with 3 cats', () => {
+    const { fight } = fightWith(['startingWhistle'], ['white', 'red', 'green']);
+    const card = { ...cardDef(real, 'white.paw'), cost: 2 };
+    expect(costOf(fight!, card)).toBe(1);
+    expect(costOf(plainFight(['white', 'red', 'green']), card)).toBe(2);
+  });
+  const plainFight = (party: Color[]) => fightWith([], party).fight!;
+
+  it('Loose Change is a 5 gold passive, paid like Golden Fish', () => {
+    const change = real.relics.find((r) => r.id === 'looseChange')!;
+    expect(change.effects).toEqual([{ op: 'goldGain', amount: 5 }]);
+  });
+
+  it('Coupon Book takes 20 % off vendor cards and relics, rounded down, not card removal', () => {
+    const run = start(real, ['couponBook']).run!;
+    const off = vendorDiscount(run, real);
+    expect(off).toBe(20);
+    expect(price(cardDef(real, 'white.purr'), off)).toBe(24);
+    expect(price(cardDef(real, 'white.rally'), off)).toBe(40);
+    expect(
+      relicPrice(
+        real.relics.find((r) => r.id === 'catnipPouch')!,
+        off,
+      ),
+    ).toBe(200);
+    expect(removalPrice(run, real)).toBe(removalPrice(start(real, []).run!, real));
+  });
+
+  it('Window Perch adds 1 card to the rewards of fights, elites and bosses', () => {
+    for (const kind of ['fight', 'elite', 'boss'] as const) {
+      const cards = (extra: number) =>
+        rollReward(createStreams('r'), ['white', 'red'], kind, real, 0, extra)[0].cards.length;
+      expect(cards(1)).toBe(cards(0) + 1);
+    }
+  });
+
+  it('keeps a relic of a locked group out of every source until the Run owns it', () => {
+    const toyBox = real.unlocks.find((u) => u.id === 'toyBox')!.relics!;
+    expect(offered(real, []).relics.some((r) => toyBox.includes(r.id))).toBe(false);
+    expect(offered(real, ['toyBox']).relics.filter((r) => toyBox.includes(r.id))).toHaveLength(5);
+    const begin = apply(createGame('s'), { type: 'startRun', party: ['white'], seed: 's' }, real);
+    const locked = { ...begin, run: { ...begin.run!, unlocks: [], relics: [] } };
+    for (let i = 0; i < 40; i++) {
+      const treasure = {
+        ...locked,
+        streams: createStreams(`t${i}`),
+        run: { ...locked.run!, map: [[{ kind: 'treasure' as const, next: [] }]] },
+      };
+      const after = apply(treasure, { type: 'chooseNode', column: 0 }, real);
+      expect(after.run!.relics.some((id) => toyBox.includes(id))).toBe(false);
+    }
   });
 });

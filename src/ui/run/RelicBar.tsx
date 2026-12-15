@@ -35,15 +35,17 @@ interface ChoiceProps {
   onPick: (index: number) => void;
   /** Show the price and disable what the party cannot pay for. */
   gold?: number;
+  /** Percent off the shown price. */
+  discount?: number;
 }
 
 /** Relics to take or buy, as buttons. */
-export function RelicChoices({ ids, t, onPick, gold }: ChoiceProps) {
+export function RelicChoices({ ids, t, onPick, gold, discount }: ChoiceProps) {
   return (
     <ul className="cards relic-choices">
       {ids.map((id, i) => {
         const cost = content.relics.find((relic) => relic.id === id);
-        const price = gold === undefined || !cost ? undefined : relicPrice(cost);
+        const price = gold === undefined || !cost ? undefined : relicPrice(cost, discount);
         return (
           <li key={id}>
             <button onClick={() => onPick(i)} disabled={price !== undefined && price > gold!}>

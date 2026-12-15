@@ -68,6 +68,20 @@ export const unlocks: readonly UnlockDef[] = [
     ],
   },
   {
+    id: 'toyBox',
+    price: 80,
+    events: [],
+    cards: [],
+    relics: ['windUpMouse', 'squeakyToy', 'featherWand', 'springToy', 'laserDot'],
+  },
+  {
+    id: 'longWalk',
+    price: 80,
+    events: [],
+    cards: [],
+    relics: ['looseChange', 'couponBook', 'windowPerch', 'startingWhistle', 'bottomlessBowl'],
+  },
+  {
     id: 'multicolorPack',
     price: 80,
     events: [],
