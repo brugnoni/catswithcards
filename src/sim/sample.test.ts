@@ -24,6 +24,7 @@ const SAMPLES = [
   { name: 'casual', bot: casual, runs: 60 },
   { name: 'tryhard', bot: tryhard, runs: 3 },
 ] as const;
+const EVERYTHING = content.unlocks.map((unlock) => unlock.id);
 /** Wide, to absorb the small sample (docs/SPEC.md §11). */
 const MIN_CASUAL_WIN_PERCENT = 60;
 const MEDIAN_TURNS = [2, 7] as const;
@@ -34,7 +35,10 @@ describe.each(SAMPLES)('$name sample', ({ name, bot, runs }) => {
   it.each(PARTIES)('ends every fight and turn for %s', { timeout: 120_000 }, (...party) => {
     const started = performance.now();
     const results = Array.from({ length: runs }, (_, i) =>
-      runOnce({ seed: `${name}-${party.join('-')}-${i}`, party, bot }, content),
+      runOnce(
+        { seed: `${name}-${party.join('-')}-${i}`, party, bot, unlocks: EVERYTHING },
+        content,
+      ),
     );
     for (const { fights } of results) {
       for (const fight of fights) {
