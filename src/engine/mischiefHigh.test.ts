@@ -115,10 +115,10 @@ describe('Mischief 6 to 10', () => {
   });
 
   it('level 10 gives the act 3 boss 25 % more HP on top of level 4', () => {
-    expect([9, 10].map((level) => scaleHp(200, level, 'boss', 3))).toEqual([230, 288]);
-    expect(scaleHp(200, 10, 'boss', 2)).toBe(230);
-    expect(scaleHp(200, 10, 'elite', 3)).toBe(230);
-    expect(fighting('boss', 10).fight!.enemies[0]!.maxHp).toBe(288);
+    expect([9, 10].map((level) => scaleHp(200, level, 'boss', 3))).toEqual([240, 300]);
+    expect(scaleHp(200, 10, 'boss', 2)).toBe(240);
+    expect(scaleHp(200, 10, 'elite', 3)).toBe(240);
+    expect(fighting('boss', 10).fight!.enemies[0]!.maxHp).toBe(300);
   });
 
   it('a level 10 boss acts once on turns 1 and 2 and twice on turn 3', () => {

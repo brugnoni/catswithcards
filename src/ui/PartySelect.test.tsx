@@ -46,7 +46,7 @@ describe('PartySelect Mischief selector', () => {
     const html = render(false, 3, 3);
     expect(html).toContain('Mischief level');
     expect(html.match(/<option/g)).toHaveLength(4);
-    expect(html).toContain('10% more damage');
+    expect(html).toContain('15% more damage');
     expect(html).toContain('One more elite');
     expect(html).toContain('stay down');
     expect(html).not.toContain('15% more HP');

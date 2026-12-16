@@ -25,7 +25,7 @@ describe('Mischief modifiers', () => {
 
   it('level 2 rounds the common-enemy damage up, and only for common enemies', () => {
     expect(extraDamage(1)).toBe(0);
-    expect(extraDamage(2)).toBe(10);
+    expect(extraDamage(2)).toBe(15);
     expect(attackAmount(5, {}, 10)).toBe(6);
     expect(attackAmount(10, {}, 10)).toBe(11);
     expect(attackAmount(3, { strength: 2 }, 10)).toBe(6);
@@ -36,9 +36,9 @@ describe('Mischief modifiers', () => {
     expect([2, 3].map(revivesAfterFight)).toEqual([true, false]);
   });
 
-  it('level 4 gives elites and bosses 15 % more HP, rounded up', () => {
-    expect(scaleHp(40, 4, 'elite')).toBe(46);
-    expect(scaleHp(40, 4, 'boss')).toBe(46);
+  it('level 4 gives elites and bosses 20 % more HP, rounded up', () => {
+    expect(scaleHp(40, 4, 'elite')).toBe(48);
+    expect(scaleHp(40, 4, 'boss')).toBe(48);
     expect(scaleHp(40, 4, 'fight')).toBe(40);
     expect(scaleHp(40, 3, 'elite')).toBe(40);
   });
@@ -53,12 +53,12 @@ describe('Mischief modifiers', () => {
       const encounter = content.encounters.find((e) => e.kind === kind)!;
       return beginFight(createGame('f'), { ...party, mischief }, encounter, content).fight!;
     };
-    expect(begin('fight', 2)).toMatchObject({ extraDamage: 10, revive: true });
+    expect(begin('fight', 2)).toMatchObject({ extraDamage: 15, revive: true });
     expect(begin('elite', 2).extraDamage).toBe(0);
     expect(begin('fight', 3).revive).toBe(false);
     const plain = begin('elite', 3).enemies.map((e) => e.hp);
     const tough = begin('elite', 4).enemies.map((e) => e.hp);
-    expect(tough).toEqual(plain.map((hp) => Math.ceil((hp * 115) / 100)));
+    expect(tough).toEqual(plain.map((hp) => Math.ceil((hp * 120) / 100)));
   });
 
   it('a cat that starts a fight fallen (Mischief 3) is never targeted', () => {
