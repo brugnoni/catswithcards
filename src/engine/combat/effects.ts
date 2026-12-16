@@ -114,6 +114,7 @@ export function playCard(
     card.keywords.includes('exhaust')
       ? next
       : { ...next, fight: { ...next.fight, discardPile: [...next.fight.discardPile, id] } },
+    content,
   );
   // A finished fight leaves no choice open.
   return done.fight.outcome ? { ...done, fight: { ...done.fight, scry: null } } : done;

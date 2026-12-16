@@ -27,7 +27,7 @@ export function fireRelics(
   let current = state;
   for (const relic of owned(state.run?.relics ?? [], content, trigger))
     for (const effect of relic.effects) current = applyEffect(current, effect);
-  return current === state ? state : settle(current);
+  return current === state ? state : settle(current, content);
 }
 
 function applyEffect(state: FightingState, effect: RelicDef['effects'][number]): FightingState {

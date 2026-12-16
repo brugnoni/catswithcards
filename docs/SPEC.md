@@ -84,7 +84,7 @@ The draw pile reshuffles from the discard pile with the `shuffle` stream when em
 
 - A cat at 0 HP falls: its block and statuses clear, enemies stop targeting it, its cards and multicolor cards that include it are unplayable (they still cycle through hand and discard).
 - **The Run is lost** when every cat has fallen.
-- **Revive:** on Normal, at the end of a won fight, fallen cats stand with 1 HP. From Mischief 3 they revive only at a campfire.
+- **Revive:** on Normal, at the end of a won fight, fallen cats stand with 1 HP. From Mischief 3 they revive only at a campfire. The Spare Life relic stands them with 30 % of max HP after a won fight, at any level.
 
 ### Caps (exploit guards)
 
@@ -118,7 +118,7 @@ Mouse: click a card, then its target if it needs one. Keyboard: `1`–`0` select
 | Boss | Reward: gold ~75, a card choice with boosted rarity, pick 1 of 3 relics. |
 | Event | A short scene with 2–3 choices. Risky choices show their real chance (for example "60 %: gain a relic; 40 %: the White cat loses 8 HP"). A choice that costs gold is disabled when the player has less. Rolls use the `loot` stream. Each event comes at most once per Run; when none is left the node is empty. A fight an event starts pays like a normal fight. |
 | Vendor | 5 cards of the party's colors, 2 colorless cards, 3 relics. Removes one card for 75 gold, +25 each time *(tune)*. |
-| Campfire | Choose one: Rest (each cat heals 30 % of max HP; fallen cats revive), Upgrade a card, or Remove a card. |
+| Campfire | Choose one: Rest (each cat heals 30 % of max HP; fallen cats revive; Milk Saucer adds 15 points), Upgrade a card, or Remove a card. |
 | Treasure | A relic, or gold if the relic pool is empty. Until relics exist: 50 gold *(tune)*, taken on entering. |
 
 ### Rewards

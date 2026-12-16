@@ -151,7 +151,11 @@ export type PassiveOp =
   /** Percent off the vendor's cards and relics. */
   | 'vendorDiscount'
   /** Cards a won fight's reward offers in addition. */
-  | 'extraChoice';
+  | 'extraChoice'
+  /** Percent points of max HP a campfire Rest heals in addition. */
+  | 'restBonus'
+  /** Percent of max HP fallen cats stand up with after a won fight, at any Mischief level. */
+  | 'standUp';
 
 export interface RelicDef {
   id: string;

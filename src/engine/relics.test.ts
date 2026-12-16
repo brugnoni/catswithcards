@@ -195,3 +195,58 @@ describe('Toy Box and Long Walk relics', () => {
     }
   });
 });
+
+describe('Cozy Corner relics', () => {
+  const run = (mischief: number, relics: string[]) => {
+    const begin = apply(
+      createGame('s'),
+      { type: 'startRun', party: ['white', 'red'], seed: 's', mischief },
+      real,
+    );
+    return { ...begin, run: { ...begin.run!, relics } };
+  };
+
+  it.each([
+    [0, [], 30],
+    [0, ['milkSaucer'], 45],
+    [5, [], 20],
+    [5, ['milkSaucer'], 35],
+  ])('Rest on level %i with %j heals %i%%', (mischief, relics, percent) => {
+    const begin = run(mischief, relics);
+    const state: GameState = {
+      ...begin,
+      run: {
+        ...begin.run!,
+        inNode: true,
+        position: { floor: 1, column: 0 },
+        map: [[{ kind: 'campfire', next: [] }]],
+        cats: begin.run!.cats.map((cat) => ({ ...cat, hp: 1 })),
+      },
+    };
+    const rested = apply(state, { type: 'campfire', choice: 'rest' }, real);
+    const max = state.run!.cats[0]!.maxHp;
+    expect(rested.run!.cats[0]!.hp).toBe(1 + Math.floor((max * percent) / 100));
+  });
+
+  it.each([0, 3])('Spare Life stands a fallen cat up with 30%% HP on level %i', (mischief) => {
+    const begun = apply(run(mischief, ['spareLife']), { type: 'chooseNode', column: 0 }, real);
+    const ready = {
+      ...begun,
+      fight: {
+        ...begun.fight!,
+        hand: ['white.paw'],
+        cats: begun.fight!.cats.map((cat, i) => (i === 1 ? { ...cat, hp: 0 } : cat)),
+        enemies: begun.fight!.enemies.map((enemy, i) => ({ ...enemy, hp: i === 0 ? 1 : 0 })),
+      },
+    };
+    const won = apply(ready, { type: 'playCard', handIndex: 0, target: 0 }, real);
+    const fallen = won.fight!.cats[1]!;
+    expect(fallen.hp).toBe(Math.floor((fallen.maxHp * 30) / 100));
+  });
+
+  it('Cactus Pot keeps Thorns at 2 from turn to turn', () => {
+    let state = apply(run(0, ['cactusPot']), { type: 'chooseNode', column: 0 }, real);
+    state = apply(state, { type: 'endTurn' }, real);
+    expect(state.fight!.cats.map((cat) => cat.statuses.thorns)).toEqual([2, 2]);
+  });
+});

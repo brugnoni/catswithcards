@@ -71,6 +71,7 @@ export function endTurn(ended: FightingState, content: ContentSet): FightingStat
   const cats = fight.cats.map(endCatTurn);
   const acted = settle(
     resolveEnemyTurn({ ...state, fight: { ...fight, cats, hand, discardPile } }),
+    content,
   );
   if (acted.fight.outcome) return acted;
   const next = startTurn(acted, content);

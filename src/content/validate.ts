@@ -115,6 +115,8 @@ export function validate(content: ContentSet, catalog: Readonly<Record<string, s
     'removalDiscount',
     'vendorDiscount',
     'extraChoice',
+    'restBonus',
+    'standUp',
   ];
   const CARD_OPS: readonly string[] = [
     'damage',
