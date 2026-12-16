@@ -3,22 +3,22 @@ import type { EnemyDef } from '../../engine/types';
 export const act1Enemies: readonly EnemyDef[] = [
   {
     id: 'beetle',
-    hp: { min: 22, max: 26 },
+    hp: { min: 23, max: 27 },
     pattern: {
       kind: 'sequence',
       intents: [
         { type: 'block', amount: 6 },
-        { type: 'attack', amount: 7 },
+        { type: 'attack', amount: 8 },
       ],
     },
   },
   {
     id: 'crow',
-    hp: { min: 18, max: 22 },
+    hp: { min: 19, max: 23 },
     pattern: {
       kind: 'weighted',
       choices: [
-        { weight: 3, intent: { type: 'attack', amount: 6 } },
+        { weight: 3, intent: { type: 'attack', amount: 7 } },
         { weight: 1, intent: { type: 'debuff', status: 'weak', amount: 1 } },
         { weight: 1, intent: { type: 'addCurse', cardId: 'curse.hairball' } },
       ],
@@ -30,43 +30,43 @@ export const act1Enemies: readonly EnemyDef[] = [
     pattern: {
       kind: 'sequence',
       intents: [
-        { type: 'attack', amount: 4 },
-        { type: 'attack', amount: 4 },
+        { type: 'attack', amount: 5 },
+        { type: 'attack', amount: 5 },
         { type: 'buffSelf', amount: 2 },
       ],
     },
   },
   {
     id: 'snail',
-    hp: { min: 20, max: 24 },
+    hp: { min: 21, max: 25 },
     pattern: {
       kind: 'sequence',
       intents: [
         { type: 'block', amount: 8 },
         { type: 'debuff', status: 'weak', amount: 1 },
-        { type: 'attack', amount: 6 },
+        { type: 'attack', amount: 7 },
       ],
     },
   },
   {
     id: 'wasp',
-    hp: { min: 14, max: 18 },
+    hp: { min: 14, max: 19 },
     pattern: {
       kind: 'sequence',
       intents: [
-        { type: 'attack', amount: 8 },
+        { type: 'attack', amount: 9 },
         { type: 'debuff', status: 'exposed', amount: 1 },
-        { type: 'attack', amount: 5 },
+        { type: 'attack', amount: 6 },
       ],
     },
   },
   {
     id: 'pigeon',
-    hp: { min: 18, max: 22 },
+    hp: { min: 19, max: 23 },
     pattern: {
       kind: 'weighted',
       choices: [
-        { weight: 2, intent: { type: 'attack', amount: 7 } },
+        { weight: 2, intent: { type: 'attack', amount: 8 } },
         { weight: 1, intent: { type: 'block', amount: 5 } },
         { weight: 1, intent: { type: 'attackAll', amount: 2 } },
       ],
@@ -74,45 +74,45 @@ export const act1Enemies: readonly EnemyDef[] = [
   },
   {
     id: 'raccoon',
-    hp: { min: 52, max: 58 },
+    hp: { min: 54, max: 60 },
     pattern: {
       kind: 'sequence',
       intents: [
-        { type: 'attack', amount: 10 },
+        { type: 'attack', amount: 11 },
         { type: 'addCurse', cardId: 'curse.hairball' },
-        { type: 'attackAll', amount: 4 },
+        { type: 'attackAll', amount: 5 },
         { type: 'block', amount: 10 },
       ],
     },
   },
   {
     id: 'hedgehog',
-    hp: { min: 48, max: 54 },
+    hp: { min: 49, max: 56 },
     pattern: {
       kind: 'sequence',
       intents: [
         { type: 'block', amount: 12 },
-        { type: 'attack', amount: 12 },
+        { type: 'attack', amount: 14 },
         { type: 'buffSelf', amount: 2 },
-        { type: 'attack', amount: 9 },
+        { type: 'attack', amount: 10 },
       ],
     },
   },
   {
     id: 'gardenHose',
-    hp: { min: 56, max: 62 },
+    hp: { min: 58, max: 64 },
     pattern: {
       kind: 'weighted',
       choices: [
-        { weight: 2, intent: { type: 'attackAll', amount: 5 } },
+        { weight: 2, intent: { type: 'attackAll', amount: 6 } },
         { weight: 1, intent: { type: 'debuff', status: 'weak', amount: 2 } },
-        { weight: 1, intent: { type: 'attack', amount: 13 } },
+        { weight: 1, intent: { type: 'attack', amount: 15 } },
       ],
     },
   },
   {
     id: 'lawnmower',
-    hp: { min: 100, max: 110 },
+    hp: { min: 103, max: 113 },
     pattern: {
       kind: 'threshold',
       belowHpPercent: 50,
@@ -120,16 +120,16 @@ export const act1Enemies: readonly EnemyDef[] = [
         kind: 'sequence',
         intents: [
           { type: 'buffSelf', amount: 1 },
-          { type: 'attack', amount: 18 },
-          { type: 'attackAll', amount: 4 },
+          { type: 'attack', amount: 20 },
+          { type: 'attackAll', amount: 5 },
           { type: 'block', amount: 10 },
         ],
       },
       below: {
         kind: 'sequence',
         intents: [
-          { type: 'attackAll', amount: 5 },
-          { type: 'attack', amount: 20 },
+          { type: 'attackAll', amount: 6 },
+          { type: 'attack', amount: 23 },
           { type: 'buffSelf', amount: 2 },
         ],
       },
@@ -137,13 +137,13 @@ export const act1Enemies: readonly EnemyDef[] = [
   },
   {
     id: 'strayDog',
-    hp: { min: 95, max: 105 },
+    hp: { min: 98, max: 108 },
     pattern: {
       kind: 'sequence',
       intents: [
-        { type: 'attack', amount: 19 },
+        { type: 'attack', amount: 21 },
         { type: 'debuff', status: 'exposed', amount: 2 },
-        { type: 'attackAll', amount: 4 },
+        { type: 'attackAll', amount: 5 },
         { type: 'block', amount: 12 },
         { type: 'buffSelf', amount: 3 },
       ],

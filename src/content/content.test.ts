@@ -51,9 +51,9 @@ describe('content', () => {
   it('defines 5 cats with the spec HP and offers White, Blue, Black, Red and Green', () => {
     expect(Object.fromEntries(cats.map((cat) => [cat.color, cat.baseHp]))).toEqual({
       white: 34,
-      blue: 34,
-      black: 34,
-      red: 39,
+      blue: 38,
+      black: 31,
+      red: 41,
       green: 32,
     });
     expect(content.cats.map((cat) => cat.color)).toEqual([

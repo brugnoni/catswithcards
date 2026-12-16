@@ -63,7 +63,7 @@ describe('run', () => {
   it('starts with the party HP, the starting deck and an act map from the seed', () => {
     const state = start();
     expect(run(state)).toMatchObject({
-      cats: [{ color: 'white', hp: 72, maxHp: 72 }],
+      cats: [{ color: 'white', hp: 78, maxHp: 78 }],
       position: null,
       outcome: null,
     });
@@ -108,7 +108,7 @@ describe('run', () => {
     expect(visited.at(-1)).toBe('boss');
     const fights = visited.filter((kind) => ['fight', 'elite', 'boss'].includes(kind)).length;
     expect(run(state)).toMatchObject({ act: 2, outcome: null, position: null, visited: [] });
-    expect(run(state).cats[0]?.hp).toBe(72 - 5 * fights);
+    expect(run(state).cats[0]?.hp).toBe(78 - 5 * fights);
     expect(run(state).deck).toEqual(run(begin).deck);
     expect(treasure).toBe(50);
     expect(run(state).map).not.toEqual(run(begin).map);

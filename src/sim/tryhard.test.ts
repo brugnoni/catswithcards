@@ -122,8 +122,8 @@ describe('tryhard deck decisions', () => {
     ...base,
     run: {
       ...base.run!,
-      // A badly hurt party with a thin deck, so the deck decides the elites and the boss (a quarter HP: the buffed White Paw Tap wins the lookahead at half).
-      cats: base.run!.cats.map((cat) => ({ ...cat, hp: Math.ceil(cat.maxHp / 4) })),
+      // A badly hurt party with a thin deck, so the deck decides the elites and the boss (a fifth of HP: with more, the lookahead wins without the card).
+      cats: base.run!.cats.map((cat) => ({ ...cat, hp: Math.ceil(cat.maxHp / 5) })),
       deck: base.run!.deck.slice(0, 8),
       map: [[{ kind: 'fight', next: [] } as MapNode]],
       position: { floor: 1, column: 0 },
