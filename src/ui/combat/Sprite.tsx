@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import type { Color } from '../../engine/types';
 
 interface Props {
   /** Path under `public/art/`, without extension. */
@@ -24,5 +25,24 @@ export function Sprite({ art, label, tone = 'enemy', size }: Props) {
       alt=""
       onError={() => setMissing(true)}
     />
+  );
+}
+
+/** A cat with the hat and collar turned on. */
+export function CatSprite({
+  color,
+  label,
+  cosmetics,
+}: {
+  color: Color;
+  label: string;
+  cosmetics: readonly string[];
+}) {
+  return (
+    <span className="cat-figure">
+      <Sprite art={`cats/${color}`} label={label} tone={color} />
+      {cosmetics.includes(`${color}Hat`) && <span className={`hat ${color}`} aria-hidden />}
+      {cosmetics.includes('goldenCollar') && <span className="collar" aria-hidden />}
+    </span>
   );
 }

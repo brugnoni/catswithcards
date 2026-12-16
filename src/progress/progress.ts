@@ -1,6 +1,7 @@
 // Meta progression: pure functions from a profile and a game state to a new profile.
 
 import { ACHIEVEMENTS } from '../content/achievements';
+import { COSMETICS, type CosmeticDef } from '../content/cosmetics';
 import { MAX_MISCHIEF } from '../engine/mischief';
 import type { GameState } from '../engine/state';
 import type { UnlockDef } from '../engine/types';
@@ -61,6 +62,22 @@ export const buyUnlock = (profile: Profile, unlock: UnlockDef): Profile =>
   profile.unlocks.includes(unlock.id) || profile.fish < unlock.price
     ? profile
     : { ...profile, fish: profile.fish - unlock.price, unlocks: [...profile.unlocks, unlock.id] };
+
+export const unlockedCosmetic = (profile: Profile, cosmetic: CosmeticDef) =>
+  profile.achievements.includes(cosmetic.achievement);
+
+/** Turns a cosmetic on or off. A locked one changes nothing; a card back replaces the one in use. */
+export function toggleCosmetic(profile: Profile, id: string): Profile {
+  const cosmetic = COSMETICS.find((c) => c.id === id);
+  if (!cosmetic || !unlockedCosmetic(profile, cosmetic)) return profile;
+  const on = profile.cosmetics.includes(id);
+  const kept = profile.cosmetics.filter(
+    (other) =>
+      other !== id &&
+      (cosmetic.slot !== 'back' || COSMETICS.find((c) => c.id === other)?.slot !== 'back'),
+  );
+  return { ...profile, cosmetics: on ? kept : [...kept, id] };
+}
 
 /** The colors won with so far: the profile's, plus the party if `after` is the moment its Run was won. */
 const colorsWonWith = (profile: Profile, before: GameState, after: GameState) => {

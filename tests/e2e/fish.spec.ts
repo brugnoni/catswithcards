@@ -35,6 +35,7 @@ test('a lost Run pays Fish once, and reloading does not pay again', async ({ pag
               achievements: [],
               wonWith: [],
               seenEvents: [],
+              cosmetics: [],
             },
           }),
         );
@@ -78,6 +79,7 @@ test('abandoning a Run pays like a loss, once', async ({ page }) => {
             achievements: [],
             wonWith: [],
             seenEvents: [],
+            cosmetics: [],
           },
         }),
       );

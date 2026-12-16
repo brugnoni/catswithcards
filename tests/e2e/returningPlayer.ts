@@ -19,6 +19,7 @@ export const returningPlayer = (page: Page) =>
             achievements: [],
             wonWith: [],
             seenEvents: [],
+            cosmetics: [],
           },
         }),
       );

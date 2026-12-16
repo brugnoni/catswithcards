@@ -29,10 +29,12 @@ export function CombatScreen({
   fight,
   dispatch,
   t,
+  cosmetics = [],
 }: {
   fight: Fight;
   dispatch: Dispatch<Action>;
   t: T;
+  cosmetics?: readonly string[];
 }) {
   const [selection, setSelection] = useState<Selection | null>(null);
   /** A cat clicked before a support card, which then goes to it instead of its owner. */
@@ -134,6 +136,7 @@ export function CombatScreen({
               key={cat.color}
               cat={cat}
               t={t}
+              cosmetics={cosmetics}
               chosen={
                 selected?.target === 'ally' ? selection?.target === i : marked === i && !selection
               }
@@ -171,6 +174,10 @@ export function CombatScreen({
       <div className="bar">
         <strong>{t('ui.energy', { amount: fight.energy })}</strong>
         <button onClick={() => setPile(pile === 'drawPile' ? null : 'drawPile')}>
+          <span
+            className={`card-back ${cosmetics.find((id) => id.endsWith('Back')) ?? ''}`}
+            aria-hidden
+          />
           {t('ui.drawPile', { count: fight.drawPile.length })}
         </button>
         <button onClick={() => setPile(pile === 'discardPile' ? null : 'discardPile')}>

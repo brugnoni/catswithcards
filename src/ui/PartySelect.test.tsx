@@ -52,3 +52,26 @@ describe('PartySelect Mischief selector', () => {
     expect(html).not.toContain('15% more HP');
   });
 });
+
+describe('PartySelect cosmetics', () => {
+  it('shows each hat on its cat and the collar on every cat', () => {
+    const html = renderToStaticMarkup(
+      <PartySelect
+        t={createT('en')}
+        onStart={() => {}}
+        onCollection={() => {}}
+        party={[]}
+        onChange={() => {}}
+        confirming={false}
+        onConfirming={() => {}}
+        openLevel={0}
+        level={0}
+        onLevel={() => {}}
+        cosmetics={['redHat', 'goldenCollar']}
+      />,
+    );
+    expect(html.match(/class="hat red"/g)).toHaveLength(1);
+    expect(html.match(/class="hat /g)).toHaveLength(1);
+    expect(html.match(/class="collar"/g)).toHaveLength(5);
+  });
+});
