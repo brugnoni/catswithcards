@@ -228,7 +228,7 @@ Local only, stored in the profile. They count from v0.6 on: earlier Runs were no
 
 ### Bots
 
-- **Casual bot:** each turn it plays a lethal card if one exists, blocks when incoming damage on a cat exceeds its block, otherwise plays the highest damage per energy. It answers Scry by discarding curses and cards that cost more than a turn's energy. It picks reward cards by a simple color-and-rarity score, rests below 50 % HP and paths toward fights and campfires.
+- **Casual bot:** each turn it plays a lethal card if one exists; otherwise, in this order: free draw and energy; Grow, Focus and debuffs on the enemies; block when incoming damage on a cat exceeds its block; heal a hurt cat; the highest damage per energy; then whatever else still helps (paid draw, Scry, Thorns, Taunt, Bark). It skips a play that does nothing, or that would make a cat fall from its HP cost, unless it ends the fight. It answers Scry by discarding curses and cards that cost more than a turn's energy. It picks reward cards by a simple color-and-rarity score, rests below 50 % HP and paths toward fights and campfires.
 - **Tryhard bot:** each turn it searches play orders (beam search, fixed node budget) with an evaluation of enemy HP, party HP and block against intents; it answers Scry like the casual bot. It picks rewards, upgrades and removals by evaluating each option with short simulated lookahead. Its budget is fixed so a Run takes seconds.
 
 ### Targets

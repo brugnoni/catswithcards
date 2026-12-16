@@ -1,11 +1,20 @@
 // The casual bot: simple, readable play per docs/SPEC.md §11.
 
 import { apply, type Action } from '../engine/apply';
+import { costOf } from '../engine/combat/effects';
 import { turnEnergy } from '../engine/combat/turn';
 import { cardDef } from '../engine/run/upgrade';
-import type { Fight, FightingState, GameState } from '../engine/state';
+import type { CatState, Fight, FightingState, GameState } from '../engine/state';
 import { price, removalPrice, vendorDiscount } from '../engine/run/vendor';
-import type { CardDef, Color, ContentSet, EventDef, EventOp } from '../engine/types';
+import type {
+  CardDef,
+  Color,
+  ContentSet,
+  Effect,
+  EventDef,
+  EventOp,
+  Status,
+} from '../engine/types';
 import type { Bot } from './runner';
 
 const END_TURN: Action = { type: 'endTurn' };
@@ -44,52 +53,148 @@ export function scryAction(state: GameState, content: ContentSet): Action {
   return { type: 'scry', discard };
 }
 
+/** The order the bot plays in, after lethal: a lower number goes first. */
+const FREE = 1;
+const SETUP = 2;
+const BLOCK = 3;
+const HEAL = 4;
+const DAMAGE = 5;
+const OTHER = 6;
+
+/** The fight before and after one play. */
+interface Play {
+  before: Fight;
+  after: Fight;
+  cost: number;
+  content: ContentSet;
+}
+/** The place in the order when the effect helps right now, else undefined. */
+type Rule = (play: Play) => number | undefined;
+
+const when = (helps: boolean, order: number) => (helps ? order : undefined);
+const enemyHealth = (fight: Fight) => fight.enemies.reduce((total, e) => total + e.hp + e.block, 0);
+const someCat = (play: Play, test: (after: CatState, before: CatState) => boolean) =>
+  play.after.cats.some((cat, i) => cat.hp > 0 && test(cat, play.before.cats[i]!));
+const threatened = (fight: Fight) => {
+  const need = incoming(fight);
+  return fight.cats.findIndex((cat, i) => cat.hp > 0 && need[i]! > cat.block);
+};
+const attacked = (fight: Fight) => incoming(fight).some((damage) => damage > 0);
+
+const damages: Rule = ({ before, after }) => when(enemyHealth(after) < enemyHealth(before), DAMAGE);
+const blocks: Rule = ({ before }) => when(threatened(before) >= 0, BLOCK);
+/** A draw or a Recall: the hand ends with more than the other cards it had. */
+const refills: Rule = ({ before, after, cost }) =>
+  // Only a free draw goes first; a paid one waits until the fighting is paid for.
+  when(after.hand.length >= before.hand.length, cost === 0 ? FREE : OTHER);
+/** A status on the enemies that was not there, or grew. */
+const debuffs =
+  (status: Status): Rule =>
+  ({ before, after }) =>
+    when(
+      after.enemies.some(
+        (e, i) =>
+          e.hp > 0 && (e.statuses[status] ?? 0) > (before.enemies[i]!.statuses[status] ?? 0),
+      ),
+      SETUP,
+    );
+/** It costs the owner something, so it is never the reason to play a card. */
+const costs: Rule = () => undefined;
+
+/** One rule per effect; a new effect or status does not type-check without one. */
+export const RULES: Record<Exclude<Effect['op'], 'applyStatus'> | Status, Rule> = {
+  damage: damages,
+  moonBurst: damages,
+  fester: damages,
+  block: blocks,
+  moonVeil: blocks,
+  heal: (play) =>
+    when(
+      someCat(play, (cat, old) => cat.hp > old.hp),
+      HEAL,
+    ),
+  draw: refills,
+  recall: refills,
+  gainEnergy: ({ before, after, cost, content }) => {
+    // Worth it only if the other cards cost more than the energy left without the gain.
+    const wanted = before.hand.reduce((total, id) => {
+      const card = cardDef(content, id);
+      return card.type === 'curse' ? total : total + card.cost;
+    }, -cost);
+    return when(after.energy > before.energy - cost && wanted > before.energy - cost, FREE);
+  },
+  focus: ({ before, content }) =>
+    when(before.hand.filter((id) => cardDef(content, id).cost > 0).length > 1, SETUP),
+  scry: ({ after }) => when(after.scry !== null, OTHER),
+  delay: debuffs('delay'),
+  weak: debuffs('weak'),
+  exposed: debuffs('exposed'),
+  poison: debuffs('poison'),
+  scorch: debuffs('scorch'),
+  grow: () => SETUP,
+  regen: ({ before }) =>
+    when(
+      before.cats.some((cat) => cat.hp > 0 && cat.hp < cat.maxHp) || threatened(before) >= 0,
+      HEAL,
+    ),
+  thorns: ({ before }) => when(attacked(before), OTHER),
+  taunt: ({ before }) => when(attacked(before) && standing(before.cats).length > 1, OTHER),
+  bark: (play) =>
+    when(
+      someCat(play, (cat, old) => cat.block > 0 && !old.statuses.bark),
+      OTHER,
+    ),
+  strength: costs,
+  enraged: costs,
+  selfDamage: costs,
+  sacrifice: costs,
+  discard: costs,
+};
+
 function fightAction(state: GameState, content: ContentSet): Action {
   const fight = state.fight!;
   if (fight.scry) return scryAction(state, content);
-  const cards = fight.hand.map((id, handIndex) => ({ handIndex, card: cardDef(content, id) }));
   const alive = standing(fight.enemies).length;
-  const lives = (s: GameState) => standing(s.fight!.enemies).length;
+  const exposed = threatened(fight);
+  const others = fight.hand.length - 1;
 
-  const lethal: Action[] = [];
-  for (const { handIndex, card } of cards) {
-    if (sum(card, 'damage', fight.hand.length - 1) === 0) continue;
-    const targets = card.target === 'enemy' ? standing(fight.enemies) : [undefined];
+  let choice: { action: Action; order: number; value: number } | undefined;
+  for (const [handIndex, id] of fight.hand.entries()) {
+    const card = cardDef(content, id);
+    const targets =
+      card.target === 'enemy'
+        ? standing(fight.enemies)
+        : card.target === 'ally' && exposed >= 0
+          ? [exposed, undefined]
+          : [undefined];
     for (const target of targets) {
       const action: Action = { type: 'playCard', handIndex, target };
       const next = apply(state, action, content);
-      if (next !== state && lives(next) < alive) lethal.push(action);
+      if (next === state) continue;
+      const after = next.fight!;
+      // Never pay HP with a cat's life, unless the play ends the fight.
+      const fells = after.cats.some((cat, i) => cat.hp <= 0 && fight.cats[i]!.hp > 0);
+      if (fells && after.outcome !== 'won') continue;
+      if (standing(after.enemies).length < alive) return action;
+      const play = { before: fight, after, cost: costOf(fight, card), content };
+      const orders = card.effects.flatMap(
+        (e) => RULES[e.op === 'applyStatus' ? e.status : e.op](play) ?? [],
+      );
+      if (orders.length === 0) continue;
+      const order = Math.min(...orders);
+      const amount =
+        order === DAMAGE
+          ? sum(card, 'damage', others)
+          : order === BLOCK
+            ? sum(card, 'block', others)
+            : 0;
+      const value = perEnergy(card, amount);
+      // The first card and target win a tie, so enemies fall one at a time.
+      if (!choice || order < choice.order || (order === choice.order && value > choice.value))
+        choice = { action, order, value };
     }
   }
-  if (lethal[0]) return lethal[0];
-
-  const need = incoming(fight);
-  const exposed = fight.cats.findIndex((cat, i) => cat.hp > 0 && need[i]! > cat.block);
-  const others = fight.hand.length - 1;
-  const ranked = (op: 'damage' | 'block') =>
-    cards
-      .filter(({ card }) => sum(card, op, others) > 0)
-      .sort(
-        (a, b) =>
-          perEnergy(b.card, sum(b.card, op, others)) - perEnergy(a.card, sum(a.card, op, others)),
-      );
-  const blockers = exposed < 0 ? [] : ranked('block');
-  const attackers = ranked('damage');
-  // Recall is worth playing whenever the discard pile has something to bring back.
-  const recallers =
-    fight.discardPile.length === 0
-      ? []
-      : cards.filter(({ card }) => card.effects.some((e) => e.op === 'recall'));
-  for (const { handIndex, card } of [...blockers, ...attackers, ...recallers]) {
-    // An ally card is aimed at the cat in danger; the rest use the default target.
-    const target =
-      blockers.some((b) => b.handIndex === handIndex) && card.target === 'ally'
-        ? exposed
-        : undefined;
-    const action: Action = { type: 'playCard', handIndex, target };
-    if (apply(state, action, content) !== state) return action;
-  }
-  return END_TURN;
+  return choice?.action ?? END_TURN;
 }
 
 const RARITY_SCORE = { basic: 0, common: 1, uncommon: 2, rare: 3 };
