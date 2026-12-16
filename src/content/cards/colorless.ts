@@ -1,5 +1,5 @@
 import type { CardDef } from '../../engine/types';
-import { block, damage, discard, draw, heal, status, withUpgrade } from './card';
+import { block, damage, discard, draw, heal, recall, scry, status, withUpgrade } from './card';
 
 /** A colorless card; the type follows the effects, like `card()` does for colored ones. */
 const plain = (
@@ -50,6 +50,37 @@ const base: readonly CardDef[] = [
   plain('colorless.hiss', 'uncommon', 1, 'allEnemies', [status('weak', 1)], ['debuff']),
   plain('colorless.bigStretch', 'uncommon', 2, 'allAllies', [block(6)], ['block'], ['exhaust']),
   plain('colorless.ninthLife', 'rare', 2, 'ally', [heal(12)], ['heal'], ['exhaust']),
+  plain('colorless.hairball', 'common', 1, 'enemy', [status('poison', 4)], ['debuff'], ['poison']),
+  plain('colorless.puffUp', 'common', 1, 'ally', [status('thorns', 3)], ['block']),
+  plain('colorless.curiosity', 'common', 0, 'none', [scry(3), draw(1)], ['draw'], ['scry']),
+  plain('colorless.swipe', 'common', 1, 'allEnemies', [damage(3)], ['damage']),
+  plain(
+    'colorless.catCall',
+    'uncommon',
+    1,
+    'ally',
+    [block(4), status('taunt', 1)],
+    ['block'],
+    ['taunt'],
+  ),
+  plain(
+    'colorless.sunbeamNap',
+    'uncommon',
+    1,
+    'allAllies',
+    [status('regen', 2)],
+    ['heal'],
+    ['regen', 'exhaust'],
+  ),
+  plain('colorless.secondWind', 'uncommon', 1, 'none', [recall(1)], ['draw'], ['exhaust']),
+  plain(
+    'colorless.pounce',
+    'rare',
+    2,
+    'enemy',
+    [damage(14), status('exposed', 2)],
+    ['damage', 'debuff'],
+  ),
 ];
 
 export const colorless = base.map(withUpgrade);

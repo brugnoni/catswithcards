@@ -308,3 +308,11 @@ Content tickets add a prompt for each card they create.
 | `cards/colorless.hiss`           | `a cat with an arched back and bristling fur hissing`                                  |
 | `cards/colorless.bigStretch`     | `a cat in a long full-body stretch in a sunbeam`                                       |
 | `cards/colorless.ninthLife`      | `a golden glowing ninth heart-shaped light rising over a cat`                          |
+| `cards/colorless.hairball`       | `a hairball coughed onto a rug by a queasy cat`                                        |
+| `cards/colorless.puffUp`         | `a cat puffed up to twice its size with every hair on end`                             |
+| `cards/colorless.curiosity`     | `a wide-eyed cat peeking around a corner at a mysterious glowing object`|
+| `cards/colorless.swipe`          | `a cat paw sweeping a wide arc of claw marks through the air`                          |
+| `cards/colorless.catCall`       | `a cat on a fence meowing loudly with sound waves, other cats turning to look`|
+| `cards/colorless.sunbeamNap`     | `a cat asleep in a sunbeam with soft golden light motes`                               |
+| `cards/colorless.secondWind`    | `a cat resting briefly mid-run, breathing deep, a swirl of wind around it`|
+| `cards/colorless.pounce`         | `a cat mid-leap with claws out, shadow stretching below`                               |

@@ -57,7 +57,7 @@ Each color's pool has 25 cards at v1.0 (20 at start, 5 unlockable): 12 common, 9
 
 - **Card owner.** A card belongs to the cat of its color. Support cards (block, heal, buffs) may target any cat and default to the owner: one click plays it on the owner; `Tab` or a click on another cat changes the target.
 - **Multicolor cards**: 1 per color pair in v0.5, 2 per pair (20) at v1.0. Ids are `multi.<name>`. Offered only when both colors are in the party, at the odds in §5, playable only while both cats stand. The first color owns the card and pays its HP costs.
-- **Colorless cards** (~20 by v1.0, 12 in v0.5): offered to every party. Never unplayable because of a fall. An HP cost is paid by a cat the player picks.
+- **Colorless cards** (20: 12 common, 6 uncommon, 2 rare): offered to every party. Never unplayable because of a fall. An HP cost is paid by a cat the player picks. Added in v0.7 (numbers *(tune)*): Hairball (1, Poison 4), Puff Up (1, Thorns 3), Curiosity (0, Scry 3, draw 1), Swipe (1, 3 damage to all enemies), Cat Call (1, 4 block and Taunt), Sunbeam Nap (1, every cat Regen 2, Exhaust), Second Wind (1, Recall 1, Exhaust), Pounce (2, 14 damage, Exposed 2; rare).
 - **Sphynx:** the colorless pool's mascot. As a party member it is an unlock after v1.0 and out of scope here.
 
 ## 4. Combat
