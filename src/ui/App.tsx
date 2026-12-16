@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
+import { createAudio, listenForGesture, type Channel } from '../audio/audio';
 import type { Color } from '../engine/types';
 import { createT, detectLanguage, type Lang } from '../i18n/t';
 import {
@@ -76,6 +77,16 @@ export function App() {
   const changeLanguage = (language: Lang) => {
     setLang(language);
     setProfile((prev) => ({ ...prev, settings: { ...prev.settings, language } }));
+  };
+  const [audio] = useState(() => createAudio(loaded));
+  useEffect(() => listenForGesture(audio), [audio]);
+  const changeVolume = (channel: Channel, value: number) => {
+    audio.setVolume(channel, value);
+    setProfile((prev) => ({ ...prev, volume: { ...prev.volume, [channel]: value } }));
+  };
+  const changeMuted = (muted: boolean) => {
+    audio.setMuted(muted);
+    setProfile((prev) => ({ ...prev, muted }));
   };
   const [settings, setSettings] = useState(false);
   const [collection, setCollection] = useState(false);
@@ -218,6 +229,9 @@ export function App() {
           t={t}
           fish={profile.fish}
           hasRun={!!run && !run.outcome}
+          audio={profile}
+          onVolume={changeVolume}
+          onMuted={changeMuted}
           onChange={changeLanguage}
           onExport={() => downloadSave(exportSave(profile, storage && loadRun(storage)))}
           onImport={(file) => {
