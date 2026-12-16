@@ -11,8 +11,16 @@ export const PROFILE_KEY = 'cwc:profile';
 /** The part of `Storage` the game uses, so tests need no browser. */
 export type SaveStorage = Pick<Storage, 'getItem' | 'setItem' | 'removeItem'>;
 
+/** Volumes 0..1 of the master, music and effects channels, and the mute switch. */
+export const DEFAULT_AUDIO = {
+  volume: { master: 0.8, music: 0.5, effects: 0.8 },
+  muted: false,
+};
+
 export interface Profile {
   settings: { language?: 'en' | 'es' };
+  volume: typeof DEFAULT_AUDIO.volume;
+  muted: boolean;
   /** Set once any Run has ended, won or lost; old profiles lack it, which means not yet. */
   finishedRun?: boolean;
   /** The currency Runs pay; see `src/progress`. */
@@ -114,6 +122,18 @@ const isProfile = (value: unknown): value is Profile =>
   [undefined, true, false].includes(value.finishedRun as boolean | undefined) &&
   [undefined, 'en', 'es'].includes(value.settings.language as string | undefined);
 
+/** A volume that is missing or not a number from 0 to 1 gets its default, so a bad file never costs the progress. */
+function withAudio(profile: Profile): Profile {
+  const saved: Record<string, unknown> = isObject(profile.volume) ? profile.volume : {};
+  const volume = { ...DEFAULT_AUDIO.volume };
+  for (const channel of Object.keys(volume) as (keyof typeof volume)[]) {
+    const value = saved[channel];
+    if (isNumber(value) && (value as number) >= 0 && (value as number) <= 1)
+      volume[channel] = value as number;
+  }
+  return { ...profile, volume, muted: profile.muted === true };
+}
+
 /** Reads a save, migrates it to the current version and checks its shape. */
 function load<T>(storage: SaveStorage, key: string, field: string, valid: (v: unknown) => v is T) {
   try {
@@ -140,8 +160,10 @@ export const loadRun = (storage: SaveStorage): GameState | null =>
 export const saveProfile = (storage: SaveStorage, profile: Profile) =>
   write(storage, PROFILE_KEY, 'profile', profile);
 
-export const loadProfile = (storage: SaveStorage): Profile | null =>
-  load(storage, PROFILE_KEY, 'profile', isProfile);
+export function loadProfile(storage: SaveStorage): Profile | null {
+  const profile = load(storage, PROFILE_KEY, 'profile', isProfile);
+  return profile && withAudio(profile);
+}
 
 /** The whole save as one file: the profile and the active Run, if any. */
 export interface SaveFile {
@@ -158,8 +180,8 @@ export function parseSave(text: string): SaveFile | null {
     const save = migrate(JSON.parse(text));
     if (!save || !isProfile(save.profile)) return null;
     if (save.state === null || save.state === undefined)
-      return { profile: save.profile, state: null };
-    return isGameState(save.state) ? { profile: save.profile, state: save.state } : null;
+      return { profile: withAudio(save.profile), state: null };
+    return isGameState(save.state) ? { profile: withAudio(save.profile), state: save.state } : null;
   } catch {
     return null;
   }

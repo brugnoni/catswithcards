@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { content } from '../content';
 import { apply } from '../engine/apply';
 import { createGame, type GameState, type Run } from '../engine/state';
-import type { Profile } from '../save/save';
+import { DEFAULT_AUDIO, type Profile } from '../save/save';
 import { buyUnlock, openedLevel, payout, payRun } from './progress';
 
 const profile: Profile = {
@@ -15,6 +15,7 @@ const profile: Profile = {
   wonWith: [],
   seenEvents: [],
   cosmetics: [],
+  ...DEFAULT_AUDIO,
 };
 const base = apply(createGame('p'), { type: 'startRun', party: ['white'], seed: 'p' }, content);
 const game = (run: Partial<Run>): GameState => ({ ...base, run: { ...base.run!, ...run } });
@@ -40,6 +41,7 @@ describe('payRun', () => {
       wonWith: [],
       seenEvents: [],
       cosmetics: [],
+      ...DEFAULT_AUDIO,
     });
   });
 

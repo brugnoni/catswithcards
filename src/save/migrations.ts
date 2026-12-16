@@ -1,7 +1,7 @@
 // Upgrades old saves one version at a time.
 
 /** The version every new save carries. Raise it with a migration whenever the saved shape changes. */
-export const SAVE_VERSION = 11;
+export const SAVE_VERSION = 12;
 
 export interface Envelope {
   version: number;
@@ -91,6 +91,12 @@ const MIGRATIONS: Steps = {
   10: (save) => {
     const { profile } = save as { profile?: object };
     return profile ? { ...save, profile: { ...profile, cosmetics: [] } } : save;
+  },
+  // 12: the profile gained `volume` and `muted`.
+  11: (save) => {
+    const { profile } = save as { profile?: object };
+    const volume = { master: 0.8, music: 0.5, effects: 0.8 };
+    return profile ? { ...save, profile: { ...profile, volume, muted: false } } : save;
   },
 };
 
