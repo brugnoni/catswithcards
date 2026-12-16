@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { createAudio, listenForGesture, type Channel } from '../audio/audio';
+import { createMusic } from '../audio/music';
 import { createSfx } from '../audio/sfx';
 import type { Color } from '../engine/types';
 import { createT, detectLanguage, type Lang } from '../i18n/t';
@@ -83,6 +84,7 @@ export function App() {
   const [audio] = useState(() => createAudio(loaded));
   useEffect(() => listenForGesture(audio), [audio]);
   const [sfx] = useState(() => createSfx(audio));
+  const [music] = useState(() => createMusic(audio));
   useEffect(() => {
     const click = (event: MouseEvent) => {
       if (event.target instanceof Element && event.target.closest('button')) sfx.play('click');
@@ -175,6 +177,12 @@ export function App() {
     setMenu(false);
     setConfirming(false);
   };
+
+  const inBoss =
+    !!run?.inNode && run.map[run.position!.floor - 1]![run.position!.column]!.kind === 'boss';
+  useEffect(() => {
+    music.play(fighting && !menu ? (inBoss ? 'boss' : 'fight') : 'map');
+  }, [music, fighting, menu, inBoss]);
 
   const screen = () => {
     if (!run || (run.outcome && again) || menu)

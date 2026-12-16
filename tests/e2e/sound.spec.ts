@@ -36,3 +36,24 @@ test('actions make sounds and reloading a saved fight makes none', async ({ page
   // Only the click on "Continue Run" may sound; the saved fight itself makes nothing.
   expect(await sounds(page)).toBeLessThanOrEqual(1);
 });
+
+test('a Run starts with music enabled and the page raises no console errors', async ({ page }) => {
+  const errors: string[] = [];
+  page.on('pageerror', (error) => errors.push(error.message));
+  // The browser asks for /favicon.ico on its own; the app ships none.
+  page.on(
+    'console',
+    (message) =>
+      message.type() === 'error' &&
+      !message.location().url.endsWith('/favicon.ico') &&
+      errors.push(message.text()),
+  );
+  await returningPlayer(page);
+  await page.goto('./?seed=music');
+  await page.getByRole('button', { name: /white cat/i }).click();
+  await page.getByRole('button', { name: 'Start' }).click();
+  await page.locator('.node:not([disabled])').first().click();
+  await expect(page.locator('.hand')).toBeVisible();
+  await page.waitForTimeout(500);
+  expect(errors).toEqual([]);
+});
