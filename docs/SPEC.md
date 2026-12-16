@@ -171,9 +171,9 @@ Each level adds its modifier and keeps all lower ones *(tune)*. The balance pass
 | Level | Modifier |
 |---|---|
 | 1 | +1 elite per act |
-| 2 | Common enemies deal +10 % damage |
+| 2 | Common enemies deal +15 % damage |
 | 3 | Fallen cats revive only at a campfire (Rest) |
-| 4 | Elites and bosses have +15 % HP |
+| 4 | Elites and bosses have +20 % HP |
 | 5 | Rest heals 20 % instead of 30 % |
 | 6 | Each Run starts with a Hairball curse card in the deck |
 | 7 | Gold rewards −25 % |

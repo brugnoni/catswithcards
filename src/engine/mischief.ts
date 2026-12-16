@@ -5,14 +5,14 @@
 export const MAX_MISCHIEF = 10;
 
 /** Percent of extra damage common enemies deal, from level 2. */
-export const extraDamage = (level: number) => (level >= 2 ? 10 : 0);
+export const extraDamage = (level: number) => (level >= 2 ? 15 : 0);
 
 /** From level 3 a fallen cat stays down until a campfire Rest. */
 export const revivesAfterFight = (level: number) => level < 3;
 
-/** An elite or boss has 15 % more HP from level 4; the act 3 boss another 25 % from level 10. */
+/** An elite or boss has 20 % more HP from level 4; the act 3 boss another 25 % from level 10. */
 export function scaleHp(hp: number, level: number, kind: 'fight' | 'elite' | 'boss', act = 1) {
-  const tough = level >= 4 && kind !== 'fight' ? Math.ceil((hp * 115) / 100) : hp;
+  const tough = level >= 4 && kind !== 'fight' ? Math.ceil((hp * 120) / 100) : hp;
   return level >= 10 && kind === 'boss' && act === 3 ? Math.ceil((tough * 125) / 100) : tough;
 }
 
