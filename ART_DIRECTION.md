@@ -65,6 +65,22 @@ Only these colors. Mapping an image to the palette is the last step before savin
 | `cats/green`  | `a calico chibi cat herbalist facing right, leaf-green apron, small satchel of herbs, sprout on its head, full body`                 |
 | `cats/sphynx` | `a hairless pink-grey sphynx chibi cat facing right, brass goggles and a tool belt with small gadgets, curious pose, full body`      |
 
+### Cosmetics
+
+Hats and collar are 48×48 overlays; card backs use the card art size.
+
+| Asset                    | Prompt                                                   |
+| ------------------------ | -------------------------------------------------------- |
+| `cosmetics/whiteHat`     | `a small gold-trimmed knight helmet with a white plume`  |
+| `cosmetics/blueHat`      | `a deep blue pointed mystic hat with a crescent moon`    |
+| `cosmetics/blackHat`     | `a violet-black rogue hood with two ear holes`           |
+| `cosmetics/redHat`       | `a red knotted bandana cap with a small flame emblem`    |
+| `cosmetics/greenHat`     | `a woven leaf cap with a tiny sprout`                    |
+| `cosmetics/goldenCollar` | `a golden cat collar with a round bell`                  |
+| `cosmetics/litterBack`   | `a card back with three curled-up kittens in a basket`   |
+| `cosmetics/rainbowBack`  | `a card back with a five-color paw print wheel`          |
+| `cosmetics/mischiefBack` | `a card back with a grinning cat and a tipped-over vase` |
+
 ### Act 1 enemies
 
 | Asset                | Prompt                                                                                     |

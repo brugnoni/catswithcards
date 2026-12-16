@@ -1,5 +1,7 @@
 import { useState } from 'react';
 import { ACHIEVEMENTS } from '../content/achievements';
+import { COSMETICS } from '../content/cosmetics';
+import { unlockedCosmetic } from '../progress/progress';
 import { content } from '../content';
 import { cardText } from './cardText';
 import type { UnlockDef } from '../engine/types';
@@ -11,11 +13,12 @@ interface Props {
   t: T;
   onBuy: (unlock: UnlockDef) => void;
   onClose: () => void;
+  onToggle: (cosmetic: string) => void;
 }
 
-/** The Collection. Unlocks and Achievements so far; Cosmetics come later. */
-export function CollectionScreen({ profile, t, onBuy, onClose }: Props) {
-  const [tab, setTab] = useState<'unlocks' | 'achievements'>('unlocks');
+/** The Collection: Unlocks, Achievements and Cosmetics. */
+export function CollectionScreen({ profile, t, onBuy, onClose, onToggle }: Props) {
+  const [tab, setTab] = useState<'unlocks' | 'achievements' | 'cosmetics'>('unlocks');
   return (
     <main className="node-screen">
       <h2>{t('ui.collection')}</h2>
@@ -27,8 +30,35 @@ export function CollectionScreen({ profile, t, onBuy, onClose }: Props) {
         <button aria-pressed={tab === 'achievements'} onClick={() => setTab('achievements')}>
           {t('ui.achievementsTab')}
         </button>
+        <button aria-pressed={tab === 'cosmetics'} onClick={() => setTab('cosmetics')}>
+          {t('ui.cosmeticsTab')}
+        </button>
       </div>
-      {tab === 'achievements' ? (
+      {tab === 'cosmetics' ? (
+        <ul>
+          {COSMETICS.map((cosmetic) => (
+            <li key={cosmetic.id}>
+              <h3>{t(`cosmetic.${cosmetic.id}`)}</h3>
+              <p>
+                {t(`achievement.${cosmetic.achievement}.name`)}:{' '}
+                {t(`achievement.${cosmetic.achievement}.condition`)}
+              </p>
+              {unlockedCosmetic(profile, cosmetic) ? (
+                <button
+                  aria-pressed={profile.cosmetics.includes(cosmetic.id)}
+                  onClick={() => onToggle(cosmetic.id)}
+                >
+                  {profile.cosmetics.includes(cosmetic.id)
+                    ? t('ui.cosmeticOn')
+                    : t('ui.cosmeticOff')}
+                </button>
+              ) : (
+                <p>{t('ui.locked')}</p>
+              )}
+            </li>
+          ))}
+        </ul>
+      ) : tab === 'achievements' ? (
         <ul>
           {ACHIEVEMENTS.map(({ id }) => (
             <li key={id}>

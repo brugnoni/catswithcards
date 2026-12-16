@@ -1,7 +1,7 @@
 import { content } from '../content';
 import { MAX_MISCHIEF } from '../engine/mischief';
 import type { Color } from '../engine/types';
-import { Sprite } from './combat/Sprite';
+import { CatSprite } from './combat/Sprite';
 import type { T } from './run/DeckView';
 
 interface Props {
@@ -22,6 +22,7 @@ interface Props {
   openLevel: number;
   level: number;
   onLevel: (level: number) => void;
+  cosmetics?: readonly string[];
 }
 
 export function PartySelect({
@@ -37,6 +38,7 @@ export function PartySelect({
   openLevel,
   level,
   onLevel,
+  cosmetics = [],
 }: Props) {
   const toggle = (color: Color) =>
     onChange(party.includes(color) ? party.filter((c) => c !== color) : [...party, color]);
@@ -51,7 +53,7 @@ export function PartySelect({
             disabled={party.length === 3 && !party.includes(color)}
             onClick={() => toggle(color)}
           >
-            <Sprite art={`cats/${color}`} label={t(`cat.${color}.name`)} tone={color} />
+            <CatSprite color={color} label={t(`cat.${color}.name`)} cosmetics={cosmetics} />
             {t(`cat.${color}.name`)}
             {suggesting && color === 'white' && <small> {t('ui.suggested')}</small>}
           </button>

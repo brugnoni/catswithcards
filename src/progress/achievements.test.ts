@@ -1,5 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { ACHIEVEMENTS } from '../content/achievements';
+import { COSMETICS } from '../content/cosmetics';
+import { toggleCosmetic } from './progress';
 import { content } from '../content';
 import { apply } from '../engine/apply';
 import { createGame, type GameState, type Run } from '../engine/state';
@@ -18,6 +20,7 @@ const profile: Profile = {
   achievements: [],
   wonWith: [],
   seenEvents: [],
+  cosmetics: [],
 };
 const start = (party: Color[]) =>
   apply(createGame('a'), { type: 'startRun', party, seed: 'a' }, content);
@@ -283,5 +286,39 @@ describe('what the engine records for them', () => {
     });
     expect(play(winning(10), [cat('red').basicAttack]).run!.falls).toBe(1);
     expect(play(winning(0), [cat('red').basicAttack]).run!.falls).toBe(0);
+  });
+});
+
+describe('cosmetics', () => {
+  const base = {
+    settings: {},
+    fish: 0,
+    unlocks: [],
+    openLevel: 0,
+    lastLevel: 0,
+    wonWith: [],
+    seenEvents: [],
+    cosmetics: [],
+  };
+
+  it('cannot turn on a locked one, and can once its achievement is earned', () => {
+    const locked = { ...base, achievements: [] };
+    expect(toggleCosmetic(locked, 'whiteHat')).toBe(locked);
+    const earned = { ...base, achievements: ['whiteChampion'] };
+    const on = toggleCosmetic(earned, 'whiteHat');
+    expect(on.cosmetics).toEqual(['whiteHat']);
+    expect(toggleCosmetic(on, 'whiteHat').cosmetics).toEqual([]);
+  });
+
+  it('keeps one card back in use', () => {
+    const profile = { ...base, achievements: ['fullLitter', 'rainbow'] };
+    const next = toggleCosmetic(toggleCosmetic(profile, 'litterBack'), 'rainbowBack');
+    expect(next.cosmetics).toEqual(['rainbowBack']);
+  });
+
+  it('gives every cosmetic an achievement that exists', () => {
+    const ids = ACHIEVEMENTS.map((a) => a.id);
+    expect(COSMETICS.filter((c) => !ids.includes(c.achievement))).toEqual([]);
+    expect(COSMETICS).toHaveLength(9);
   });
 });

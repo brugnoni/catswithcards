@@ -1,6 +1,6 @@
 import type { CatState, Statuses } from '../../engine/state';
 import type { createT } from '../../i18n/t';
-import { Sprite } from './Sprite';
+import { CatSprite } from './Sprite';
 
 export type T = ReturnType<typeof createT>;
 
@@ -44,9 +44,10 @@ interface Props {
   /** Targeted by the selected card, or marked for the next support card. */
   chosen: boolean;
   onClick: () => void;
+  cosmetics?: readonly string[];
 }
 
-export function CatView({ cat, t, threatened, chosen, onClick }: Props) {
+export function CatView({ cat, t, threatened, chosen, onClick, cosmetics = [] }: Props) {
   const name = t(`cat.${cat.color}.name`);
   const fallen = cat.hp <= 0;
   return (
@@ -56,7 +57,7 @@ export function CatView({ cat, t, threatened, chosen, onClick }: Props) {
       onClick={onClick}
       disabled={fallen}
     >
-      <Sprite art={`cats/${cat.color}`} label={name} tone={cat.color} />
+      <CatSprite color={cat.color} label={name} cosmetics={cosmetics} />
       <strong>{name}</strong>
       {fallen ? <span>{t('ui.asleep')}</span> : <Vitals unit={cat} t={t} />}
     </button>

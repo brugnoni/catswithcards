@@ -29,6 +29,8 @@ export interface Profile {
   wonWith: Color[];
   /** Ids of the events any Run met, for Explorer. */
   seenEvents: string[];
+  /** Ids of the cosmetics turned on. */
+  cosmetics: string[];
 }
 
 const isObject = (value: unknown): value is Record<string, unknown> =>
@@ -108,6 +110,7 @@ const isProfile = (value: unknown): value is Profile =>
   isArray(value.achievements, isString) &&
   isArray(value.wonWith, (color) => COLORS.includes(color as Color)) &&
   isArray(value.seenEvents, isString) &&
+  isArray(value.cosmetics, isString) &&
   [undefined, true, false].includes(value.finishedRun as boolean | undefined) &&
   [undefined, 'en', 'es'].includes(value.settings.language as string | undefined);
 

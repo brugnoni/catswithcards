@@ -8,6 +8,7 @@ import {
   openedLevel,
   payout,
   payRun,
+  toggleCosmetic,
 } from '../progress/progress';
 import type { Run } from '../engine/state';
 import {
@@ -59,6 +60,7 @@ export function App() {
         achievements: [],
         wonWith: [],
         seenEvents: [],
+        cosmetics: [],
       },
   );
   const [profile, setProfile] = useState(loaded);
@@ -160,6 +162,7 @@ export function App() {
           openLevel={profile.openLevel}
           level={level}
           onLevel={setLevel}
+          cosmetics={profile.cosmetics}
           confirming={confirming}
           onConfirming={setConfirming}
           onCollection={() => setCollection(true)}
@@ -196,7 +199,11 @@ export function App() {
     if (node === 'event' && !fight) return <EventScreen run={run} dispatch={dispatch} t={t} />;
     if (node === 'treasure') return <TreasureScreen run={run} dispatch={dispatch} t={t} />;
     if (node === 'vendor') return <VendorScreen run={run} dispatch={dispatch} t={t} />;
-    return fight && <CombatScreen fight={fight} dispatch={dispatch} t={t} />;
+    return (
+      fight && (
+        <CombatScreen fight={fight} dispatch={dispatch} t={t} cosmetics={profile.cosmetics} />
+      )
+    );
   };
 
   return (
@@ -225,6 +232,7 @@ export function App() {
           t={t}
           onBuy={(unlock) => setProfile((prev) => buyUnlock(prev, unlock))}
           onClose={() => setCollection(false)}
+          onToggle={(id) => setProfile((prev) => toggleCosmetic(prev, id))}
         />
       ) : (
         screen()

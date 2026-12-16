@@ -136,6 +136,7 @@ describe('run save', () => {
       achievements: [],
       wonWith: [],
       seenEvents: [],
+      cosmetics: [],
     });
   });
 
@@ -153,6 +154,7 @@ describe('run save', () => {
       achievements: [],
       wonWith: [],
       seenEvents: [],
+      cosmetics: [],
     });
   });
 
@@ -189,6 +191,7 @@ describe('run save', () => {
       achievements: [],
       wonWith: [],
       seenEvents: [],
+      cosmetics: [],
     });
   });
 
@@ -201,6 +204,7 @@ describe('run save', () => {
       achievements: [],
       wonWith: [],
       seenEvents: [],
+      cosmetics: [],
     });
   });
 
@@ -237,6 +241,7 @@ describe('run save', () => {
       openLevel: 0,
       lastLevel: 0,
       seenEvents: [],
+      cosmetics: [],
     };
     for (const extra of [
       { achievements: [1], wonWith: [] },
@@ -294,6 +299,7 @@ describe('profile save', () => {
       achievements: [],
       wonWith: [],
       seenEvents: [],
+      cosmetics: [],
     });
     expect(loadProfile(storage)).toEqual({
       settings: { language: 'es' },
@@ -304,6 +310,7 @@ describe('profile save', () => {
       achievements: [],
       wonWith: [],
       seenEvents: [],
+      cosmetics: [],
     });
     saveProfile(storage, {
       settings: {},
@@ -315,6 +322,7 @@ describe('profile save', () => {
       achievements: [],
       wonWith: [],
       seenEvents: [],
+      cosmetics: [],
     });
     expect(loadProfile(storage)).toEqual({
       settings: {},
@@ -326,6 +334,7 @@ describe('profile save', () => {
       achievements: [],
       wonWith: [],
       seenEvents: [],
+      cosmetics: [],
     });
     expect(
       loadProfile(
@@ -342,6 +351,7 @@ describe('profile save', () => {
               achievements: [],
               wonWith: [],
               seenEvents: [],
+              cosmetics: [],
             },
           }),
         }),
@@ -383,6 +393,7 @@ describe('export and import', () => {
     achievements: ['firstPounce'],
     wonWith: ['white' as const],
     seenEvents: [],
+    cosmetics: [],
   };
 
   it('gives the same save after export, clearing and import', () => {
@@ -413,6 +424,7 @@ describe('export and import', () => {
       achievements: [],
       wonWith: [],
       seenEvents: [],
+      cosmetics: [],
     });
   });
 

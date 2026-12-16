@@ -18,6 +18,7 @@ test('buying an unlock takes its Fish and it is still owned after a reload', asy
             achievements: [],
             wonWith: [],
             seenEvents: [],
+            cosmetics: [],
           },
         }),
       );
@@ -56,6 +57,7 @@ test('an unlock that costs too much is disabled and shows its price', async ({ p
           achievements: [],
           wonWith: [],
           seenEvents: [],
+          cosmetics: [],
         },
       }),
     );
@@ -88,6 +90,7 @@ test('the Achievements tab lists all of them with their condition, earned or not
           achievements: ['firstPounce'],
           wonWith: [],
           seenEvents: [],
+          cosmetics: [],
         },
       }),
     );
@@ -102,4 +105,42 @@ test('the Achievements tab lists all of them with their condition, earned or not
   const rainbow = page.getByRole('listitem').filter({ hasText: 'Rainbow' });
   await expect(rainbow).toContainText('Win with every color at least once');
   await expect(rainbow).toContainText('Not earned yet');
+});
+
+test('a hat turned on stays on after a reload', async ({ page }) => {
+  await page.addInitScript((version) => {
+    if (!localStorage.getItem('cwc:profile'))
+      localStorage.setItem(
+        'cwc:profile',
+        JSON.stringify({
+          version,
+          profile: {
+            settings: {},
+            finishedRun: true,
+            fish: 0,
+            unlocks: [],
+            openLevel: 0,
+            lastLevel: 0,
+            achievements: ['whiteChampion'],
+            wonWith: [],
+            seenEvents: [],
+            cosmetics: [],
+          },
+        }),
+      );
+  }, SAVE_VERSION);
+  const hat = async () => {
+    await page.getByRole('button', { name: 'Collection' }).click();
+    await page.getByRole('button', { name: 'Cosmetics' }).click();
+    return page
+      .getByRole('listitem')
+      .filter({ hasText: 'White knight helmet' })
+      .getByRole('button');
+  };
+  await page.goto('./');
+  const toggle = await hat();
+  await toggle.click();
+  await expect(toggle).toHaveAttribute('aria-pressed', 'true');
+  await page.reload();
+  await expect(await hat()).toHaveAttribute('aria-pressed', 'true');
 });

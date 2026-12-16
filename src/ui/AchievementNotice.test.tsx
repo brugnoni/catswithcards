@@ -33,9 +33,16 @@ describe('CollectionScreen', () => {
       achievements: [],
       wonWith: [],
       seenEvents: [],
+      cosmetics: [],
     };
     const html = renderToStaticMarkup(
-      <CollectionScreen profile={profile} t={t} onBuy={() => {}} onClose={() => {}} />,
+      <CollectionScreen
+        profile={profile}
+        t={t}
+        onBuy={() => {}}
+        onToggle={() => {}}
+        onClose={() => {}}
+      />,
     );
     expect(html).toContain('>Unlocks<');
     expect(html).toContain('>Achievements<');
