@@ -136,7 +136,7 @@ Mouse: click a card, then its target if it needs one. Keyboard: `1`–`0` select
 | Multicolor cards | 20 |
 | Colorless cards | ~20 |
 | Enemies | per act 6 common, 3 elites, 2 bosses (one boss drawn per Run): ~33 |
-| Relics | ~30 |
+| Relics | 30 (15 from the start, 15 in the three relic groups) |
 | Events | ~15 |
 
 ## 6. Meta progression
