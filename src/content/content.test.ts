@@ -89,11 +89,11 @@ describe('content', () => {
     for (const id of walk!.events) expect(content.events.some((e) => e.id === id)).toBe(true);
   });
 
-  it('offers 12 colorless cards and none costs HP', () => {
+  it('offers 20 colorless cards and none costs HP', () => {
     const offered = content.cards.filter(
       (card) => card.colors.length === 0 && card.type !== 'curse',
     );
-    expect(offered).toHaveLength(12);
+    expect(offered).toHaveLength(20);
     for (const card of offered)
       expect(
         card.effects.some((e) => e.op === 'selfDamage' || e.op === 'sacrifice'),

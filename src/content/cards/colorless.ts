@@ -50,6 +50,36 @@ const base: readonly CardDef[] = [
   plain('colorless.hiss', 'uncommon', 1, 'allEnemies', [status('weak', 1)], ['debuff']),
   plain('colorless.bigStretch', 'uncommon', 2, 'allAllies', [block(6)], ['block'], ['exhaust']),
   plain('colorless.ninthLife', 'rare', 2, 'ally', [heal(12)], ['heal'], ['exhaust']),
+  plain('colorless.tailWhip', 'common', 1, 'allEnemies', [damage(4)], ['damage']),
+  plain('colorless.pounce', 'common', 2, 'enemy', [damage(11)], ['damage']),
+  plain('colorless.warmLap', 'common', 1, 'ally', [status('regen', 3)], ['heal'], ['regen']),
+  plain('colorless.oldTuna', 'uncommon', 1, 'enemy', [status('poison', 5)], ['debuff'], ['poison']),
+  plain(
+    'colorless.spikedCollar',
+    'uncommon',
+    1,
+    'ally',
+    [block(3), status('thorns', 2)],
+    ['block'],
+  ),
+  plain('colorless.huddle', 'uncommon', 2, 'allAllies', [block(3), heal(3)], ['block', 'heal']),
+  plain(
+    'colorless.stalk',
+    'uncommon',
+    0,
+    'enemy',
+    [damage(2), status('exposed', 1)],
+    ['damage', 'debuff'],
+  ),
+  plain(
+    'colorless.knockItOff',
+    'rare',
+    2,
+    'allEnemies',
+    [damage(9), status('exposed', 1)],
+    ['damage', 'debuff'],
+    ['exhaust'],
+  ),
 ];
 
 export const colorless = base.map(withUpgrade);

@@ -308,3 +308,11 @@ Content tickets add a prompt for each card they create.
 | `cards/colorless.hiss`           | `a cat with an arched back and bristling fur hissing`                                  |
 | `cards/colorless.bigStretch`     | `a cat in a long full-body stretch in a sunbeam`                                       |
 | `cards/colorless.ninthLife`      | `a golden glowing ninth heart-shaped light rising over a cat`                          |
+| `cards/colorless.tailWhip`       | `a cat's fluffy tail sweeping across the frame, knocking over several tiny mice`       |
+| `cards/colorless.pounce`         | `a cat in mid-leap with claws out, shadow stretching below`                            |
+| `cards/colorless.warmLap`        | `a cat curled in a lap with a soft green glow of leaves drifting up`                   |
+| `cards/colorless.oldTuna`        | `an open tuna can with green stink lines rising and a fly circling`                    |
+| `cards/colorless.spikedCollar`   | `a cat wearing a leather collar with small silver spikes`                              |
+| `cards/colorless.huddle`         | `three cats huddled together in a warm ball under a blanket`                           |
+| `cards/colorless.stalk`          | `a crouching cat with wide eyes and a twitching tail creeping through tall grass`      |
+| `cards/colorless.knockItOff`     | `a cat's paw pushing a row of jars and books off a shelf, everything tumbling`         |
