@@ -1,6 +1,7 @@
 import { useState, type Dispatch } from 'react';
 import { content } from '../../content';
 import type { Action } from '../../engine/apply';
+import { restHeal } from '../../engine/run/campfire';
 import { baseId, cardDef } from '../../engine/run/upgrade';
 import type { Run } from '../../engine/state';
 import type { CardId } from '../../engine/types';
@@ -34,7 +35,7 @@ export function CampfireScreen({
       ) : (
         <div className="choices">
           <button autoFocus onClick={() => dispatch({ type: 'campfire', choice: 'rest' })}>
-            {t('ui.rest')}
+            {t('ui.rest', { percent: restHeal(run.mischief, run.relics, content) })}
           </button>
           <button onClick={() => setPicking('upgrade')} disabled={!run.deck.some(canUpgrade)}>
             {t('ui.upgrade')}

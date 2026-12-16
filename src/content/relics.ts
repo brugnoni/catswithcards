@@ -157,4 +157,40 @@ export const relics: readonly RelicDef[] = [
     trigger: 'startOfFight',
     effects: [{ op: 'draw', amount: 3 }],
   },
+  // Cozy Corner
+  {
+    id: 'warmRadiator',
+    rarity: 'common',
+    source: 'elite',
+    trigger: 'startOfFight',
+    effects: [{ op: 'heal', amount: 3 }],
+  },
+  {
+    id: 'milkSaucer',
+    rarity: 'common',
+    source: 'vendor',
+    trigger: 'passive',
+    effects: [{ op: 'restBonus', amount: 15 }],
+  },
+  {
+    id: 'cactusPot',
+    rarity: 'uncommon',
+    source: 'elite',
+    trigger: 'startOfTurn',
+    effects: [{ op: 'applyStatus', status: 'thorns', amount: 2 }],
+  },
+  {
+    id: 'oldSofa',
+    rarity: 'rare',
+    source: 'boss',
+    trigger: 'startOfTurn',
+    effects: [{ op: 'block', amount: 4 }],
+  },
+  {
+    id: 'spareLife',
+    rarity: 'rare',
+    source: 'boss',
+    trigger: 'passive',
+    effects: [{ op: 'standUp', amount: 30 }],
+  },
 ];

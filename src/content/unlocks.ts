@@ -82,6 +82,13 @@ export const unlocks: readonly UnlockDef[] = [
     relics: ['looseChange', 'couponBook', 'windowPerch', 'startingWhistle', 'bottomlessBowl'],
   },
   {
+    id: 'cozyCorner',
+    price: 80,
+    events: [],
+    cards: [],
+    relics: ['warmRadiator', 'milkSaucer', 'cactusPot', 'oldSofa', 'spareLife'],
+  },
+  {
     id: 'multicolorPack',
     price: 80,
     events: [],

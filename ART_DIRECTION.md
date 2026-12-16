@@ -81,6 +81,16 @@ Hats and collar are 48×48 overlays; card backs use the card art size.
 | `cosmetics/rainbowBack`  | `a card back with a five-color paw print wheel`          |
 | `cosmetics/mischiefBack` | `a card back with a grinning cat and a tipped-over vase` |
 
+### Cozy Corner relics
+
+| Asset                | Prompt                                       |
+| -------------------- | -------------------------------------------- |
+| `icons/warmRadiator` | `a small warm radiator with soft heat waves` |
+| `icons/milkSaucer`   | `a shallow saucer of milk`                   |
+| `icons/cactusPot`    | `a round cactus in a clay pot`               |
+| `icons/oldSofa`      | `a sagging patched sofa`                     |
+| `icons/spareLife`    | `a glowing paw print inside a tiny bottle`   |
+
 ### Act 1 enemies
 
 | Asset                | Prompt                                                                                     |
