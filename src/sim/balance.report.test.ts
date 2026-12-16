@@ -3,6 +3,7 @@
 import { writeFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import { content } from '../content';
+import { MAX_MISCHIEF } from '../engine/mischief';
 import type { Color } from '../engine/types';
 import { casual } from './casual';
 import { formatReport, type Sample } from './report';
@@ -18,9 +19,12 @@ const PARTIES: Color[][] = COLORS.flatMap((a, i) => [
     ...COLORS.slice(i + 2 + j).map((c) => [a, b, c]),
   ]),
 ]);
-const BOTS = [
-  { name: 'casual', bot: casual, runs: 200 },
-  { name: 'tryhard', bot: tryhard, runs: 50 },
+const EVERYTHING = content.unlocks.map((unlock) => unlock.id);
+const GROUPS = [
+  { name: 'casual', bot: casual, runs: 100, pool: 'start', mischief: 0 },
+  { name: 'casual', bot: casual, runs: 100, pool: 'all', mischief: 0 },
+  { name: 'tryhard', bot: tryhard, runs: 20, pool: 'all', mischief: 0 },
+  { name: 'tryhard', bot: tryhard, runs: 20, pool: 'all', mischief: MAX_MISCHIEF },
 ] as const;
 const HOUR = 60 * 60 * 1000;
 
@@ -31,15 +35,14 @@ describe.skipIf(import.meta.env.MODE !== 'balance' && process.env.BALANCE !== 'f
       expect(PARTIES).toHaveLength(25);
       const started = performance.now();
       const samples: Sample[] = [];
-      for (const { name, bot, runs } of BOTS) {
+      for (const { name, bot, runs, pool, mischief } of GROUPS) {
+        const unlocks = pool === 'all' ? EVERYTHING : [];
         for (const party of PARTIES) {
           for (let i = 0; i < runs; i++) {
+            // The same seeds in every group, so groups differ only in what they measure.
             const seed = `balance-${name}-${party.join('-')}-${i}`;
-            samples.push({
-              bot: name,
-              party,
-              result: runOnce({ seed, party, bot }, content),
-            });
+            const result = runOnce({ seed, party, bot, unlocks, mischief }, content);
+            samples.push({ bot: name, party, pool, mischief, result });
           }
         }
       }

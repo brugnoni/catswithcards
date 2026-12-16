@@ -23,17 +23,29 @@ export interface RunResult {
   hpLeft: number;
   /** The deck at the end of the Run, for balance reports. */
   deck: readonly string[];
+  relics: readonly string[];
   fights: FightRecord[];
 }
 
 const ACTION_LIMIT = 20_000;
 
 export function runOnce(
-  options: { seed: string; party: readonly Color[]; bot: Bot; mischief?: number },
+  options: {
+    seed: string;
+    party: readonly Color[];
+    bot: Bot;
+    mischief?: number;
+    /** The unlocks owned; everything when left out. */
+    unlocks?: readonly string[];
+  },
   content: ContentSet,
 ): RunResult {
-  const { seed, party, bot, mischief } = options;
-  let state = apply(createGame(seed), { type: 'startRun', party, seed, mischief }, content);
+  const { seed, party, bot, mischief, unlocks } = options;
+  let state = apply(
+    createGame(seed),
+    { type: 'startRun', party, seed, mischief, unlocks },
+    content,
+  );
   const fights: FightRecord[] = [];
   let current: FightRecord | null = null;
 
@@ -69,6 +81,7 @@ export function runOnce(
     won: run.outcome === 'won',
     floorReached: run.position?.floor ?? 0,
     deck: run.deck,
+    relics: run.relics,
     hpLeft: run.cats.reduce((sum, cat) => sum + cat.hp, 0),
     fights,
   };
