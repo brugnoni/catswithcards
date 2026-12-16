@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { createAudio, listenForGesture, type Channel } from '../audio/audio';
+import { createSfx } from '../audio/sfx';
 import type { Color } from '../engine/types';
 import { createT, detectLanguage, type Lang } from '../i18n/t';
 import {
@@ -28,6 +29,7 @@ import './combat/combat.css';
 import { MapScreen } from './map/MapScreen';
 import { PartySelect } from './PartySelect';
 import { Settings } from './Settings';
+import { soundsFor } from './sounds';
 import { Result } from './Result';
 import { CampfireScreen } from './run/CampfireScreen';
 import { RelicBar } from './run/RelicBar';
@@ -80,6 +82,14 @@ export function App() {
   };
   const [audio] = useState(() => createAudio(loaded));
   useEffect(() => listenForGesture(audio), [audio]);
+  const [sfx] = useState(() => createSfx(audio));
+  useEffect(() => {
+    const click = (event: MouseEvent) => {
+      if (event.target instanceof Element && event.target.closest('button')) sfx.play('click');
+    };
+    document.addEventListener('click', click);
+    return () => document.removeEventListener('click', click);
+  }, [sfx]);
   const changeVolume = (channel: Channel, value: number) => {
     audio.setVolume(channel, value);
     setProfile((prev) => ({ ...prev, volume: { ...prev.volume, [channel]: value } }));
@@ -111,12 +121,14 @@ export function App() {
     previous.current = game;
     if (before === game) return;
     const ids = newAchievements(profile, before, game);
+    for (const sound of soundsFor(before, game)) sfx.play(sound);
     if (ids.length > 0) {
+      sfx.play('achievement');
       dispatch({ type: 'earned', ids });
       setNotices((queue) => [...queue, ...ids]);
     }
     setProfile((prev) => earn(prev, before, game));
-  }, [game, profile, dispatch]);
+  }, [game, profile, dispatch, sfx]);
   // Layout effect: the end screen never paints the Fish total from before the payment.
   useLayoutEffect(() => {
     if (!run?.outcome || paid.current === run.map) return;
