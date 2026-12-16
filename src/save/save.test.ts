@@ -5,6 +5,7 @@ import { createGame, type GameState } from '../engine/state';
 import { migrate, SAVE_VERSION, type Envelope } from './migrations';
 import {
   applySave,
+  DEFAULT_AUDIO,
   exportSave,
   loadProfile,
   loadRun,
@@ -13,6 +14,7 @@ import {
   RUN_KEY,
   saveProfile,
   saveRun,
+  type Profile,
   type SaveStorage,
 } from './save';
 
@@ -137,6 +139,7 @@ describe('run save', () => {
       wonWith: [],
       seenEvents: [],
       cosmetics: [],
+      ...DEFAULT_AUDIO,
     });
   });
 
@@ -155,6 +158,7 @@ describe('run save', () => {
       wonWith: [],
       seenEvents: [],
       cosmetics: [],
+      ...DEFAULT_AUDIO,
     });
   });
 
@@ -192,6 +196,7 @@ describe('run save', () => {
       wonWith: [],
       seenEvents: [],
       cosmetics: [],
+      ...DEFAULT_AUDIO,
     });
   });
 
@@ -205,6 +210,7 @@ describe('run save', () => {
       wonWith: [],
       seenEvents: [],
       cosmetics: [],
+      ...DEFAULT_AUDIO,
     });
   });
 
@@ -242,6 +248,7 @@ describe('run save', () => {
       lastLevel: 0,
       seenEvents: [],
       cosmetics: [],
+      ...DEFAULT_AUDIO,
     };
     for (const extra of [
       { achievements: [1], wonWith: [] },
@@ -300,6 +307,7 @@ describe('profile save', () => {
       wonWith: [],
       seenEvents: [],
       cosmetics: [],
+      ...DEFAULT_AUDIO,
     });
     expect(loadProfile(storage)).toEqual({
       settings: { language: 'es' },
@@ -311,6 +319,7 @@ describe('profile save', () => {
       wonWith: [],
       seenEvents: [],
       cosmetics: [],
+      ...DEFAULT_AUDIO,
     });
     saveProfile(storage, {
       settings: {},
@@ -323,6 +332,7 @@ describe('profile save', () => {
       wonWith: [],
       seenEvents: [],
       cosmetics: [],
+      ...DEFAULT_AUDIO,
     });
     expect(loadProfile(storage)).toEqual({
       settings: {},
@@ -335,6 +345,7 @@ describe('profile save', () => {
       wonWith: [],
       seenEvents: [],
       cosmetics: [],
+      ...DEFAULT_AUDIO,
     });
     expect(
       loadProfile(
@@ -352,6 +363,7 @@ describe('profile save', () => {
               wonWith: [],
               seenEvents: [],
               cosmetics: [],
+              ...DEFAULT_AUDIO,
             },
           }),
         }),
@@ -383,6 +395,54 @@ describe('migrate', () => {
   });
 });
 
+describe('profile audio settings', () => {
+  const v11 = {
+    settings: { language: 'en' },
+    fish: 7,
+    unlocks: [],
+    openLevel: 0,
+    lastLevel: 0,
+    achievements: [],
+    wonWith: [],
+    seenEvents: [],
+    cosmetics: [],
+  };
+
+  it('gives a version 11 profile the default volumes, unmuted', () => {
+    const storage = memory({ [PROFILE_KEY]: JSON.stringify({ version: 11, profile: v11 }) });
+    expect(loadProfile(storage)).toEqual({ ...v11, ...DEFAULT_AUDIO });
+    expect(parseSave(JSON.stringify({ version: 11, profile: v11, state: null }))?.profile).toEqual({
+      ...v11,
+      ...DEFAULT_AUDIO,
+    });
+  });
+
+  it('keeps saved volumes and the mute switch', () => {
+    const saved = { ...v11, volume: { master: 0.1, music: 0, effects: 1 }, muted: true };
+    const storage = memory();
+    saveProfile(storage, saved as Profile);
+    expect(loadProfile(storage)).toEqual(saved);
+  });
+
+  it.each([Number.NaN, 5, -1, '0.5', null])(
+    'falls back to the default for the volume %s',
+    (bad) => {
+      const volume = { master: 0.3, music: bad, effects: bad };
+      const storage = memory({
+        [PROFILE_KEY]: JSON.stringify({
+          version: SAVE_VERSION,
+          profile: { ...v11, volume, muted: 'yes' },
+        }),
+      });
+      expect(loadProfile(storage)).toEqual({
+        ...v11,
+        volume: { master: 0.3, music: 0.5, effects: 0.8 },
+        muted: false,
+      });
+    },
+  );
+});
+
 describe('export and import', () => {
   const profile = {
     settings: { language: 'es' as const },
@@ -394,6 +454,7 @@ describe('export and import', () => {
     wonWith: ['white' as const],
     seenEvents: [],
     cosmetics: [],
+    ...DEFAULT_AUDIO,
   };
 
   it('gives the same save after export, clearing and import', () => {
@@ -425,6 +486,7 @@ describe('export and import', () => {
       wonWith: [],
       seenEvents: [],
       cosmetics: [],
+      ...DEFAULT_AUDIO,
     });
   });
 

@@ -1,6 +1,7 @@
 import { renderToStaticMarkup } from 'react-dom/server';
 import { describe, expect, it } from 'vitest';
 import { createT } from '../i18n/t';
+import { DEFAULT_AUDIO } from '../save/save';
 import { AchievementNotice } from './AchievementNotice';
 import { CollectionScreen } from './CollectionScreen';
 
@@ -34,6 +35,7 @@ describe('CollectionScreen', () => {
       wonWith: [],
       seenEvents: [],
       cosmetics: [],
+      ...DEFAULT_AUDIO,
     };
     const html = renderToStaticMarkup(
       <CollectionScreen

@@ -13,6 +13,7 @@ import {
 import type { Run } from '../engine/state';
 import {
   applySave,
+  DEFAULT_AUDIO,
   exportSave,
   loadProfile,
   loadRun,
@@ -53,6 +54,7 @@ export function App() {
     () =>
       (storage && loadProfile(storage)) || {
         settings: {},
+        ...DEFAULT_AUDIO,
         fish: 0,
         unlocks: [],
         openLevel: 0,

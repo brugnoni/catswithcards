@@ -8,7 +8,7 @@ import { createGame, type GameState, type Run } from '../engine/state';
 import type { Color } from '../engine/types';
 import { en } from '../i18n/en';
 import { es } from '../i18n/es';
-import type { Profile } from '../save/save';
+import { DEFAULT_AUDIO, type Profile } from '../save/save';
 import { earn, newAchievements } from './progress';
 
 const profile: Profile = {
@@ -21,6 +21,7 @@ const profile: Profile = {
   wonWith: [],
   seenEvents: [],
   cosmetics: [],
+  ...DEFAULT_AUDIO,
 };
 const start = (party: Color[]) =>
   apply(createGame('a'), { type: 'startRun', party, seed: 'a' }, content);
@@ -299,6 +300,7 @@ describe('cosmetics', () => {
     wonWith: [],
     seenEvents: [],
     cosmetics: [],
+    ...DEFAULT_AUDIO,
   };
 
   it('cannot turn on a locked one, and can once its achievement is earned', () => {
