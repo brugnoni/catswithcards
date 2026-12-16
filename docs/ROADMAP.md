@@ -22,9 +22,9 @@ Bots and balance come before the three acts so each new piece of content is meas
 
 Blue and Black cats with Scry, Delay and Sacrifice; 20 offered cards per color (12 common, 6 uncommon, 2 rare); 1 multicolor card per color pair; 12 colorless cards; pool quotas enforced; balance over the 25 compositions; the first Run suggests White alone. The second multicolor card per pair comes in v0.6 and the remaining colorless cards by v1.0.
 
-## v0.6: meta progression (outline)
+## v0.6: meta progression
 
-Fish earnings; unlock screen and the unlock tree, whose 5 unlockable cards per color must cover the function-minimum gaps of the 20-card start pools (White 2 draw; Blue 1 heal; Black 2 block and 1 draw; Red 1 block, 1 heal and 1 draw; Green 1 draw; see `docs/SPEC.md` §2); the 7 compositions outside the casual band in `docs/BALANCE_REPORT.md` ([#143](https://github.com/brugnoni/catswithcards/issues/143)); second multicolor card per pair, 15 relics and 8 events as unlocks; Mischief levels 1–10; 25 achievements with a local toast; cosmetics (hats, card backs, collar); save export and import.
+Fish earnings; unlock screen and the unlock tree, whose 5 unlockable cards per color must cover the function-minimum gaps of the 20-card start pools (White 2 draw; Blue 1 heal; Black 2 block and 1 draw; Red 1 block, 1 heal and 1 draw; Green 1 draw; see `docs/SPEC.md` §2); the 7 compositions outside the casual band in `docs/BALANCE_REPORT.md` ([#143](https://github.com/brugnoni/catswithcards/issues/143)); second multicolor card per pair, 15 relics and 8 events as unlocks; Mischief levels 1–10; 25 achievements with a local toast; cosmetics (hats, card backs, collar); save export and import. Tickets: milestone [v0.6](https://github.com/brugnoni/catswithcards/milestone/6), spec in #147. Balance targets left unmet are listed in `docs/playtests/V0_6.md`.
 
 ## v0.7: polish (outline)
 
