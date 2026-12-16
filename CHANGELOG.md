@@ -2,6 +2,33 @@
 
 The format follows Keep a Changelog.
 
+## [0.6.0] - 2026-12-16
+
+- Spec for v0.6: unlocks, screens and five new effects (#146)
+- Card rewards offer colorless and multicolor cards (#169)
+- Settings keeps the abandon-Run confirmation (#170)
+- Fish: every Run pays, and the end screen lists it (#168)
+- Collection: buy unlocks, starting with Friendly Neighbors (#171)
+- Export and import the save in Settings (#173)
+- White pack and Recall (#174)
+- Blue pack and Moon veil (#176)
+- Mischief selector and levels 1 to 5 (#175)
+- Mischief levels 6 to 10 (#178)
+- Red pack and Thorns (#177)
+- Green pack and Bark (#179)
+- Achievements 1 to 12: notice, Collection tab, 20 Fish each (#180)
+- Night Walk events (#181)
+- Black pack and Fester (#183)
+- Advanced multicolor pack (#184)
+- Toy Box and Long Walk relics (#185)
+- The other 13 achievements (#186)
+- Cosmetics: hats, card backs and the golden collar (#187)
+- The casual bot plays every kind of card (#189)
+- Cozy Corner relics (#188)
+- Measure start pools, everything unlocked and Mischief 10 in the balance report (#190)
+- Make enemies harder and retune base HP and solo HP (#192)
+- Tune Mischief 2 and 4 until the tryhard bot wins under half (#193)
+
 ## [0.5.0] - 2026-12-15
 
 - Upgraded cards show their upgraded numbers (#109)
