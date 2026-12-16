@@ -91,6 +91,14 @@ Hats and collar are 48×48 overlays; card backs use the card art size.
 | `icons/oldSofa`      | `a sagging patched sofa`                     |
 | `icons/spareLife`    | `a glowing paw print inside a tiny bottle`   |
 
+### Start-pool relics added in v0.7
+
+| Asset               | Prompt                                                       |
+| ------------------- | ------------------------------------------------------------ |
+| `icons/fluffyTail`  | `a big fluffy striped cat tail puffed up with spikes of fur` |
+| `icons/sleepyDog`   | `a small dog asleep on a cushion with a floating z`          |
+| `icons/spoiledMilk` | `a saucer of curdled milk with green stink lines`            |
+
 ### Act 1 enemies
 
 | Asset                | Prompt                                                                                     |

@@ -250,3 +250,34 @@ describe('Cozy Corner relics', () => {
     expect(state.fight!.cats.map((cat) => cat.statuses.thorns)).toEqual([2, 2]);
   });
 });
+
+describe('v0.7 relics', () => {
+  const fightWith = (relics: string[]) => {
+    const begin = apply(createGame('s'), { type: 'startRun', party: ['white'], seed: 's' }, real);
+    const state = { ...begin, run: { ...begin.run!, relics } };
+    return apply(state, { type: 'chooseNode', column: 0 }, real).fight!;
+  };
+
+  it('Fluffy Tail gives every cat Thorns 3 and no enemy any', () => {
+    const { cats, enemies } = fightWith(['fluffyTail']);
+    expect(cats.every((cat) => cat.statuses.thorns === 3)).toBe(true);
+    expect(enemies.every((enemy) => !enemy.statuses.thorns)).toBe(true);
+  });
+
+  it('Sleepy Dog weakens every enemy and no cat', () => {
+    const { cats, enemies } = fightWith(['sleepyDog']);
+    expect(enemies.every((enemy) => enemy.statuses.weak === 1)).toBe(true);
+    expect(cats.every((cat) => !cat.statuses.weak)).toBe(true);
+  });
+
+  it('Spoiled Milk poisons every enemy and no cat', () => {
+    const { cats, enemies } = fightWith(['spoiledMilk']);
+    expect(enemies.every((enemy) => enemy.statuses.poison === 3)).toBe(true);
+    expect(cats.every((cat) => !cat.statuses.poison)).toBe(true);
+  });
+
+  it('offers all three from the start, without an unlock', () => {
+    const owned = real.unlocks.flatMap((unlock) => unlock.relics ?? []);
+    for (const id of ['fluffyTail', 'sleepyDog', 'spoiledMilk']) expect(owned).not.toContain(id);
+  });
+});

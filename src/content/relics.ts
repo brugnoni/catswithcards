@@ -193,4 +193,26 @@ export const relics: readonly RelicDef[] = [
     trigger: 'passive',
     effects: [{ op: 'standUp', amount: 30 }],
   },
+  // Start pool, added in v0.7
+  {
+    id: 'fluffyTail',
+    rarity: 'common',
+    source: 'elite',
+    trigger: 'startOfFight',
+    effects: [{ op: 'applyStatus', status: 'thorns', amount: 3 }],
+  },
+  {
+    id: 'sleepyDog',
+    rarity: 'uncommon',
+    source: 'vendor',
+    trigger: 'startOfFight',
+    effects: [{ op: 'applyStatus', status: 'weak', amount: 1 }],
+  },
+  {
+    id: 'spoiledMilk',
+    rarity: 'uncommon',
+    source: 'elite',
+    trigger: 'startOfFight',
+    effects: [{ op: 'applyStatus', status: 'poison', amount: 3 }],
+  },
 ];
