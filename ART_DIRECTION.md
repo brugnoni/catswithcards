@@ -50,6 +50,8 @@ Only these colors. Mapping an image to the palette is the last step before savin
 4. Map the image to the palette above and clean stray pixels by hand.
 5. Save as PNG at the path in the table. Placeholders are replaced automatically when the file exists.
 
+**Status:** cats, all 33 enemies, 11 cards and the 3 act backgrounds are final art cut from the generated atlases and mapped to the palette. Every other card, the icons, frames, cosmetics and sphynx still have no file. Backgrounds, icons and frames are not drawn by the game yet.
+
 **Shared prefix:** `Pixel art sprite, cozy fantasy, limited 32-color palette, 1-pixel dark purple outline, soft top-left lighting, no anti-aliasing, no gradients, flat background,`
 
 ## Prompts
