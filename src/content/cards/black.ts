@@ -8,7 +8,7 @@ export const black = [
     'basic',
     1,
     'enemy',
-    [damage(3), status('poison', 3)],
+    [damage(4), status('poison', 4)],
     ['damage', 'debuff'],
     ['poison'],
   ),
