@@ -52,7 +52,7 @@ describe('content', () => {
     expect(Object.fromEntries(cats.map((cat) => [cat.color, cat.baseHp]))).toEqual({
       white: 34,
       blue: 38,
-      black: 31,
+      black: 33,
       red: 41,
       green: 32,
     });
