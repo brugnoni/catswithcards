@@ -13,7 +13,7 @@ The 1 to 3 cats the player brings into a Run, one per color.
 _Avoid_: team (in code), squad
 
 **Cat**:
-A party member: a unit with its own HP and block, tied to exactly one color.
+A party member: a unit with its own HP and block, tied to exactly one color. Names: Sir Biscuit (White), Nimbus (Blue), Shade (Black), Cinder (Red), Clover (Green).
 _Avoid_: hero, character
 
 **Color**:
