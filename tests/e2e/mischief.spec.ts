@@ -28,7 +28,7 @@ test('with level 1 open, picking it starts a Run at that level and remembers it'
   await page.goto('./');
   await page.getByLabel('Mischief level').selectOption('1');
   await expect(page.getByText('One more elite on floors 5 and 6')).toBeVisible();
-  await page.getByRole('button', { name: /white cat/i }).click();
+  await page.getByRole('button', { name: /sir biscuit/i }).click();
   await page.getByRole('button', { name: 'Start' }).click();
   await expect(page.locator('.node').first()).toBeVisible();
   await expect(page.locator('.mischief-level')).toHaveText('Mischief 1');

@@ -25,7 +25,7 @@ describe('PartySelect first-Run suggestion', () => {
     const html = render(true);
     expect(html).toContain('Suggested for your first Run');
     expect(html.match(/aria-pressed="true"/g)).toHaveLength(1);
-    expect(html).toMatch(/aria-pressed="true"[^>]*>[\s\S]*?White cat[\s\S]*?Suggested/);
+    expect(html).toMatch(/aria-pressed="true"[^>]*>[\s\S]*?Sir Biscuit[\s\S]*?Suggested/);
     expect(html).not.toMatch(/<button[^>]*disabled=""[^>]*>\s*Start/);
   });
 

@@ -44,7 +44,7 @@ Each color's pool has 25 cards at v1.0 (20 at start, 5 unlockable): 12 common, 9
 
 ## 3. Party
 
-- 1, 2 or 3 cats, each a different color. Cats are placeholders named by color (White cat, Blue cat, …) until v0.7.
+- 1, 2 or 3 cats, each a different color. Each cat has a name: White is Sir Biscuit, Blue is Nimbus, Black is Shade, Red is Cinder, Green is Clover (Spanish: Sir Galleta, Nimbus, Sombra, Ceniza, Trébol).
 - **Base HP** *(tune)*: White 34, Green 32, Red 41, Black 33, Blue 38.
 - **HP multiplier by party size** *(tune)*: ×2.6 for 1 cat, ×1.5 for 2, ×1.25 for 3, rounded down.
 - **Starting deck: 12 cards.** Each color has its own basic attack, basic block and signature card.

@@ -19,7 +19,14 @@ const render = (over: Partial<Fight> = {}) =>
 describe('CombatScreen', () => {
   it('shows cats, enemies with their intent, energy and the piles', () => {
     const html = render();
-    for (const text of ['White cat', 'Red cat', 'Crow', 'Rat', 'class="intent"', 'Energy 3'])
+    for (const text of [
+      'Sir Biscuit',
+      'Cinder',
+      'Cora the Crow',
+      'Rizzo the Rat',
+      'class="intent"',
+      'Energy 3',
+    ])
       expect(html).toContain(text);
     expect(html.match(/<button class="card /g)).toHaveLength(fight.hand.length);
     expect(html).toContain('threatened');
@@ -47,13 +54,13 @@ describe('CombatScreen', () => {
   it('names the cat a debuff intent targets', () => {
     const intent = { def: { type: 'debuff', status: 'weak', amount: 1 }, target: 0 } as const;
     const enemies = fight.enemies.map((enemy, i) => (i === 0 ? { ...enemy, intent } : enemy));
-    expect(render({ enemies })).toContain('→ White cat');
+    expect(render({ enemies })).toContain('→ Sir Biscuit');
   });
 
   it('gives cards, cats and enemies accessible names', () => {
     const html = render();
-    expect(html).toContain('aria-label="White cat, HP 51/51"');
-    expect(html).toMatch(/aria-label="Rat, HP 16\/16, Attack 5 → White cat"/);
+    expect(html).toContain('aria-label="Sir Biscuit, HP 51/51"');
+    expect(html).toMatch(/aria-label="Rizzo the Rat, HP 16\/16, Attack 5 → Sir Biscuit"/);
     expect(html).toMatch(/aria-label="Paw Tap, Cost 1\. Deal 7 damage\."/);
   });
 

@@ -8,7 +8,7 @@ Style rules and one prompt per image asset. The user generates the final images;
 - **Native resolution, shown at ×3** with nearest-neighbor scaling. No anti-aliasing, no blur, no gradients. Dithering only as a 2-color checker on large backgrounds.
 - **Outline:** 1 px in ink `#1a1423` around characters and objects; backgrounds have no outline.
 - **Light** comes from the top left. Each material uses at most 3 shades.
-- **Cats** are chibi: the head is about 45 % of the height. They face right. Each cat wears one item that shows its color.
+- **Cats** (Sir Biscuit, Nimbus, Shade, Cinder, Clover) are chibi: the head is about 45 % of the height. They face right. Each cat wears one item that shows its color.
 - **Enemies** face left, toward the cats.
 - **Transparent background** for characters, icons and card art windows' foreground layers; card art itself is a full rectangle.
 
