@@ -21,7 +21,7 @@ test('actions make sounds and reloading a saved fight makes none', async ({ page
   await returningPlayer(page);
   await countOscillators(page);
   await page.goto('./?seed=sound');
-  await page.getByRole('button', { name: /white cat/i }).click();
+  await page.getByRole('button', { name: /sir biscuit/i }).click();
   await page.getByRole('button', { name: 'Start' }).click();
   await page.locator('.node:not([disabled])').first().click();
   await expect(page.locator('.hand')).toBeVisible();
@@ -50,7 +50,7 @@ test('a Run starts with music enabled and the page raises no console errors', as
   );
   await returningPlayer(page);
   await page.goto('./?seed=music');
-  await page.getByRole('button', { name: /white cat/i }).click();
+  await page.getByRole('button', { name: /sir biscuit/i }).click();
   await page.getByRole('button', { name: 'Start' }).click();
   await page.locator('.node:not([disabled])').first().click();
   await expect(page.locator('.hand')).toBeVisible();

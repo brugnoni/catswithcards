@@ -99,6 +99,14 @@ function winningPlan() {
   throw new Error('no seed in 200 wins the act with the greedy player');
 }
 
+const CAT_NAME: Record<Color, string> = {
+  white: 'sir biscuit',
+  blue: 'nimbus',
+  black: 'shade',
+  red: 'cinder',
+  green: 'clover',
+};
+
 test('a whole act: fights, rewards, campfire, vendor, elite and boss', async ({ page }) => {
   test.setTimeout(60_000);
   const { seed, actions } = winningPlan();
@@ -106,7 +114,7 @@ test('a whole act: fights, rewards, campfire, vendor, elite and boss', async ({ 
   await returningPlayer(page);
   await page.goto(`./?seed=${seed}`);
   for (const color of PARTY)
-    await page.getByRole('button', { name: new RegExp(`${color} cat`, 'i') }).click();
+    await page.getByRole('button', { name: new RegExp(CAT_NAME[color], 'i') }).click();
   await page.getByRole('button', { name: 'Start' }).click();
 
   let state = step(createGame('app'), { type: 'startRun', party: PARTY, seed });

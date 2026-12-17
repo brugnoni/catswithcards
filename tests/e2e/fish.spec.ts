@@ -88,7 +88,7 @@ test('abandoning a Run pays like a loss, once', async ({ page }) => {
     [JSON.stringify({ version: SAVE_VERSION, state: fighting }), SAVE_VERSION] as const,
   );
   await page.goto('./');
-  await page.getByRole('button', { name: /red cat/i }).click();
+  await page.getByRole('button', { name: /cinder/i }).click();
   await page.getByRole('button', { name: 'Start' }).click();
   await page.getByRole('button', { name: 'Abandon and start' }).click();
   await expect(page.locator('.node').first()).toBeVisible();

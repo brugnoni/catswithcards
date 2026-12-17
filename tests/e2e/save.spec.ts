@@ -5,7 +5,7 @@ import { returningPlayer } from './returningPlayer';
 async function intoFight(page: Page) {
   await returningPlayer(page);
   await page.goto('./?seed=save');
-  await page.getByRole('button', { name: /white cat/i }).click();
+  await page.getByRole('button', { name: /sir biscuit/i }).click();
   await page.getByRole('button', { name: 'Start' }).click();
   await page.locator('.node:not([disabled])').first().click();
   await expect(page.locator('.hand')).toBeVisible();
@@ -29,7 +29,7 @@ test('reloading mid-fight keeps hand, HP and intents', async ({ page }) => {
 test('starting a new Run asks before abandoning the saved one', async ({ page }) => {
   await intoFight(page);
   await page.reload();
-  await page.getByRole('button', { name: /red cat/i }).click();
+  await page.getByRole('button', { name: /cinder/i }).click();
   await page.getByRole('button', { name: 'Start' }).click();
   await expect(page.getByRole('alert')).toContainText('Abandon');
   await page.getByRole('button', { name: 'Cancel' }).click();
@@ -42,7 +42,7 @@ test('starting a new Run asks before abandoning the saved one', async ({ page })
 test('opening Settings keeps the abandon confirmation', async ({ page }) => {
   await intoFight(page);
   await page.reload();
-  await page.getByRole('button', { name: /red cat/i }).click();
+  await page.getByRole('button', { name: /cinder/i }).click();
   await page.getByRole('button', { name: 'Start' }).click();
   await expect(page.getByRole('alert')).toContainText('Abandon');
   await page.getByRole('button', { name: 'Settings' }).click();
