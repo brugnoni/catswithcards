@@ -2,6 +2,14 @@
 
 The format follows Keep a Changelog.
 
+## [1.0.0] - 2026-12-23
+
+- Fit list cards to the frame (#227)
+- Fit a full hand inside the window (#228)
+- Hide the Run's deck and relics on the party screen (#229)
+- Add a tab icon (#230)
+- Refresh the balance report after v0.7 (#231)
+
 ## [0.7.0] - 2026-12-23
 
 - Add the audio module and saved volume settings (#206)
