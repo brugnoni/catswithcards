@@ -11,6 +11,7 @@ Each milestone ends in a deployed, playable build tagged `v0.N`, with a playtest
 | v0.5 | All 5 colors, multicolor and colorless cards, content quotas |
 | v0.6 | Fish, unlocks, Mischief levels, achievements, cosmetics, export and import |
 | v0.7 | Sound, music, final art, names and polish: release candidate for v1.0 |
+| v1.0 | Release of the v0.7 build with the balance report as is; balance changes follow playtests |
 
 ## v0.1 to v0.5: tickets
 
