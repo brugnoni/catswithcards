@@ -28,6 +28,33 @@ export function Sprite({ art, label, tone = 'enemy', size }: Props) {
   );
 }
 
+/** A 16 px icon (relic, intent, energy); nothing shows while its file is missing. */
+export function Icon({ name }: { name: string }) {
+  const [missing, setMissing] = useState(false);
+  if (missing) return null;
+  return (
+    <img
+      className="icon"
+      src={`${import.meta.env.BASE_URL}art/icons/${name}.png`}
+      alt=""
+      aria-hidden
+      onError={() => setMissing(true)}
+    />
+  );
+}
+
+/** A cosmetic drawn over the cat's sprite; it has the cat's size. */
+function Overlay({ art }: { art: string }) {
+  return (
+    <img
+      className="overlay"
+      src={`${import.meta.env.BASE_URL}art/cosmetics/${art}.png`}
+      alt=""
+      aria-hidden
+    />
+  );
+}
+
 /** A cat with the hat and collar turned on. */
 export function CatSprite({
   color,
@@ -41,8 +68,8 @@ export function CatSprite({
   return (
     <span className="cat-figure">
       <Sprite art={`cats/${color}`} label={label} tone={color} />
-      {cosmetics.includes(`${color}Hat`) && <span className={`hat ${color}`} aria-hidden />}
-      {cosmetics.includes('goldenCollar') && <span className="collar" aria-hidden />}
+      {cosmetics.includes(`${color}Hat`) && <Overlay art={`${color}Hat`} />}
+      {cosmetics.includes('goldenCollar') && <Overlay art="goldenCollar" />}
     </span>
   );
 }

@@ -2,7 +2,16 @@ import { attackAmount, hit } from '../../engine/combat/damage';
 import { intentTarget, isSkipping } from '../../engine/combat/enemy';
 import type { CatState, EnemyState } from '../../engine/state';
 import { Vitals, vitalsLabel, type T } from './CatView';
-import { Sprite } from './Sprite';
+import { Icon, Sprite } from './Sprite';
+
+const INTENT_ICON = {
+  attack: 'intent-attack',
+  attackAll: 'intent-attack-all',
+  block: 'intent-block',
+  buffSelf: 'intent-buff',
+  debuff: 'intent-debuff',
+  addCurse: 'intent-curse',
+} as const;
 
 /** The announced intent in words, with the damage it would do now. */
 function intentText(enemy: EnemyState, cats: readonly CatState[], extraDamage: number, t: T) {
@@ -59,6 +68,7 @@ export function EnemyView({ enemy, cats, extraDamage, t, chosen, onClick }: Prop
       disabled={defeated}
     >
       <span className="intent">
+        {enemy.intent && !defeated && <Icon name={INTENT_ICON[enemy.intent.def.type]} />}
         {enemy.intent && !defeated && shownIntent(enemy, cats, extraDamage, t)}
       </span>
       <Sprite art={`enemies/${enemy.id}`} label={name} />

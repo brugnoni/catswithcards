@@ -157,6 +157,14 @@ export function App() {
   /** A saved Run waits behind the party screen until the player continues or starts over. */
   const [menu, setMenu] = useState(() => !!run && !run.outcome);
 
+  // The act's picture sits behind every screen of the Run, under a dark veil so text stays readable.
+  const act = run && !run.outcome && !menu ? run.act : 0;
+  useEffect(() => {
+    document.body.style.backgroundImage = act
+      ? `linear-gradient(#2e2338cc, #2e2338cc), url(${import.meta.env.BASE_URL}art/backgrounds/act${act}.png)`
+      : '';
+  }, [act]);
+
   const start = (chosen: Color[]) => {
     if (run && !run.outcome) {
       // An abandoned Run pays like a loss; the state is replaced, so it cannot pay twice.

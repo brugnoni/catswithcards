@@ -1,3 +1,4 @@
+import { Icon } from '../combat/Sprite';
 import { content } from '../../content';
 import { relicPrice } from '../../engine/run/vendor';
 import type { T } from './DeckView';
@@ -11,6 +12,7 @@ function RelicChip({ id, t }: { id: string; t: T }) {
       tabIndex={0}
       aria-label={`${t(`relic.${id}.name`)}: ${t(`relic.${id}.desc`)}`}
     >
+      <Icon name={id} />
       <strong>{t(`relic.${id}.name`)}</strong>
       <span role="tooltip">{t(`relic.${id}.desc`)}</span>
     </li>
@@ -49,6 +51,7 @@ export function RelicChoices({ ids, t, onPick, gold, discount }: ChoiceProps) {
         return (
           <li key={id}>
             <button onClick={() => onPick(i)} disabled={price !== undefined && price > gold!}>
+              <Icon name={id} />
               <strong>{t(`relic.${id}.name`)}</strong>
               <small>{t(`relic.${id}.desc`)}</small>
               {price !== undefined && <span>{t('ui.gold', { amount: price })}</span>}

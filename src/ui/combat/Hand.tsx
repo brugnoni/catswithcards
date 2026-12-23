@@ -25,12 +25,11 @@ export function Hand({ cards, playable, costOf, selected, t, onClick }: Props) {
             key={i}
             className={`card ${card.colors.length > 0 ? card.colors.join(' ') : card.type === 'curse' ? 'curse' : 'colorless'} ${card.colors.length > 1 ? 'multi' : ''} ${i === selected ? 'chosen' : ''}`}
             style={
-              card.colors.length > 1
-                ? ({
-                    '--a': `var(--card-${card.colors[0]})`,
-                    '--b': `var(--card-${card.colors[1]})`,
-                  } as React.CSSProperties)
-                : undefined
+              {
+                backgroundImage: `url(${import.meta.env.BASE_URL}art/ui/frame-${card.colors[0] ?? 'colorless'}.png)`,
+                '--a': card.colors.length > 1 ? `var(--card-${card.colors[0]})` : undefined,
+                '--b': card.colors.length > 1 ? `var(--card-${card.colors[1]})` : undefined,
+              } as React.CSSProperties
             }
             aria-label={`${name}, ${t('ui.cost', { cost: costOf(card) })}. ${cardText(t, card)}`}
             aria-disabled={!playable(card)}
