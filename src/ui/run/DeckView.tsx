@@ -3,6 +3,7 @@ import { content } from '../../content';
 import { baseId, cardDef } from '../../engine/run/upgrade';
 import type { CardId } from '../../engine/types';
 import type { createT } from '../../i18n/t';
+import { Sprite } from '../combat/Sprite';
 import { cardText } from '../cardText';
 import './run.css';
 
@@ -26,16 +27,28 @@ export function Cards({ ids, t, onPick, enabled, note }: CardsProps) {
         const base = baseId(id);
         const face = (
           <>
+            <span className="cost">{card.cost}</span>
+            <Sprite
+              art={`cards/${base}`}
+              label={t(`card.${base}.name`)}
+              size="art"
+              tone={card.colors[0] ?? 'colorless'}
+            />
             <strong>
               {t(`card.${base}.name`)}
-              {base === id ? '' : '+'} ({card.cost})
+              {base === id ? '' : '+'}
             </strong>
             <small>{cardText(t, card)}</small>
             {note && <span>{note(id)}</span>}
           </>
         );
         return (
-          <li key={i}>
+          <li
+            key={i}
+            style={{
+              backgroundImage: `url(${import.meta.env.BASE_URL}art/ui/frame-${card.colors[0] ?? 'colorless'}.png)`,
+            }}
+          >
             {onPick ? (
               <button onClick={() => onPick(i)} disabled={enabled && !enabled(id)}>
                 {face}
