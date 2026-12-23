@@ -2,6 +2,27 @@
 
 The format follows Keep a Changelog.
 
+## [0.7.0] - 2026-12-23
+
+- Add the audio module and saved volume settings (#206)
+- Add volume sliders and a mute switch to Settings (#207)
+- Add synthesized sound effects (#208)
+- Add CC0 music loops (#209)
+- Add 8 colorless cards (#210)
+- Add 3 relics to the start pool (#212)
+- Play music with a crossfade between map, fight and boss (#213)
+- Raise the Black cat for solo play and refresh the balance report (#214)
+- Name the 5 cats and 33 enemies (#215)
+- Add final art from atlases (#205) (#216)
+- Fill remaining art from atlases (#205) (#217)
+- Draw backgrounds, card frames, icons and cosmetics in the game (#224)
+- Bump actions/upload-pages-artifact from 5.0.0 to 5.0.1 (#218)
+- Bump prettier from 3.10.2 to 3.10.3 (#220)
+- Bump vite from 8.4.2 to 8.4.4 (#221)
+- Bump @playwright/test from 1.66.0 to 1.66.1 (#222)
+- Bump typescript-eslint from 8.75.0 to 8.76.0 (#223)
+- Frame cards in every list; fit hats and collar (#205) (#225)
+
 ## [0.6.0] - 2026-12-16
 
 - Spec for v0.6: unlocks, screens and five new effects (#146)
