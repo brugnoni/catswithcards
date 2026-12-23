@@ -47,7 +47,7 @@ describe('CombatScreen', () => {
     const enemies = fight.enemies.map((enemy, i) => (i === 0 ? { ...enemy, hp: 0 } : enemy));
     const html = render({ enemies });
     expect(html).toContain('Defeated');
-    expect(html.match(/class="intent">[^<]/g)).toHaveLength(enemies.length - 1);
+    expect(html.match(/class="intent">(<img[^>]*>)?[^<]/g)).toHaveLength(enemies.length - 1);
     expect(html).toMatch(/class="unit\s+asleep"[^>]*disabled/);
   });
 

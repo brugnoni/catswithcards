@@ -11,8 +11,17 @@ import { keyCommand } from '../useGame';
 import { CatView, type T } from './CatView';
 import { EnemyView } from './EnemyView';
 import { Hand } from './Hand';
+import { Icon } from './Sprite';
 import { ScryDialog } from './ScryDialog';
 import './combat.css';
+
+/** The equipped card back, drawn on the draw pile button. */
+const cardBack = (cosmetics: readonly string[]) => {
+  const id = cosmetics.find((cosmetic) => cosmetic.endsWith('Back'));
+  return id
+    ? { backgroundImage: `url(${import.meta.env.BASE_URL}art/cosmetics/${id}.png)` }
+    : undefined;
+};
 
 /** The units the player may pick for a card; empty when the card needs no choice. */
 function choices(fight: Fight, card: CardDef): number[] {
@@ -172,12 +181,12 @@ export function CombatScreen({
       )}
 
       <div className="bar">
-        <strong>{t('ui.energy', { amount: fight.energy })}</strong>
+        <strong>
+          <Icon name="energy" />
+          {t('ui.energy', { amount: fight.energy })}
+        </strong>
         <button onClick={() => setPile(pile === 'drawPile' ? null : 'drawPile')}>
-          <span
-            className={`card-back ${cosmetics.find((id) => id.endsWith('Back')) ?? ''}`}
-            aria-hidden
-          />
+          <span className="card-back" style={cardBack(cosmetics)} aria-hidden />
           {t('ui.drawPile', { count: fight.drawPile.length })}
         </button>
         <button onClick={() => setPile(pile === 'discardPile' ? null : 'discardPile')}>

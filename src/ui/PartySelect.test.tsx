@@ -70,8 +70,8 @@ describe('PartySelect cosmetics', () => {
         cosmetics={['redHat', 'goldenCollar']}
       />,
     );
-    expect(html.match(/class="hat red"/g)).toHaveLength(1);
-    expect(html.match(/class="hat /g)).toHaveLength(1);
-    expect(html.match(/class="collar"/g)).toHaveLength(5);
+    expect(html.match(/<img[^>]*cosmetics\/redHat\.png/g)).toHaveLength(1);
+    expect(html.match(/<img[^>]*cosmetics\/\w+Hat\.png/g)).toHaveLength(1);
+    expect(html.match(/<img[^>]*cosmetics\/goldenCollar\.png/g)).toHaveLength(5);
   });
 });

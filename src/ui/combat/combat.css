@@ -1,6 +1,7 @@
 body {
   margin: 0;
-  background: #2e2338;
+  background: #2e2338 center / cover fixed;
+  image-rendering: pixelated;
   color: #fff8ee;
   font-family: system-ui, sans-serif;
 }
@@ -123,9 +124,15 @@ h1 {
   display: flex;
   flex-direction: column;
   align-items: center;
-  flex: 0 1 160px;
-  min-width: 0;
-  padding: 6px;
+  position: relative;
+  flex: 0 0 176px;
+  height: 242px;
+  overflow: hidden;
+  padding: 30px 22px 44px;
+  font-size: 13px;
+  border: 0;
+  background: center / 100% 100% no-repeat;
+  image-rendering: pixelated;
 }
 .combat {
   --card-white: #e2c27a;
@@ -135,26 +142,8 @@ h1 {
   --card-green: #7fb85a;
 }
 .combat .card.multi {
+  border: 3px solid;
   border-image: linear-gradient(90deg, var(--a) 50%, var(--b) 50%) 1;
-}
-.combat .card.white {
-  border-color: var(--card-white);
-}
-.combat .card.blue {
-  border-color: var(--card-blue);
-}
-.combat .card.black {
-  border-color: var(--card-black);
-}
-.combat .card.red {
-  border-color: var(--card-red);
-}
-.combat .card.green {
-  border-color: var(--card-green);
-}
-.combat .card.colorless,
-.combat .card.curse {
-  border-color: #9a8a95;
 }
 .combat .card[aria-disabled='true'] {
   opacity: 0.45;
@@ -162,15 +151,23 @@ h1 {
 }
 .sprite.art {
   width: 100%;
-  max-width: 144px;
-  height: 96px;
+  height: 80px;
 }
 .placeholder.art {
   border-radius: 8px;
 }
 .cost {
-  align-self: flex-start;
+  position: absolute;
+  top: 6px;
+  left: 6px;
+  z-index: 1;
+  display: grid;
+  place-items: center;
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
   color: #ffc15e;
+  background: #1a1423;
   font-weight: bold;
 }
 .settings-button {
@@ -230,7 +227,7 @@ h1 {
   border: 2px solid #1a1423;
 }
 
-/* Placeholder cosmetics: plain shapes until the art of `ART_DIRECTION.md` exists. */
+/* Cosmetics are 48 px overlays drawn at the cat's size. */
 .cat-figure {
   position: relative;
   display: block;
@@ -240,58 +237,29 @@ h1 {
 .cat-figure .sprite {
   display: grid;
 }
-.hat {
+.overlay {
   position: absolute;
-  top: 0;
-  left: 50%;
-  width: 56px;
-  height: 28px;
-  transform: translateX(-50%);
-  border: 2px solid #1a1423;
-  border-radius: 28px 28px 0 0;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  image-rendering: pixelated;
+  pointer-events: none;
 }
-.hat.white {
-  background: #f2ead8;
-}
-.hat.blue {
-  background: #4a6fc4;
-}
-.hat.black {
-  background: #5b3f7a;
-}
-.hat.red {
-  background: #c2412f;
-}
-.hat.green {
-  background: #4f8a4a;
-}
-.collar {
-  position: absolute;
-  top: 70%;
-  left: 50%;
-  width: 72px;
-  height: 10px;
-  transform: translateX(-50%);
-  border: 2px solid #1a1423;
-  border-radius: 6px;
-  background: #e8b84b;
+.icon {
+  width: 32px;
+  height: 32px;
+  margin-right: 4px;
+  vertical-align: middle;
+  image-rendering: pixelated;
 }
 .card-back {
   display: inline-block;
-  width: 14px;
-  height: 20px;
+  width: 48px;
+  height: 32px;
   margin-right: 6px;
   vertical-align: middle;
   border: 2px solid #f2ead8;
   border-radius: 3px;
-  background: #5a4a6e;
-}
-.card-back.litterBack {
-  background: repeating-linear-gradient(45deg, #c97b4a 0 3px, #f2ead8 3px 6px);
-}
-.card-back.rainbowBack {
-  background: linear-gradient(#c2412f, #e8b84b, #4f8a4a, #4a6fc4, #5b3f7a);
-}
-.card-back.mischiefBack {
-  background: radial-gradient(#c2412f 40%, #1a1423 45%);
+  background: #5a4a6e center / cover;
+  image-rendering: pixelated;
 }
