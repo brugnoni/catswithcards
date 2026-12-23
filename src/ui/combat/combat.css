@@ -120,6 +120,14 @@ h1 {
   justify-content: center;
   gap: 8px;
 }
+/* A full hand is wider than the window, so the cards overlap; the chosen or focused one comes forward. */
+.hand .card + .card {
+  margin-left: min(0px, calc((100vw - 16px - var(--n) * 176px) / (var(--n) - 1) - 8px));
+}
+.hand .card:focus-visible,
+.hand .card.chosen {
+  z-index: 1;
+}
 .combat .card {
   display: flex;
   flex-direction: column;

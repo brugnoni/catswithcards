@@ -27,3 +27,20 @@ test('cards in a reward list are as big as cards in the hand', async ({ page }) 
   const box = await page.locator('.node-screen .cards li').first().boundingBox();
   expect([box!.width, box!.height]).toEqual([176, 242]);
 });
+
+test('a full hand fits the window', async ({ page }) => {
+  await resume(page, (state) => {
+    state.fight!.hand = Array(10).fill(state.run!.deck[0]);
+  });
+  const boxes = await page.locator('.hand .card').evaluateAll((cards) =>
+    cards.map((card) => {
+      const { left, right } = card.getBoundingClientRect();
+      return [left, right];
+    }),
+  );
+  expect(boxes).toHaveLength(10);
+  for (const [left, right] of boxes) {
+    expect(left).toBeGreaterThanOrEqual(0);
+    expect(right).toBeLessThanOrEqual(1280);
+  }
+});
