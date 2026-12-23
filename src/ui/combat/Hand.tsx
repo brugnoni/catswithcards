@@ -16,7 +16,7 @@ interface Props {
 
 export function Hand({ cards, playable, costOf, selected, t, onClick }: Props) {
   return (
-    <div className="hand">
+    <div className="hand" style={{ '--n': cards.length } as React.CSSProperties}>
       {cards.map((card, i) => {
         const base = baseId(card.id);
         const name = t(`card.${base}.name`) + (base === card.id ? '' : '+');
