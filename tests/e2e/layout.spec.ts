@@ -44,3 +44,16 @@ test('a full hand fits the window', async ({ page }) => {
     expect(right).toBeLessThanOrEqual(1280);
   }
 });
+
+test('the party screen in front of a saved Run hides the Run’s deck and relics', async ({
+  page,
+}) => {
+  await resume(page, (state) => {
+    state.run!.relics = ['looseChange'];
+  });
+  await expect(page.getByRole('button', { name: /^Deck/ })).toBeVisible();
+  await page.reload();
+  await expect(page.getByRole('button', { name: 'Continue Run' })).toBeVisible();
+  await expect(page.getByRole('button', { name: /^Deck/ })).toBeHidden();
+  await expect(page.getByRole('list', { name: 'Relics' })).toBeHidden();
+});
