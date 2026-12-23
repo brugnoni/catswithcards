@@ -247,6 +247,9 @@ export function App() {
     );
   };
 
+  /** The Run's own screens, not the party menu in front of a saved Run. */
+  const inRun = !!run && !run.outcome && !settings && !collection && !menu;
+
   return (
     <>
       <h1>{t('ui.title')}</h1>
@@ -281,11 +284,11 @@ export function App() {
       ) : (
         screen()
       )}
-      {run && !run.outcome && !settings && run.mischief > 0 && (
+      {inRun && run.mischief > 0 && (
         <p className="mischief-level">{t('ui.mischiefLevel', { level: run.mischief })}</p>
       )}
-      {run && !run.outcome && !settings && <RelicBar relics={run.relics} t={t} />}
-      {run && !run.outcome && !settings && <DeckView deck={run.deck} t={t} />}
+      {inRun && <RelicBar relics={run.relics} t={t} />}
+      {inRun && <DeckView deck={run.deck} t={t} />}
       {!settings && (
         <button className="settings-button" onClick={() => setSettings(true)}>
           {t('ui.settings')}
