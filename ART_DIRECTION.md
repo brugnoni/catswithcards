@@ -324,3 +324,7 @@ Content tickets add a prompt for each card they create.
 | `cards/colorless.huddle`         | `three cats huddled together in a warm ball under a blanket`                           |
 | `cards/colorless.stalk`          | `a crouching cat with wide eyes and a twitching tail creeping through tall grass`      |
 | `cards/colorless.knockItOff`     | `a cat's paw pushing a row of jars and books off a shelf, everything tumbling`         |
+
+## How the art was upscaled
+
+Every image except the five cats is cut from the six source atlases and upscaled 4× with the Real-ESRGAN anime model, then resized to the sizes above. Sources are only 60 to 130 px wide, so plain resizing leaves blocky edges; the model redraws them smooth. The atlases hold 86 distinct card scenes for 181 cards, so some cards still share a picture.
