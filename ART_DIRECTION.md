@@ -5,7 +5,7 @@ Style rules and one prompt per image asset. The user generates the final images;
 ## Style rules
 
 - **Pixel art, cosy and round.** Soft shapes, friendly faces, no gore. Threats look mischievous, not scary.
-- **Native resolution, shown at ×3** with nearest-neighbor scaling. No anti-aliasing, no blur, no gradients. Dithering only as a 2-color checker on large backgrounds.
+- **High definition, shown at 1:1 (2× the on-screen size, so it stays sharp on high-DPI screens).** Pixel-art look: crisp edges, flat shading, no blur and no stray pixels. Never scaled by a non-integer factor with nearest-neighbor.
 - **Outline:** 1 px in ink `#1a1423` around characters and objects; backgrounds have no outline.
 - **Light** comes from the top left. Each material uses at most 3 shades.
 - **Cats** (Sir Biscuit, Nimbus, Shade, Cinder, Clover) are chibi: the head is about 45 % of the height. They face right. Each cat wears one item that shows its color.
@@ -31,14 +31,12 @@ Only these colors. Mapping an image to the palette is the last step before savin
 
 | Asset                        | Size (px) | Path                                |
 | ---------------------------- | --------- | ----------------------------------- |
-| Cat                          | 48×48     | `public/art/cats/<color>.png`       |
-| Common enemy                 | 48×48     | `public/art/enemies/<id>.png`       |
-| Elite enemy                  | 64×64     | `public/art/enemies/<id>.png`       |
-| Boss                         | 96×96     | `public/art/enemies/<id>.png`       |
-| Card art                     | 48×32     | `public/art/cards/<id>.png`         |
-| Card frame                   | 64×88     | `public/art/ui/frame-<color>.png`   |
-| Icon (intent, status, relic) | 16×16     | `public/art/icons/<id>.png`         |
-| Act background               | 320×180   | `public/art/backgrounds/act<N>.png` |
+| Cat                          | 288×288   | `public/art/cats/<color>.png`       |
+| Enemy (all sizes)            | 288×288   | `public/art/enemies/<id>.png`       |
+| Card art                     | 264×160   | `public/art/cards/<id>.png`         |
+| Card frame                   | 352×484   | `public/art/ui/frame-<color>.png`   |
+| Icon (intent, status, relic) | 64×64     | `public/art/icons/<id>.png`         |
+| Act background               | 960×540   | `public/art/backgrounds/act<N>.png` |
 
 `<id>` is the content id: the Red card `red.emberSwipe` is `public/art/cards/red.emberSwipe.png`.
 
@@ -46,11 +44,11 @@ Only these colors. Mapping an image to the palette is the last step before savin
 
 1. Paste the shared prefix, then the asset's prompt, into the image generator.
 2. Generate large (about 8× the target, for example 384×384 for a cat).
-3. In a pixel editor (Aseprite, LibreSprite or Pixelorama), scale down to the target size with nearest neighbor.
-4. Map the image to the palette above and clean stray pixels by hand.
+3. Cut the sprite out with a clean 1-bit alpha and fit it to the size in the table; keep the 1 px ink outline sharp and remove stray pixels.
+4. The 32-color palette is the guide for new art; the HD cut-outs keep the generated colors.
 5. Save as PNG at the path in the table. Placeholders are replaced automatically when the file exists.
 
-**Status:** every asset in the tables below has a file, cut from the generated atlases and mapped to the palette: cats (including the sphynx), all 33 enemies, all card arts, the 3 act backgrounds, the icons (intents, block, energy and every relic), the 6 card frames and the cosmetics. Card arts reuse atlas scenes, some mirrored or with a cat or object drawn on top, so several cards share a base image. The game draws all of them: the act background behind each screen, card frames, relic, intent and energy icons (shown at ×2), and hats, collar and card backs.
+**Status:** every asset in the tables below has a file, cut from the generated atlases in high definition (clean alpha, ink outline): cats (including the sphynx), all 33 enemies, all card arts, the 3 act backgrounds, the icons (intents, block, energy and every relic), the 6 card frames and the cosmetics. Card arts reuse atlas scenes, some mirrored or with a cat or object drawn on top, so several cards share a base image. The game draws all of them: the act background behind each screen, card frames (drawn flat and sharp, one per color), relic, intent and energy icons (shown at 32 px), and hats, collar and card backs.
 
 **Shared prefix:** `Pixel art sprite, cozy fantasy, limited 32-color palette, 1-pixel dark purple outline, soft top-left lighting, no anti-aliasing, no gradients, flat background,`
 
@@ -69,7 +67,7 @@ Only these colors. Mapping an image to the palette is the last step before savin
 
 ### Cosmetics
 
-Hats and collar are 48×48 overlays; card backs use the card art size.
+Hats and collar are 288×288 overlays aligned to the cat sprite; card backs are 192×128.
 
 | Asset                    | Prompt                                                   |
 | ------------------------ | -------------------------------------------------------- |
