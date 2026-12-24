@@ -134,7 +134,7 @@ h1 {
   flex: 0 0 176px;
   height: 242px;
   overflow: hidden;
-  padding: 30px 22px 44px;
+  padding: 42px 28px 44px;
   font-size: 13px;
   border: 0;
   background: center / 100% 100% no-repeat;
@@ -156,7 +156,7 @@ h1 {
 }
 .sprite.art {
   width: 100%;
-  height: 80px;
+  height: 72px;
 }
 .placeholder.art {
   border-radius: 8px;
