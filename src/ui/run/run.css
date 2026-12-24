@@ -23,7 +23,6 @@
   font-size: 13px;
   color: #f2ead8;
   background: center / 100% 100% no-repeat;
-  image-rendering: pixelated;
 }
 .cards li,
 .cards button {
